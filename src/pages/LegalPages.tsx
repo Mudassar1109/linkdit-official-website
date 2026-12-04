@@ -35,7 +35,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
           LinkDit legal documentation
         </h1>
         <p className="text-xs font-mono text-ink-mute dark:text-paper/45">
-          Last updated: October 2026 · Official domain: https://{DOMAIN_NAME}
+          Last updated: December 2026 · Official domain: https://{DOMAIN_NAME}
         </p>
       </div>
 
