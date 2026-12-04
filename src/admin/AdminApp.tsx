@@ -10,6 +10,7 @@ import { LoadingBlock, Alert, Button } from './components/ui';
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const PlanManagementPage = lazy(() => import('./pages/PlanManagementPage'));
 const ContentPage = lazy(() => import('./pages/ContentPage'));
 const DesignPage = lazy(() => import('./pages/DesignPage'));
 const MediaPage = lazy(() => import('./pages/MediaPage'));
@@ -82,7 +83,10 @@ const NotAuthorized: React.FC = () => {
 
 function RoutedPage() {
   const { segment } = useAdminRouter();
+  const { role } = useAuth();
   switch (segment) {
+    case 'plans':
+      return role === 'owner' ? <PlanManagementPage /> : <NotAuthorized />;
     case 'content':
       return <ContentPage />;
     case 'design':
