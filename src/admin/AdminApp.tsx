@@ -89,7 +89,7 @@ function RoutedPage() {
     case 'plans':
       return role === 'owner' ? <PlanManagementPage /> : <NotAuthorized />;
     case 'subscriptions':
-      return <UserSubscriptionsPage />;
+      return role === 'owner' || role === 'administrator' ? <UserSubscriptionsPage /> : <NotAuthorized />;
     case 'content':
       return <ContentPage />;
     case 'design':
