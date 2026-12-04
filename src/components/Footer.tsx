@@ -1,6 +1,6 @@
 import React from 'react';
 import { PageId } from '../types';
-import { Download, Mail, ArrowUpRight, Globe } from 'lucide-react';
+import { Download, Mail, ArrowUpRight } from 'lucide-react';
 import { CONTACT_EMAIL, DOWNLOAD_PATH, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
 import { CURRENT_VERSION_LABEL, SITE_URL } from '../config';
 import { trackCta } from '../lib/analytics';
@@ -35,15 +35,9 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
     { id: 'copyright', label: 'Copyright & Trademarks' },
   ];
 
-  const companyLinks: { id: PageId; label: string; external?: string }[] = [
-    { id: 'contact', label: 'Contact' },
-    { id: 'home', label: 'typodocs.online', external: SITE_URL },
-  ];
-
   const columns: { title: string; links: { id: PageId; label: string; external?: string }[] }[] = [
     { title: 'Product', links: productLinks },
     { title: 'Resources', links: resourceLinks },
-    { title: 'Company', links: companyLinks },
     { title: 'Legal', links: legalLinks },
   ];
 
@@ -94,7 +88,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
       </div>
 
       {/* Link grid */}
-      <div className="container-site grid grid-cols-2 gap-x-8 gap-y-10 py-12 md:grid-cols-6 sm:py-14">
+      <div className="container-site grid grid-cols-2 gap-x-8 gap-y-10 py-12 md:grid-cols-5 sm:py-14">
         <div className="col-span-2 space-y-5">
           <div className="flex items-center gap-3">
             <img
@@ -120,20 +114,6 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
               <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
               Local files only
             </span>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] text-zinc-400 transition-colors hover:border-white/25 hover:text-zinc-200"
-            >
-              <Mail className="h-3 w-3" />
-              Email us
-            </a>
-            <a
-              href={SITE_URL}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] text-zinc-400 transition-colors hover:border-white/25 hover:text-zinc-200"
-            >
-              <Globe className="h-3 w-3" />
-              typodocs.online
-            </a>
           </div>
         </div>
 
@@ -180,10 +160,6 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
             </a>
             <a href="/terms" onClick={(e) => { e.preventDefault(); navigate('terms'); }} className="transition-colors hover:text-zinc-300">
               Terms
-            </a>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1.5 font-mono transition-colors hover:text-zinc-300">
-              <Mail className="h-3.5 w-3.5" />
-              {CONTACT_EMAIL}
             </a>
           </div>
         </div>
