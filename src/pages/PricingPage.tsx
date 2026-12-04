@@ -112,6 +112,16 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
     return () => { alive = false; };
   }, []);
 
+
+  useEffect(() => {
+    const pendingPlan = sessionStorage.getItem('typodocs-pending-plan');
+    if (pendingPlan === 'month' || pendingPlan === 'year') {
+      sessionStorage.removeItem('typodocs-pending-plan');
+      setSelectedPlan(pendingPlan);
+      window.setTimeout(() => document.getElementById('manual-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+  }, []);
+
   const formatPkr = (usd: number) =>
     new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 }).format(usd * usdToPkr);
 
@@ -128,7 +138,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
       return;
     }
     if (!session) {
-      sessionStorage.setItem('typodocs-auth-return', 'pricing');
+      sessionStorage.setItem('typodocs-pending-plan', interval);
       navigate('sign-in');
       return;
     }
