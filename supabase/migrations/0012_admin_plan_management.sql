@@ -328,3 +328,27 @@ grant execute on function public.effective_entitlements() to authenticated, serv
 grant execute on function public.has_entitlement(text) to authenticated, service_role;
 grant execute on function public.require_entitlement(text) to authenticated, service_role;
 grant execute on function public.entitlement_snapshot() to authenticated, service_role;
+
+create or replace function public.admin_search_accounts(p_query text)
+returns table (user_id uuid, email text, display_name text, created_at timestamptz)
+language plpgsql stable security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if not public.has_permission('plans.manage') then
+    raise exception 'Only an authorised plan manager can search accounts.' using errcode = '42501';
+  end if;
+  if length(btrim(coalesce(p_query,''))) < 3 then
+    raise exception 'Enter at least three characters to search.';
+  end if;
+  return query
+    select u.id, coalesce(p.email,u.email,''), p.display_name, u.created_at
+    from auth.users u
+    left join public.profiles p on p.user_id = u.id
+    where coalesce(p.email,u.email,'') ilike '%' || btrim(p_query) || '%'
+    order by u.created_at desc
+    limit 20;
+end $$;
+
+revoke all on function public.admin_search_accounts(text) from public, anon;
+grant execute on function public.admin_search_accounts(text) to authenticated;
