@@ -109,9 +109,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 4. This website (not the app)
               </h3>
               <p>
-                www.typodocs.online is a static website used to present, document, and distribute{' '}
-                {PRODUCT_NAME}. Browsing it does not require an account, it has no login, comment, or
-                form features, and all requests are served over HTTPS. To understand how visitors use
+                www.typodocs.online presents, documents, and distributes {PRODUCT_NAME}. The website also provides account sign-in, account settings, and information about the manual Pro payment process. Account authentication is handled by Supabase. The website does not upload or store your desktop documents. To understand how visitors use
                 the site, it uses Google Analytics 4 web analytics. In aggregate this records page
                 views, visited pages, installer downloads, browser and device type, approximate
                 country/region, and the traffic source that brought you to the site. This is
@@ -140,9 +138,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 5. Third-party services
               </h3>
               <p>
-                The third-party services used by this website are Google Analytics 4 (aggregate web
-                analytics as described above), Google AdSense (advertising), and Google Fonts
-                (typeface delivery). {PRODUCT_NAME} itself makes no network calls. Website analytics
+                The third-party services used by this website include Supabase (account authentication), Google Analytics 4 (aggregate web analytics as described above), Google AdSense (advertising), Google Fonts (typeface delivery), and WhatsApp when you choose to send a manual payment request. {PRODUCT_NAME} desktop documents remain local and are not uploaded by the application. Website analytics
                 and advertising are specific to the website and are never applied to, bundled with, or
                 triggered by the desktop application, which remains analytics- and telemetry-free.
               </p>
