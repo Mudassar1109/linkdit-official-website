@@ -5,6 +5,7 @@ export type AdminSegment =
   | 'login'
   | 'reset-password'
   | 'dashboard'
+  | 'plans'
   | 'content'
   | 'design'
   | 'media'
@@ -30,6 +31,7 @@ const KNOWN: AdminSegment[] = [
   'login',
   'reset-password',
   'dashboard',
+  'plans',
   'content',
   'design',
   'media',
