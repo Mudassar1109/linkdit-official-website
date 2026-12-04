@@ -228,21 +228,7 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
     type: 'Enterprise MSI',
     tagline: 'Windows Installer (MSI) package for system administrators and enterprise deployment.',
   },
-  {
-    id: 'legacy-setup',
-    title: 'Windows Setup — Legacy (v1.0.0)',
-    filename: 'LinkDit-Pad-Setup.exe',
-    format: '.exe',
-    version: 'v1.0.0',
-    releaseDate: 'July 2026',
-    fileSize: '2.10 MB',
-    sha256: '32e8119b8d9bee6942cc368714dc90992c1c3611b64a2e13d8df8a45529e8cdc',
-    requirements: 'Windows 10/11 (64-bit)',
-    isAvailable: true,
-    type: 'Installer',
-    tagline: 'The earlier setup wizard, kept for anyone who needs to reinstall the previous build.',
-    note: `Legacy release — it predates the current v${CURRENT_VERSION_LABEL} build. New installs should use the v${CURRENT_VERSION_LABEL} setup (.exe).`,
-  },
+
 ];
 
 export const DOC_ARTICLES: DocArticle[] = [
@@ -479,12 +465,12 @@ export const FAQS: FAQItem[] = [
   {
     category: 'Licensing',
     question: 'Is TypoDocs free to use?',
-    answer: 'The Free plan is free to download and use for personal, academic, and commercial writing. It requires no account. A Pro plan is planned at $5.99/month or $47.99/year, but no checkout or payment is available yet.',
+    answer: 'The Free plan is free to download and use for personal, academic, and commercial writing. It requires no account. Pro is available at $5.99/month or $47.99/year through manual payment; access is enabled after administrator verification.',
   },
   {
     category: 'Licensing',
     question: 'Is there a Pro plan?',
-    answer: 'Pro is planned but not available to buy. It will add advanced Print & PDF tools, imported fonts, image tools, and Pro updates while subscribed. The Free plan remains available. See the Pricing page for the full comparison and launch status.',
+    answer: 'Pro adds advanced Print & PDF tools, imported fonts, image tools, and Pro updates while subscribed. Payment is manual, and access is enabled after administrator verification. See the Pricing page for details.',
   },
   {
     category: 'Installation',
@@ -494,7 +480,7 @@ export const FAQS: FAQItem[] = [
   {
     category: 'Installation',
     question: 'Which installer should I choose?',
-    answer: `Use the current Windows Setup (.exe), v${CURRENT_VERSION_LABEL}, for everyone. The current Enterprise MSI is also v${CURRENT_VERSION_LABEL}. The older Setup.exe is a v1.0.0 legacy build kept for reinstallation only. New installs should use the current setup. A Microsoft Store-style MSIX package is not published yet.`,
+    answer: `Use the current Windows Setup (.exe), v${CURRENT_VERSION_LABEL}, for everyone. The current Enterprise MSI is also v${CURRENT_VERSION_LABEL}. A Microsoft Store-style MSIX package is not published yet.`,
   },
   {
     category: 'Features',
