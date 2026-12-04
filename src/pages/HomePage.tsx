@@ -249,7 +249,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                     <img
                       src="/images/software/01-main-editor.png"
                       alt="TypoDocs Markdown editor interface"
-                      className="w-full object-cover object-top"
+                      className="block h-auto w-full object-contain object-top"
                       loading="eager"
                       decoding="async"
                     />
@@ -463,7 +463,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 loading="lazy"
                 decoding="async"
                 onClick={() => onOpenScreenshot(showcaseFeatures[0].image)}
-                className="aspect-[16/10] w-full cursor-zoom-in object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                className="block h-auto w-full cursor-zoom-in object-contain object-top"
               />
             </div>
           </motion.div>
@@ -489,7 +489,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                     alt={card.alt}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-[16/9] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="block h-auto w-full object-contain object-top"
                   />
                 </button>
                 <div className="space-y-1.5 p-5">
