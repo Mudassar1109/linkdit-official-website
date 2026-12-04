@@ -13,13 +13,15 @@ export default async function handler(request: Request): Promise<Response> {
     requireMethod(request, 'GET');
     const provider = getPaymentProvider();
     const service = createServiceClient();
-    const [{ data: plan, error: planError }, { data: prices, error: priceError }] = await Promise.all([
-      service.from('plans').select('name,description,is_public').eq('key', 'pro').maybeSingle(),
+    const [{ data: plans, error: planError }, { data: prices, error: priceError }] = await Promise.all([
+      service.from('plans').select('key,name,description,is_public'),
       service.from('prices').select('billing_interval,amount_cents,currency,is_active')
         .eq('plan_key', 'pro').eq('provider', 'sandbox'),
     ]);
-    if (planError || priceError) throw new Error('Could not load the current Pro plan settings.');
+    if (planError || priceError) throw new Error('Could not load the current plan settings.');
 
+    const free = plans?.find((row) => row.key === 'free');
+    const pro = plans?.find((row) => row.key === 'pro');
     const monthly = prices?.find((row) => row.billing_interval === 'month');
     const yearly = prices?.find((row) => row.billing_interval === 'year');
     const monthlyCents = monthly?.amount_cents ?? 599;
@@ -32,10 +34,15 @@ export default async function handler(request: Request): Promise<Response> {
       testMode: provider.testMode,
       currency: 'usd',
       plans: {
+        free: {
+          name: free?.name ?? 'Free',
+          description: free?.description ?? '',
+          is_public: free?.is_public ?? true,
+        },
         pro: {
-          name: plan?.name ?? 'Pro',
-          description: plan?.description ?? '',
-          is_public: plan?.is_public ?? true,
+          name: pro?.name ?? 'Pro',
+          description: pro?.description ?? '',
+          is_public: pro?.is_public ?? true,
         },
         monthly: {
           amount_cents: monthlyCents,
@@ -45,7 +52,6 @@ export default async function handler(request: Request): Promise<Response> {
         yearly: {
           amount_cents: yearlyCents,
           display: displayPrice(yearlyCents, yearly?.currency ?? 'usd'),
-          savings_cents: monthlyCents * 12 - yearlyCents,
           is_active: yearly?.is_active ?? false,
         },
       },
