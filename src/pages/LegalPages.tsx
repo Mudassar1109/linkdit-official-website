@@ -98,11 +98,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">3. Future updates disclaimer</h3>
               <p>
-                Future releases may introduce optional capabilities such as a Pro subscription,
-                account-based entitlement verification, or import/export tooling. Pro is not currently
-                available for purchase, and no payment is accepted. Any future account or billing
-                feature will be disclosed before use and will not upload document contents. The local
-                editing workflow remains offline.
+                Pro payment requests are available through the manual process on the Pricing page. You must be signed in, select a plan, complete the bank transfer, and send the transaction reference and payment screenshot through WhatsApp. A QR scan or WhatsApp message does not confirm payment; Pro access is enabled only after an administrator verifies the transfer. The desktop editing workflow remains local.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">
@@ -196,12 +192,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">4. Plans and pricing</h3>
               <p>
-                The {PRODUCT_NAME} Free plan is available at no charge and requires no account. A Pro
-                plan is planned at $5.99 USD per month or $47.99 USD per year, but it is not currently
-                available for purchase and no payment is accepted. Prices, features, and availability
-                may change before launch. If Pro becomes available, the checkout flow will present the
-                applicable billing, renewal, cancellation, refund, and tax terms before you pay. Pro
-                Monthly and Pro Yearly will include the same features. There is no Lifetime plan.
+                The {PRODUCT_NAME} Free plan is available at no charge and requires no account. Pro is offered at $5.99 USD per month or $47.99 USD per year through the manual payment process shown on the Pricing page. Payment is not processed or verified automatically by this website. Verify the recipient and amount in your banking app, then send the transaction reference and payment screenshot through WhatsApp. Pro access is enabled only after an administrator verifies the transfer. Pro Monthly and Pro Yearly include the same features. There is no Lifetime plan.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">5. User responsibilities</h3>
@@ -262,74 +253,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 separate from the website Terms of Service, which govern your use of www.typodocs.online.
               </p>
               <p>
-                {PRODUCT_NAME} is offered in two planned tiers. The Free plan is available now at no
-                charge, and you may install and run it on any number of personal or workstation
-                computers for personal, academic, professional, or commercial purposes. A Pro plan is
-                planned but is not currently available for purchase, and no payment is accepted for it.
-              </p>
-              <p>
-                When Pro becomes available, it will be licensed under separate subscription terms,
-                including billing, renewal, cancellation, refund, and device-use terms presented before
-                purchase. Pro Monthly and Pro Yearly will include the same features. There is no
-                Lifetime plan.
-              </p>
-
-              <h3 className="text-base font-semibold text-ink dark:text-paper">1. Restrictions</h3>
-              <p>
-                You may not reverse engineer, decompile, or disassemble the compiled binaries of{' '}
-                {PRODUCT_NAME}, except to the extent expressly permitted by applicable law. You may
-                not repackage or redistribute installer binaries under modified branding without
-                prior written consent. You may not bypass or tamper with any future subscription or
-                entitlement check. This license does not transfer ownership of the software to you.
-              </p>
-
-              <h3 className="text-base font-semibold text-ink dark:text-paper">2. No warranty</h3>
-              <p>
-                The software is provided "AS IS", without warranty of any kind, express or implied. Your
-                use of the software is at your own risk.
-              </p>
-
-              <h3 className="text-base font-semibold text-ink dark:text-paper">3. Contact</h3>
-              <p>
-                Questions about this license can be sent to{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-mono text-fg-accent hover:underline">
-                  {CONTACT_EMAIL}
-                </a>
-                .
-              </p>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'eula' && (
-          <div className="space-y-6">
-            <div className="border-b border-line dark:border-line-dark pb-4">
-              <h2 className="text-2xl font-bold text-ink dark:text-paper">End User License Agreement</h2>
-              <p className="text-xs text-ink-mute dark:text-paper/45 mt-1">
-                Desktop software agreement for Windows installations.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <p>
-                IMPORTANT — READ CAREFULLY: This End-User License Agreement ("EULA") is a legal
-                agreement between you (an individual or entity) and LinkDit for {PRODUCT_NAME}. By
-                downloading, installing, or using the software, you accept the terms of this EULA
-                and the Software License Agreement.
-              </p>
-
-              <h3 className="text-base font-semibold text-ink dark:text-paper">1. License grant</h3>
-              <p>
-                Subject to the terms of this EULA, LinkDit grants you a personal, non-exclusive,
-                non-transferable, revocable license to install and use the {PRODUCT_NAME} Free plan on
-                any number of personal or workstation computers you own or control, for personal,
-                academic, professional, or commercial purposes. This EULA does not grant you ownership
-                of the software; title and intellectual property rights remain with LinkDit.
-              </p>
-
-              <h3 className="text-base font-semibold text-ink dark:text-paper">2. Free and Pro plans</h3>
-              <p>
-                The Free plan is available at no charge and requires no account. Pro is offered at $5.99 USD per month or $47.99 USD per year through manual payment. Pro requires an account, and access is enabled only after an administrator verifies the transfer. Pro Monthly and Pro Yearly include the same features. There is no Lifetime plan. Documents remain local; Pro does not include cloud storage or document upload.
+                {PRODUCT_NAME} is offered in two tiers. The Free plan is available at no charge, and you may install and run it on personal or workstation computers for personal, academic, professional, or commercial purposes. Pro is available through the manual payment process described on the Pricing page. Pro access is enabled only after an administrator verifies the transfer. Pro Monthly and Pro Yearly include the same features. There is no Lifetime plan. Documents remain local; Pro does not include cloud storage or document upload.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">3. Software installation</h3>
