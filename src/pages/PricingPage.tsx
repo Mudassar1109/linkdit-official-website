@@ -489,7 +489,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                   </button>
 
                   <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-zinc-500">
-                    No checkout is available yet.
+                    Manual payment · Admin verified
                   </p>
 
                 </div>
@@ -615,8 +615,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
               </h2>
 
               <p className="text-xs text-ink-soft dark:text-paper/65 leading-relaxed">
-                Pro will open only after checkout, account verification and subscription enforcement are
-                ready. No payment will be taken before then.
+                Payments are reviewed manually before Pro access is activated. A QR scan or WhatsApp message
+                alone does not confirm payment.
               </p>
 
             </div>
