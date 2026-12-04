@@ -31,6 +31,7 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
 
 export type Permission =
   | 'dashboard.view'
+  | 'plans.manage'
   | 'content.view'
   | 'content.edit'
   | 'content.publish'
@@ -60,7 +61,7 @@ export type Permission =
 
 const P: Record<Role, Permission[]> = {
   owner: [
-    'dashboard.view',
+    'dashboard.view', 'plans.manage',
     'content.view', 'content.edit', 'content.publish', 'design.edit',
     'media.view', 'media.upload', 'media.delete',
     'downloads.view', 'downloads.edit', 'downloads.publish',
@@ -125,7 +126,7 @@ export function roleHasPermission(role: Role | null | undefined, permission: Per
 /** Full human-readable matrix, used by the Users page and docs. */
 export function permissionMatrix(): { permission: Permission; roles: Role[] }[] {
   const all: Permission[] = [
-    'dashboard.view',
+    'dashboard.view', 'plans.manage',
     'content.view', 'content.edit', 'content.publish', 'design.edit',
     'media.view', 'media.upload', 'media.delete',
     'downloads.view', 'downloads.edit', 'downloads.publish',
