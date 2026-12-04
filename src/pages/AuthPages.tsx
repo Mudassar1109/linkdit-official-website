@@ -6,7 +6,6 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
-  Github,
   Loader2,
   Lock,
   Mail,
@@ -103,12 +102,12 @@ function isEmail(value: string): boolean {
 }
 
 export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
-  const { configured, user, signIn, signInWithGoogle, signInWithGithub } = useAuth();
+  const { configured, user, signIn, signInWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [oauthSubmitting, setOauthSubmitting] = useState<'google' | 'github' | null>(null);
+  const [oauthSubmitting, setOauthSubmitting] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -126,14 +125,6 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
     setError(null);
     setOauthSubmitting('google');
     const result = await signInWithGoogle();
-    setOauthSubmitting(null);
-    if (result.error) setError(result.error);
-  };
-
-  const handleGithub = async () => {
-    setError(null);
-    setOauthSubmitting('github');
-    const result = await signInWithGithub();
     setOauthSubmitting(null);
     if (result.error) setError(result.error);
   };
@@ -177,14 +168,10 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
     >
       <div className="space-y-4">
         {error && <FormMessage tone="error">{error}</FormMessage>}
-        <div className="grid gap-2 sm:grid-cols-2">
-          <button type="button" disabled={oauthSubmitting !== null} onClick={handleGoogle} className="btn-secondary w-full">
-            {oauthSubmitting === 'google' ? <Spinner /> : <GoogleIcon />}
+        <div className="grid gap-2">
+          <button type="button" disabled={oauthSubmitting} onClick={handleGoogle} className="btn-secondary w-full">
+            {oauthSubmitting ? <Spinner /> : <GoogleIcon />}
             Continue with Google
-          </button>
-          <button type="button" disabled={oauthSubmitting !== null} onClick={handleGithub} className="btn-secondary w-full">
-            {oauthSubmitting === 'github' ? <Spinner /> : <Github className="h-4 w-4" />}
-            Continue with GitHub
           </button>
         </div>
         <div className="relative">
@@ -247,7 +234,7 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
 };
 
 export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
-  const { configured, signUp, signInWithGoogle, signInWithGithub } = useAuth();
+  const { configured, signUp, signInWithGoogle } = useAuth();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -344,10 +331,6 @@ export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
           <button type="button" disabled={oauthSubmitting !== null} onClick={handleGoogle} className="btn-secondary w-full">
             {oauthSubmitting === 'google' ? <Spinner /> : <GoogleIcon />}
             Sign up with Google
-          </button>
-          <button type="button" disabled={oauthSubmitting !== null} onClick={handleGithub} className="btn-secondary w-full">
-            {oauthSubmitting === 'github' ? <Spinner /> : <Github className="h-4 w-4" />}
-            Sign up with GitHub
           </button>
         </div>
         <div className="relative">
