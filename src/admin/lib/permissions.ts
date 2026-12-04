@@ -32,6 +32,7 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
 export type Permission =
   | 'dashboard.view'
   | 'plans.manage'
+  | 'subscriptions.manage'
   | 'content.view'
   | 'content.edit'
   | 'content.publish'
@@ -61,7 +62,7 @@ export type Permission =
 
 const P: Record<Role, Permission[]> = {
   owner: [
-    'dashboard.view', 'plans.manage',
+    'dashboard.view', 'plans.manage', 'subscriptions.manage', 'subscriptions.manage',
     'content.view', 'content.edit', 'content.publish', 'design.edit',
     'media.view', 'media.upload', 'media.delete',
     'downloads.view', 'downloads.edit', 'downloads.publish',
@@ -75,7 +76,7 @@ const P: Record<Role, Permission[]> = {
     'rollback.execute',
   ],
   administrator: [
-    'dashboard.view',
+    'dashboard.view', 'subscriptions.manage',
     'content.view', 'content.edit', 'content.publish', 'design.edit',
     'media.view', 'media.upload', 'media.delete',
     'downloads.view', 'downloads.edit',
