@@ -93,6 +93,11 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string>('4 Dec 2026');
   const [proMonthlyUsd, setProMonthlyUsd] = useState(5.99);
   const [proYearlyUsd, setProYearlyUsd] = useState(47.99);
+  const [freePlanName, setFreePlanName] = useState('Free');
+  const [freePlanDescription, setFreePlanDescription] = useState('Core local writing workspace. No payment or account required.');
+  const [freePublic, setFreePublic] = useState(true);
+  const [monthlyActive, setMonthlyActive] = useState(true);
+  const [yearlyActive, setYearlyActive] = useState(true);
   const [proPlanName, setProPlanName] = useState('Pro');
   const [proPlanDescription, setProPlanDescription] = useState('Advanced document tools for professional writing.');
   const [proPublic, setProPublic] = useState(true);
@@ -101,10 +106,15 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
     let alive = true;
     void fetch('/api/billing/status')
       .then((response) => { if (!response.ok) throw new Error('Plan settings unavailable'); return response.json(); })
-      .then((data: { plans?: { pro?: { name?: string; description?: string; is_public?: boolean }; monthly?: { amount_cents?: number }; yearly?: { amount_cents?: number } } }) => {
+      .then((data: { plans?: { free?: { name?: string; description?: string; is_public?: boolean }; pro?: { name?: string; description?: string; is_public?: boolean }; monthly?: { amount_cents?: number; is_active?: boolean }; yearly?: { amount_cents?: number; is_active?: boolean } } }) => {
         if (!alive || !data.plans) return;
         if (typeof data.plans.monthly?.amount_cents === 'number') setProMonthlyUsd(data.plans.monthly.amount_cents / 100);
+        if (typeof data.plans.monthly?.is_active === 'boolean') setMonthlyActive(data.plans.monthly.is_active);
         if (typeof data.plans.yearly?.amount_cents === 'number') setProYearlyUsd(data.plans.yearly.amount_cents / 100);
+        if (typeof data.plans.yearly?.is_active === 'boolean') setYearlyActive(data.plans.yearly.is_active);
+        if (data.plans.free?.name) setFreePlanName(data.plans.free.name);
+        if (data.plans.free?.description) setFreePlanDescription(data.plans.free.description);
+        if (typeof data.plans.free?.is_public === 'boolean') setFreePublic(data.plans.free.is_public);
         if (data.plans.pro?.name) setProPlanName(data.plans.pro.name);
         if (data.plans.pro?.description) setProPlanDescription(data.plans.pro.description);
         if (typeof data.plans.pro?.is_public === 'boolean') setProPublic(data.plans.pro.is_public);
@@ -154,8 +164,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
   const startManualPayment = (interval: BillingInterval) => {
     setCheckoutError(null);
-    if (!proPublic) {
-      setCheckoutError('The Pro plan is currently unavailable.');
+    if (!proPublic || (interval === 'month' ? !monthlyActive : !yearlyActive)) {
+      setCheckoutError('This Pro billing option is currently unavailable.');
       return;
     }
     if (!configured) {
@@ -188,7 +198,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
     if (!selectedPlan || !session?.user.email || !transactionReference.trim()) return;
     const message = [
       'TypoDocs Pro payment verification request',
-      `Plan: Pro ${selectedPlan === 'month' ? 'Monthly' : 'Yearly'}`,
+      `Plan: ${proPlanName} ${selectedPlan === 'month' ? 'Monthly' : 'Yearly'}`,
       `Price: $${planUsd.toFixed(2)} USD`,
       `Estimated PKR: PKR ${planPkr.toLocaleString('en-PK')}`,
       `Payment method: ${selectedPayment.label}`,
@@ -296,7 +306,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                 </div>
 
                 <p className="mt-2 text-xs text-ink-mute dark:text-zinc-500">
-                  No payment required. No account required.
+                  {freePlanDescription || 'No payment required. No account required.'}
                 </p>
 
               </div>
@@ -345,7 +355,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
             </article>
 
             {/* Pro Monthly */}
-            <article className="flex flex-col card-base card-hover p-7">
+            <article className={\`flex flex-col card-base card-hover p-7 \${freePublic ? '' : 'hidden'}\`}>
 
               <div className="space-y-2">
 
@@ -418,9 +428,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                   type="button"
                   onClick={() => startManualPayment('month')}
                   className="btn-secondary w-full"
+                  disabled={!monthlyActive}
                 >
                   <CreditCard className="w-4 h-4" />
-                  Get {proPlanName} Monthly
+                  {monthlyActive ? `Get ${proPlanName} Monthly` : 'Monthly plan unavailable'}
                 </button>
 
                 <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-paper/45">
@@ -520,9 +531,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                     type="button"
                     onClick={() => startManualPayment('year')}
                     className="btn-accent w-full"
+                    disabled={!yearlyActive}
                   >
                     <CreditCard className="w-4 h-4" />
-                    Get {proPlanName} Yearly
+                    {yearlyActive ? `Get ${proPlanName} Yearly` : 'Yearly plan unavailable'}
                   </button>
 
                   <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-zinc-500">
