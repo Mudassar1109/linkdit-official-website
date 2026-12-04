@@ -333,21 +333,14 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">2. Free and Pro plans</h3>
               <p>
-                The Free plan is available now at no charge and requires no account. Pro is planned at
-                $5.99 USD per month or $47.99 USD per year, but it is not currently available for
-                purchase and no payment is accepted. When Pro becomes available, it may require an
-                account for subscription verification, and additional billing, renewal, cancellation,
-                refund, tax, and device-use terms will be presented before purchase. Pro Monthly and
-                Pro Yearly will include the same features. There is no Lifetime plan. Documents remain
-                local; Pro does not include cloud storage or document upload.
+                The Free plan is available at no charge and requires no account. Pro is offered at $5.99 USD per month or $47.99 USD per year through manual payment. Pro requires an account, and access is enabled only after an administrator verifies the transfer. Pro Monthly and Pro Yearly include the same features. There is no Lifetime plan. Documents remain local; Pro does not include cloud storage or document upload.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">3. Software installation</h3>
               <p>
                 You may install {PRODUCT_NAME} using the official Windows Setup (.exe), v0.1.2, or the
                 Enterprise MSI (.msi) for v0.1.2, all downloaded from https://{DOMAIN_NAME}/download.
-                The v1.0.0 Setup.exe is a legacy build kept for reinstallation. Other package formats
-                may be added when they are published.
+                Only the current v0.1.2 installers are listed for download.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">4. Restrictions</h3>
