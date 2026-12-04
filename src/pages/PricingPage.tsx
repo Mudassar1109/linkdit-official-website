@@ -58,22 +58,22 @@ const PRICING_FAQS = [
   {
     question: 'Can I buy Pro now?',
     answer:
-      'No. Pro checkout is not open on this deployment, so no payment can be taken. The Free plan is available now.',
+      'Yes. Sign in, choose Pro Monthly or Pro Yearly, scan one of the listed payment QR codes, then send the transaction reference and payment screenshot through WhatsApp. Pro access is enabled only after an administrator verifies the transfer.',
   },
   {
     question: 'What does Pro include?',
     answer:
-      'Pro adds the advanced Print & PDF pack, an imported font library, advanced image tools, and Pro feature updates while the subscription is active. The Free plan remains available.',
+      'Pro adds the advanced Print & PDF pack, an imported font library, advanced image tools, and Pro feature updates while the subscription is active. Payment is manual and access is not automatic.',
   },
   {
     question: 'Does Pro require an account?',
     answer:
-      'Yes. Pro requires an account so the subscription and its features can be verified. The Free plan does not require an account.',
+      'Yes. Pro payment requests require an account. The Free plan does not require an account.',
   },
   {
     question: 'Does Pro upload my documents?',
     answer:
-      'No. Pro is a local-first upgrade. Cloud sync, AI features, collaboration and storage are not part of the offer. Accounts are used only for entitlement and billing verification.',
+      'No. Pro is a local-first upgrade. Cloud sync, AI features, collaboration and storage are not part of the offer. Accounts are used for payment-request identification and entitlement verification.',
   },
   {
     question: 'How does yearly billing compare with monthly?',
