@@ -2,7 +2,7 @@ import React from 'react';
 import { PageId } from '../types';
 import { Download, Mail, ArrowUpRight } from 'lucide-react';
 import { CONTACT_EMAIL, DOWNLOAD_PATH, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
-import { CURRENT_VERSION_LABEL, SITE_URL } from '../config';
+import { CURRENT_VERSION_LABEL } from '../config';
 import { trackCta } from '../lib/analytics';
 
 interface FooterProps {
