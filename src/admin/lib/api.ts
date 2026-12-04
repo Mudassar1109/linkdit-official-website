@@ -371,6 +371,148 @@ export async function inviteAdmin(email: string, role: Role, reason: string): Pr
   if (error) throw new Error(error.message);
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Plans & subscriptions — Owner only                                  */
+/* ------------------------------------------------------------------ */
+
+export interface PlanRecord {
+  key: 'free' | 'pro';
+  name: string;
+  description: string;
+  is_public: boolean;
+  sort_order: number;
+}
+export interface PlanPriceRecord {
+  id: string;
+  plan_key: string;
+  billing_interval: 'month' | 'year';
+  amount_cents: number;
+  currency: string;
+  provider: string;
+  is_active: boolean;
+}
+export interface EntitlementRecord {
+  key: string;
+  description: string;
+}
+export interface PlanEntitlementRecord {
+  plan_key: string;
+  entitlement_key: string;
+}
+export interface PlanCatalog {
+  plans: PlanRecord[];
+  prices: PlanPriceRecord[];
+  entitlements: EntitlementRecord[];
+  planEntitlements: PlanEntitlementRecord[];
+}
+export interface PlanSubscription {
+  subscription_id: string;
+  user_id: string;
+  email: string;
+  display_name: string | null;
+  plan_key: string;
+  status: string;
+  provider: string;
+  billing_interval: 'month' | 'year' | null;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  last_verified_at: string | null;
+  created_at: string;
+}
+export interface PlanAccount {
+  user_id: string;
+  email: string;
+  display_name: string | null;
+  created_at: string;
+}
+
+export async function listPlanCatalog(): Promise<PlanCatalog> {
+  const sb = requireSupabase();
+  const [plans, prices, entitlements, links] = await Promise.all([
+    sb.from('plans').select('key,name,description,is_public,sort_order').order('sort_order'),
+    sb.from('prices').select('id,plan_key,billing_interval,amount_cents,currency,provider,is_active').order('billing_interval'),
+    sb.from('entitlements').select('key,description').order('key'),
+    sb.from('plan_entitlements').select('plan_key,entitlement_key').order('plan_key'),
+  ]);
+  if (plans.error) throw new Error(plans.error.message);
+  if (prices.error) throw new Error(prices.error.message);
+  if (entitlements.error) throw new Error(entitlements.error.message);
+  if (links.error) throw new Error(links.error.message);
+  return {
+    plans: (plans.data ?? []) as PlanRecord[],
+    prices: (prices.data ?? []) as PlanPriceRecord[],
+    entitlements: (entitlements.data ?? []) as EntitlementRecord[],
+    planEntitlements: (links.data ?? []) as PlanEntitlementRecord[],
+  };
+}
+
+export async function updatePlan(input: {
+  planKey: string; name: string; description: string; isPublic: boolean; sortOrder: number; reason: string;
+}): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_update_plan', {
+    p_plan_key: input.planKey, p_name: input.name, p_description: input.description,
+    p_is_public: input.isPublic, p_sort_order: input.sortOrder, p_reason: input.reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function updatePlanPrice(input: {
+  planKey: string; interval: 'month' | 'year'; amountCents: number; isActive: boolean; reason: string;
+}): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_update_plan_price', {
+    p_plan_key: input.planKey, p_interval: input.interval, p_amount_cents: input.amountCents,
+    p_is_active: input.isActive, p_reason: input.reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function setPlanEntitlements(planKey: string, entitlementKeys: string[], reason: string): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_set_plan_entitlements', {
+    p_plan_key: planKey, p_entitlement_keys: entitlementKeys, p_reason: reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function listPlanSubscriptions(): Promise<PlanSubscription[]> {
+  const sb = requireSupabase();
+  const { data, error } = await sb.rpc('admin_list_plan_subscriptions');
+  return unwrap<PlanSubscription[]>(data, error);
+}
+
+export async function searchPlanAccounts(query: string): Promise<PlanAccount[]> {
+  const sb = requireSupabase();
+  const { data, error } = await sb.rpc('admin_search_accounts', { p_query: query });
+  return unwrap<PlanAccount[]>(data, error);
+}
+
+export async function grantPro(userId: string, interval: 'month' | 'year', reason: string): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_grant_pro', {
+    p_user_id: userId, p_interval: interval, p_reason: reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function extendPro(subscriptionId: string, interval: 'month' | 'year', reason: string): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_extend_pro', {
+    p_subscription_id: subscriptionId, p_interval: interval, p_reason: reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function revokePro(subscriptionId: string, reason: string): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_revoke_pro', {
+    p_subscription_id: subscriptionId, p_reason: reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
 /* ------------------------------------------------------------------ */
 /* Audit logs                                                          */
 /* ------------------------------------------------------------------ */
