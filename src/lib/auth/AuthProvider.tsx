@@ -152,16 +152,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!alive) return;
         // Auth events are authoritative if they arrived while getSession or
         // the PKCE exchange was in progress; do not overwrite them with stale state.
-        if (!authEventReceived) {
+        // A Supabase INITIAL_SESSION event can arrive with a temporary null
+        // session while the PKCE callback is still being exchanged. Once the
+        // exchange returns a session, always publish that authenticated state;
+        // otherwise the earlier null event can leave /account stuck signed out.
+        if (currentSession) {
           setSession(currentSession);
-          await loadProfile(currentSession?.user ?? null);
+          await loadProfile(currentSession.user);
+        } else if (!authEventReceived) {
+          setSession(null);
+          await loadProfile(null);
         }
       } catch (authError) {
         if (alive) {
           setError(
             normalizeError(
               authError,
-              'Google sign-in could not be completed. Please try again.',
+              'The sign-in link could not be completed. Please try again.',
             ),
           );
         }
