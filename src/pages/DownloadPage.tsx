@@ -58,7 +58,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
               <span className="text-gradient-accent">{PRODUCT_NAME}.</span>
             </h1>
             <p className="text-base leading-relaxed text-ink-soft sm:text-lg dark:text-zinc-400">
-              Download the Free plan with no account or payment required. Pro tools are coming soon.
+              Download the Free plan with no account or payment required. Pro access is available through manual payment after administrator verification.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
