@@ -11,6 +11,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const PlanManagementPage = lazy(() => import('./pages/PlanManagementPage'));
+const UserSubscriptionsPage = lazy(() => import('./pages/UserSubscriptionsPage'));
 const ContentPage = lazy(() => import('./pages/ContentPage'));
 const DesignPage = lazy(() => import('./pages/DesignPage'));
 const MediaPage = lazy(() => import('./pages/MediaPage'));
@@ -87,6 +88,8 @@ function RoutedPage() {
   switch (segment) {
     case 'plans':
       return role === 'owner' ? <PlanManagementPage /> : <NotAuthorized />;
+    case 'subscriptions':
+      return <UserSubscriptionsPage />;
     case 'content':
       return <ContentPage />;
     case 'design':
