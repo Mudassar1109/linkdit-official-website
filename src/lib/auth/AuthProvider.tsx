@@ -98,24 +98,79 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (!supabase) return;
     let alive = true;
+    let authEventReceived = false;
 
-    supabase.auth.getSession().then(({ data }) => {
+    // Subscribe before reading the session so the initial auth event cannot be
+    // missed while Supabase processes an OAuth callback.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!alive) return;
-      setSession(data.session);
-      loadProfile(data.session?.user ?? null).finally(() => {
-        if (alive) setInitializing(false);
-      });
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      if (!alive) return;
+      authEventReceived = true;
       setSession(newSession);
+
       if (!newSession) {
         setProfile(null);
       } else {
-        void loadProfile(newSession.user);
+        // Defer Supabase profile queries until after the auth callback returns.
+        Promise.resolve().then(() => {
+          if (alive) void loadProfile(newSession.user);
+        });
+      }
+
+      if (event === 'INITIAL_SESSION') {
+        setInitializing(false);
       }
     });
+
+    const initializeSession = async () => {
+      try {
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+
+        let currentSession = data.session;
+        const callbackUrl = new URL(window.location.href);
+        const authorizationCode = callbackUrl.searchParams.get('code');
+
+        // Supabase normally exchanges PKCE codes during URL detection. This
+        // fallback covers deployments where the callback URL reaches React
+        // before that automatic exchange has completed.
+        if (!currentSession && authorizationCode) {
+          const { data: exchanged, error: exchangeError } =
+            await supabase.auth.exchangeCodeForSession(authorizationCode);
+          if (exchangeError) throw exchangeError;
+          currentSession = exchanged.session;
+
+          if (currentSession) {
+            callbackUrl.searchParams.delete('code');
+            window.history.replaceState(
+              window.history.state,
+              document.title,
+              `${callbackUrl.pathname}${callbackUrl.search}${callbackUrl.hash}`,
+            );
+          }
+        }
+
+        if (!alive) return;
+        // Auth events are authoritative if they arrived while getSession or
+        // the PKCE exchange was in progress; do not overwrite them with stale state.
+        if (!authEventReceived) {
+          setSession(currentSession);
+          await loadProfile(currentSession?.user ?? null);
+        }
+      } catch (authError) {
+        if (alive) {
+          setError(
+            normalizeError(
+              authError,
+              'Google sign-in could not be completed. Please try again.',
+            ),
+          );
+        }
+      } finally {
+        if (alive) setInitializing(false);
+      }
+    };
+
+    void initializeSession();
 
     return () => {
       alive = false;
