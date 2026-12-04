@@ -31,7 +31,7 @@ export const SupportPage: React.FC<SupportProps> = ({ navigate }) => {
             </span>
           </>
         }
-        description={`Answers to common questions about ${PRODUCT_NAME}, plus a direct line to a real human mailbox.`}
+        description={`Answers to common questions about ${PRODUCT_NAME}, installation, features and licensing.`}
       />
 
       {/* FAQ */}
@@ -112,7 +112,7 @@ export const SupportPage: React.FC<SupportProps> = ({ navigate }) => {
               <h3 className="font-display font-bold tracking-tight text-ink dark:text-paper">Email us</h3>
             </div>
             <p className="relative text-sm text-ink-soft dark:text-paper/60 leading-relaxed">
-              This site has no backend, so reaching us is simple: write to{' '}
+              For support, write to{' '}
               <a href={`mailto:${CONTACT_EMAIL}`} className="font-mono text-fg-accent hover:underline">
                 {CONTACT_EMAIL}
               </a>
