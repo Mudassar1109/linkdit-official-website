@@ -90,6 +90,31 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const [status, setStatus] = useState<BillingStatus | null>(null);
   const [checkingOut, setCheckingOut] = useState<BillingInterval | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [usdToPkr, setUsdToPkr] = useState<number>(276.75);
+  const [fxUpdatedAt, setFxUpdatedAt] = useState<string>('4 Dec 2026');
+
+  useEffect(() => {
+    let alive = true;
+    void fetch('https://open.er-api.com/v6/latest/USD')
+      .then((response) => {
+        if (!response.ok) throw new Error('Exchange rate request failed');
+        return response.json();
+      })
+      .then((data: { result?: string; rates?: { PKR?: number }; time_last_update_utc?: string }) => {
+        const rate = data.rates?.PKR;
+        if (alive && data.result === 'success' && typeof rate === 'number' && Number.isFinite(rate) && rate > 0) {
+          setUsdToPkr(rate);
+          setFxUpdatedAt(data.time_last_update_utc ? new Date(data.time_last_update_utc).toLocaleDateString() : 'recently');
+        }
+      })
+      .catch(() => {
+        // Keep the dated reference rate as a fallback; USD prices remain authoritative.
+      });
+    return () => { alive = false; };
+  }, []);
+
+  const formatPkr = (usd: number) =>
+    new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 }).format(usd * usdToPkr);
 
   useEffect(() => {
     let alive = true;
@@ -343,8 +368,14 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
                 </div>
 
+                <p className="mt-2 text-sm font-semibold text-ink-soft dark:text-zinc-300">
+                  ≈ {formatPkr(5.99)} / month
+                </p>
+                <p className="mt-1 text-[11px] text-ink-mute dark:text-zinc-500">
+                  Estimated PKR equivalent · FX reference updated {fxUpdatedAt}
+                </p>
                 <p className="mt-2 text-xs text-ink-mute dark:text-zinc-500">
-                  Billed monthly.
+                  Billed monthly in USD.
                 </p>
 
               </div>
@@ -436,6 +467,12 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
                   </div>
 
+                  <p className="mt-2 text-sm font-semibold text-ink-soft dark:text-zinc-300">
+                    ≈ {formatPkr(47.99)} / year
+                  </p>
+                  <p className="mt-1 text-[11px] text-ink-mute dark:text-zinc-500">
+                    Estimated PKR equivalent · FX reference updated {fxUpdatedAt}
+                  </p>
                   <p className="mt-2 text-xs font-semibold text-fg-accent">
                     Save $23.89/year — about 33% compared with monthly.
                   </p>
@@ -487,7 +524,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
           </div>
 
           <p className="mt-6 text-center text-xs text-ink-mute dark:text-paper/50">
-            All prices are in USD. Pro Monthly and Pro Yearly include the same Pro features. No Lifetime plan.
+            USD prices are fixed and authoritative. PKR amounts are indicative conversions and may vary with your bank’s exchange rate. Pro Monthly and Pro Yearly include the same Pro features. No Lifetime plan.
           </p>
 
         </div>
