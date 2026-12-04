@@ -10,8 +10,10 @@ export interface BillingStatus {
   testMode: boolean;
   currency: string;
   plans?: {
-    monthly: { amount_cents: number; display: string };
-    yearly: { amount_cents: number; display: string; savings_cents: number };
+    free?: { name: string; description: string; is_public: boolean };
+    pro?: { name: string; description: string; is_public: boolean };
+    monthly: { amount_cents: number; display: string; is_active?: boolean };
+    yearly: { amount_cents: number; display: string; savings_cents?: number; is_active?: boolean };
   };
 }
 
