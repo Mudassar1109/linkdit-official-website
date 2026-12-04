@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PageId } from '../types';
 import {
+  CURRENT_VERSION_LABEL,
   DOWNLOAD_FILE_SIZE,
   DOWNLOAD_PATH,
   PRODUCT_NAME,
@@ -9,14 +10,15 @@ import { trackCta } from '../lib/analytics';
 import { useAuth } from '../lib/auth/AuthProvider';
 import {
   BillingInterval,
+  BillingStatus,
+  createCheckout,
+  fetchBillingStatus,
 } from '../lib/billing/api';
 import {
   AlertCircle,
   ArrowRight,
   Check,
   Clock,
-  CreditCard,
-  MessageCircle,
   Download,
   Monitor,
   ShieldCheck,
@@ -85,10 +87,9 @@ const PRICING_FAQS = [
 export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const { configured, session } = useAuth();
 
+  const [status, setStatus] = useState<BillingStatus | null>(null);
+  const [checkingOut, setCheckingOut] = useState<BillingInterval | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [selectedPlan, setSelectedPlan] = useState<BillingInterval | null>(null);
-  const [selectedMethod, setSelectedMethod] = useState<'jazzcash' | 'mashreq' | 'meezan'>('jazzcash');
-  const [transactionReference, setTransactionReference] = useState('');
   const [usdToPkr, setUsdToPkr] = useState<number>(276.75);
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string>('4 Dec 2026');
 
@@ -115,53 +116,64 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const formatPkr = (usd: number) =>
     new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 }).format(usd * usdToPkr);
 
-  const paymentMethods = {
-    jazzcash: { label: 'JazzCash', recipient: 'Hamza Saeed', qr: '/payment-qr/jazzcash.png' },
-    mashreq: { label: 'Mashreq (Raast)', recipient: 'Muhammad Mudassar Elahi', qr: '/payment-qr/mashreq-raast.png' },
-    meezan: { label: 'Meezan Bank', recipient: 'Muhammad Mudassar Ilahi', qr: '/payment-qr/meezan-bank.png' },
-  } as const;
+  useEffect(() => {
+    let alive = true;
 
-  const startManualPayment = (interval: BillingInterval) => {
+    void fetchBillingStatus().then((next) => {
+      if (alive) setStatus(next);
+    });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const checkoutAvailable = status?.checkoutAvailable === true;
+  const testMode = status?.testMode === true;
+
+  const startCheckout = async (interval: BillingInterval) => {
     setCheckoutError(null);
+
     if (!configured) {
-      setCheckoutError('Sign-in is currently unavailable because the account backend is not configured.');
+      setCheckoutError(
+        'Accounts are not configured on this deployment. No payment can be taken.'
+      );
       return;
     }
+
     if (!session) {
       sessionStorage.setItem('typodocs-auth-return', 'pricing');
       navigate('sign-in');
       return;
     }
-    setSelectedPlan(interval);
-    setSelectedMethod('jazzcash');
-    setTransactionReference('');
-    window.setTimeout(() => document.getElementById('manual-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+
+    setCheckingOut(interval);
+
+    const result = await createCheckout(session, interval);
+
+    if (result.error || !result.url) {
+      setCheckingOut(null);
+      setCheckoutError(
+        result.error || 'Checkout is unavailable. No payment has been taken.'
+      );
+      return;
+    }
+
+    window.location.assign(result.url);
   };
 
-  const selectedPayment = paymentMethods[selectedMethod];
-  const planUsd = selectedPlan === 'month' ? 5.99 : 47.99;
-  const planPkr = Math.round(planUsd * usdToPkr);
   const faqs = PRICING_FAQS.map((faq) =>
     faq.question === 'Can I buy Pro now?'
-      ? { ...faq, answer: 'Yes. Sign in, choose Pro Monthly or Pro Yearly, pay using JazzCash, Mashreq Raast or Meezan Bank QR, then send your transaction reference and payment screenshot through WhatsApp. Pro access is activated only after manual payment verification.' }
+      ? {
+        ...faq,
+        answer: checkoutAvailable
+          ? testMode
+            ? 'Checkout is available in test mode on this deployment. No real card is charged. Use an account you control to verify the flow.'
+            : 'Yes. Pro Monthly and Pro Yearly are available at checkout. You need an account so the subscription can be verified. The Free plan remains available and needs no account.'
+          : 'No. Pro checkout is not open on this deployment, so no payment can be taken. The Free plan is available now.',
+      }
       : faq
   );
-
-  const sendPaymentProof = () => {
-    if (!selectedPlan || !session?.user.email || !transactionReference.trim()) return;
-    const message = [
-      'TypoDocs Pro payment verification request',
-      `Plan: Pro ${selectedPlan === 'month' ? 'Monthly' : 'Yearly'}`,
-      `Price: $${planUsd.toFixed(2)} USD`,
-      `Estimated PKR: PKR ${planPkr.toLocaleString('en-PK')}`,
-      `Payment method: ${selectedPayment.label}`,
-      `Recipient: ${selectedPayment.recipient}`,
-      `Registered email: ${session.user.email}`,
-      `Transaction reference: ${transactionReference.trim()}`,
-      'I will attach my payment screenshot. Please verify and activate my Pro subscription.',
-    ].join('\\n');
-    window.open(`https://wa.me/923197013743?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-  };
 
   return (
     <div className="font-sans">
@@ -184,7 +196,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
           <h1 className="mx-auto max-w-3xl text-4xl leading-[1.02] tracking-[-0.035em] text-ink sm:text-6xl dark:text-paper">
             Start free.{' '}
             <span className="text-gradient-accent">
-              Upgrade to Pro anytime.
+              {checkoutAvailable
+                ? 'Upgrade to Pro anytime.'
+                : 'Upgrade when Pro arrives.'}
             </span>
           </h1>
 
@@ -200,11 +214,19 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
             <div className="space-y-1">
 
               <p className="text-sm font-semibold text-ink dark:text-paper">
-                Pro plans are available through manual bank and wallet payment.
+                {checkoutAvailable
+                  ? testMode
+                    ? 'Pro checkout is in test mode — no real payment is taken.'
+                    : 'Pro checkout is available.'
+                  : 'Pro is coming soon — no payment is available today.'}
               </p>
 
               <p className="text-xs text-ink-soft dark:text-paper/65 leading-relaxed">
-                Sign in, scan a supported QR code, then send your transaction reference and payment screenshot through WhatsApp. Pro access is enabled only after manual verification.
+                {checkoutAvailable
+                  ? testMode
+                    ? 'This deployment uses a sandbox payment provider. Use only accounts you control. Do not use real payment details.'
+                    : 'Pro subscriptions require an account so entitlements can be verified. The Free plan needs no account.'
+                  : `Prices are shown for the planned launch. Checkout, accounts and subscription verification are not live yet. The Free plan is available now. The current ${CURRENT_VERSION_LABEL} build includes early versions of some Pro-planned tools; plan entitlements take effect when Pro launches.`}
               </p>
 
             </div>
@@ -317,7 +339,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                   <span className="badge-neutral">Pro</span>
 
                   <span className="badge-neutral">
-                    Manual payment
+                    {checkoutAvailable ? 'Available' : 'Coming soon'}
                   </span>
 
                 </div>
@@ -379,15 +401,16 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
                 <button
                   type="button"
-                  onClick={() => startManualPayment('month')}
+                  disabled
+                  aria-disabled="true"
                   className="btn-secondary w-full"
                 >
-                  <CreditCard className="w-4 h-4" />
-                  Get Pro Monthly
+                  <Clock className="w-4 h-4" />
+                  Get Pro Monthly — Coming Soon
                 </button>
 
                 <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-paper/45">
-                  Manual payment · Admin verified
+                  No checkout is available yet.
                 </p>
 
               </div>
@@ -415,7 +438,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                     <span className="badge-accent">Pro</span>
 
                     <span className="badge-neutral">
-                      Manual payment
+                      Coming soon
                     </span>
 
                   </div>
@@ -481,11 +504,12 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
                   <button
                     type="button"
-                    onClick={() => startManualPayment('year')}
+                    disabled
+                    aria-disabled="true"
                     className="btn-accent w-full"
                   >
-                    <CreditCard className="w-4 h-4" />
-                    Get Pro Yearly
+                    <Clock className="w-4 h-4" />
+                    Get Pro Yearly — Coming Soon
                   </button>
 
                   <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-zinc-500">
@@ -500,65 +524,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
           </div>
 
           <p className="mt-6 text-center text-xs text-ink-mute dark:text-paper/50">
-            USD prices are fixed and authoritative. PKR amounts are indicative conversions; confirm the final amount in your banking app before paying.
+            USD prices are fixed and authoritative. PKR amounts are indicative conversions and may vary with your bank’s exchange rate. Pro Monthly and Pro Yearly include the same Pro features. No Lifetime plan.
           </p>
-          {selectedPlan && (
-            <section id="manual-payment" className="mt-10 scroll-mt-24 rounded-2xl border border-accent/30 bg-surface p-6 shadow-card dark:bg-ink-850 sm:p-8">
-              <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="eyebrow text-fg-accent">Manual payment · Step 1 of 3</p>
-                  <h2 className="mt-2 text-2xl font-bold text-ink dark:text-paper">Complete your TypoDocs Pro payment</h2>
-                  <p className="mt-1 text-sm text-ink-soft dark:text-zinc-400">Your account: {session?.user.email}</p>
-                </div>
-                <button type="button" onClick={() => setSelectedPlan(null)} className="text-sm text-ink-mute hover:text-ink dark:hover:text-paper">Close</button>
-              </div>
-              <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-                <div className="space-y-4">
-                  <div className="rounded-xl border border-line p-4 dark:border-line-dark">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-ink-mute">Selected plan</p>
-                    <p className="mt-2 text-xl font-bold text-ink dark:text-paper">Pro {selectedPlan === 'month' ? 'Monthly' : 'Yearly'}</p>
-                    <p className="mt-1 text-3xl font-bold text-ink dark:text-paper">${planUsd.toFixed(2)} <span className="text-sm font-medium">USD</span></p>
-                    <p className="mt-1 text-sm font-semibold text-fg-accent">≈ PKR {planPkr.toLocaleString('en-PK')}</p>
-                    <p className="mt-1 text-xs text-ink-mute">Estimated only. Final PKR amount may vary by bank exchange rate.</p>
-                  </div>
-                  <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-mute">Step 2 · Select payment method</p>
-                    <div className="grid gap-2">
-                      {(Object.keys(paymentMethods) as Array<keyof typeof paymentMethods>).map((key) => (
-                        <button key={key} type="button" onClick={() => setSelectedMethod(key)} className={`flex items-center justify-between rounded-xl border p-3 text-left transition-colors ${selectedMethod === key ? 'border-accent bg-accent-soft/50 dark:bg-accent/10' : 'border-line hover:border-accent/50 dark:border-line-dark'}`}>
-                          <span><span className="block text-sm font-semibold text-ink dark:text-paper">{paymentMethods[key].label}</span><span className="text-xs text-ink-mute">{paymentMethods[key].recipient}</span></span>
-                          <span className={`h-4 w-4 rounded-full border ${selectedMethod === key ? 'border-accent bg-accent ring-2 ring-accent/20' : 'border-ink-mute'}`} />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-xl border border-line p-4 dark:border-line-dark">
-                  <div className="mb-3">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-ink-mute">Selected payment method</p>
-                    <h3 className="mt-1 text-xl font-bold text-ink dark:text-paper">{selectedPayment.label}</h3>
-                    <p className="text-sm text-ink-soft dark:text-zinc-400">Recipient: <strong>{selectedPayment.recipient}</strong></p>
-                  </div>
-                  <div className="mx-auto max-w-[340px] rounded-xl bg-white p-3">
-                    <img src={selectedPayment.qr} alt={`${selectedPayment.label} original payment QR code`} className="h-auto w-full" />
-                    <p className="mt-2 text-center text-xs font-semibold text-slate-500">Scan this QR code with your banking app</p>
-                  </div>
-                  <p className="mt-3 text-xs text-ink-soft dark:text-zinc-400">Verify the recipient name and final PKR amount in your banking app before confirming the transfer.</p>
-                </div>
-              </div>
-              <div className="mt-6 rounded-xl border border-line p-4 dark:border-line-dark">
-                <p className="text-xs font-semibold uppercase tracking-wider text-ink-mute">Step 3 · Submit payment proof</p>
-                <label className="mt-3 block text-sm font-medium text-ink dark:text-paper" htmlFor="transaction-reference">Transaction ID / reference number</label>
-                <input id="transaction-reference" value={transactionReference} onChange={(e) => setTransactionReference(e.target.value)} placeholder="Enter your bank transaction reference" className="mt-2 w-full rounded-lg border border-line bg-paper px-3 py-3 text-sm text-ink outline-none focus:border-accent dark:border-line-dark dark:bg-ink-900 dark:text-paper" />
-                <button type="button" disabled={!transactionReference.trim()} onClick={sendPaymentProof} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
-                  <MessageCircle className="h-4 w-4" /> Send payment proof on WhatsApp
-                </button>
-                <p className="mt-2 text-center text-xs text-ink-mute">WhatsApp opens with your plan, registered email and transaction reference. Attach your payment screenshot before sending.</p>
-              </div>
-              <p className="mt-4 text-center text-xs text-ink-mute">QR scanning does not confirm payment. Pro access starts only after the admin verifies the transfer.</p>
-            </section>
-          )}
-
 
         </div>
       </section>
