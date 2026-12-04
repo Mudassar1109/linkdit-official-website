@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Check, Crown, RefreshCw, Search, ShieldCheck, UserPlus, Users, XCircle } from 'lucide-react';
+import { CalendarClock, Check, Crown, Search, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { useAsync, useDocumentTitle } from '../lib/hooks';
 import * as api from '../lib/api';
-import type { PlanAccount, PlanCatalog, PlanSubscription } from '../lib/api';
+import type { PlanAccount, PlanSubscription } from '../lib/api';
 import {
   Alert, Button, EmptyState, Field, Input, LoadingBlock, Modal, Mono, Panel,
   SectionHeader, Select, StatCard, StatusBadge, Table, Td, Textarea, Th,
@@ -341,6 +341,7 @@ const PlanManagementPage: React.FC = () => {
                       {active && sub.plan_key === 'pro' ? (
                         <div className="flex flex-wrap justify-end gap-1.5">
                           <Button size="sm" variant="secondary" onClick={() => { setPendingAction({ kind: 'extend', subscription: sub, interval: 'month' }); setActionReason(''); }}>+1 month</Button>
+                          <Button size="sm" variant="secondary" onClick={() => { setPendingAction({ kind: 'extend', subscription: sub, interval: 'year' }); setActionReason(''); }}>+1 year</Button>
                           <Button size="sm" variant="danger" onClick={() => { setPendingAction({ kind: 'revoke', subscription: sub }); setActionReason(''); }}>Revoke</Button>
                         </div>
                       ) : <span className="text-[11px] text-slate-600">—</span>}
@@ -401,10 +402,10 @@ const PlanManagementPage: React.FC = () => {
         open={pendingAction !== null}
         title={pendingAction?.kind === 'revoke' ? 'Revoke Pro access' : 'Extend Pro subscription'}
         onClose={() => { if (!busy) { setPendingAction(null); setActionReason(''); } }}
-        footer={<><Button variant="ghost" onClick={() => setPendingAction(null)} disabled={busy}>Cancel</Button><Button variant={pendingAction?.kind === 'revoke' ? 'danger' : 'primary'} loading={busy} disabled={!actionReason.trim()} onClick={runSubscriptionAction}>{pendingAction?.kind === 'revoke' ? 'Revoke access' : 'Extend 1 month'}</Button></>}
+        footer={<><Button variant="ghost" onClick={() => setPendingAction(null)} disabled={busy}>Cancel</Button><Button variant={pendingAction?.kind === 'revoke' ? 'danger' : 'primary'} loading={busy} disabled={!actionReason.trim()} onClick={runSubscriptionAction}>{pendingAction?.kind === 'revoke' ? 'Revoke access' : `Extend 1 ${pendingAction?.interval === 'year' ? 'year' : 'month'}`}</Button></>}
       >
         <div className="space-y-3">
-          <p className="text-sm text-slate-300">{pendingAction?.kind === 'revoke' ? `This ends Pro access immediately for ${pendingAction.subscription.email}.` : `Add one month to ${pendingAction?.subscription.email}'s current paid-through date.`}</p>
+          <p className="text-sm text-slate-300">{pendingAction?.kind === 'revoke' ? `This ends Pro access immediately for ${pendingAction.subscription.email}.` : `Add one ${pendingAction?.interval === 'year' ? 'year' : 'month'} to ${pendingAction?.subscription.email}'s current paid-through date.`}</p>
           <Field label="Audit reason" required>
             <Textarea rows={3} value={actionReason} onChange={(e) => setActionReason(e.target.value)} placeholder="Reason for this subscription change…" />
           </Field>
