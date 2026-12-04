@@ -86,6 +86,8 @@ Order matters: `0001_core` defines the helper functions the later files use.
 | `0008_fixes.sql` | Additive correctness fixes (site-relative installer URLs, owner deactivation guard). |
 | `0009_rebrand_typodocs.sql` | Source-controlled rebrand defaults (LinkDit Pad → Typodocs). |
 | `0010_domain_migration.sql` | Domain migration defaults (`linkdit.online` → `typodocs.online`). |
+| `0011_accounts_billing.sql` | Profiles, plans, prices, entitlements, subscriptions and verified billing primitives. |
+| `0012_admin_plan_management.sql` | Owner-only plan controls, pricing, entitlement updates, manual Pro grants/extensions/revocations and audit enforcement. |
 
 ### 3.3 Create the first Owner
 
@@ -101,7 +103,7 @@ Order matters: `0001_core` defines the helper functions the later files use.
    owner — never any other role. It is revoked from `anon`/`authenticated`, so
    it cannot be called from the browser or with the anon key.
 
-All further administrators are added from **/admin → Users** by the Owner.
+All further administrators are added from **/admin → Users** by the Owner. The Owner manages plans and customer subscriptions from **/admin → Plans & Subscriptions**; every change requires a reason and is recorded in the audit log.
 
 ### 3.4 Configure the frontend
 
