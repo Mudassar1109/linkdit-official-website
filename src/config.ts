@@ -19,7 +19,7 @@ export const DOWNLOAD_SHA256 = 'D7DD74829F5F459AB0696FB214F64D797268039555389B2E
 export const DOWNLOAD_PATH = `/downloads/${DOWNLOAD_FILENAME}`;
 
 export const BRAND_DESCRIPTION =
-  'TypoDocs is a fast, offline-first Markdown and rich-text editor for Windows 10 and 11. Multi-tab editing, live word counts, local files only. Free plan available; Pro coming soon.';
+  'TypoDocs is a fast, offline-first Markdown and rich-text editor for Windows 10 and 11. Multi-tab editing, live word counts, local files only. Free plan available. Pro access is available through manual payment and administrator verification.';
 
 export interface PageMeta {
   id: PageId;
@@ -56,13 +56,13 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/pricing',
     title: `Pricing — ${PRODUCT_NAME} Free & Pro Plans`,
     description:
-      'Compare the TypoDocs Free plan with the planned Pro plan. Free is available today; Pro adds advanced print/PDF, imported fonts, and image tools. Pro is coming soon.',
+      'Compare TypoDocs Free and Pro plans. Pro includes advanced print/PDF, imported fonts, and image tools, with access enabled after manual payment verification.',
   },
   download: {
     id: 'download',
     path: '/download',
     title: `Download ${PRODUCT_NAME} for Windows (Setup .exe)`,
-    description: `Download the ${PRODUCT_NAME} Free plan — a ${DOWNLOAD_FILE_SIZE} Windows installer. No account or payment required. Pro is coming soon.`,
+    description: `Download the ${PRODUCT_NAME} Free plan — a ${DOWNLOAD_FILE_SIZE} Windows installer. No account or payment required for the Free plan. Pro access is enabled after manual payment verification.`,
   },
   screenshots: {
     id: 'screenshots',
