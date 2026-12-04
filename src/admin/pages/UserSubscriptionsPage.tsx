@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CalendarClock, CheckCircle2, Clock3, RefreshCw, Search, ShieldCheck, UserPlus, XCircle } from 'lucide-react';
+import { Clock3, RefreshCw, Search, ShieldCheck, UserPlus } from 'lucide-react';
 import * as api from '../lib/api';
 import type { PlanAccount, PlanSubscription } from '../lib/api';
 import { useDocumentTitle } from '../lib/hooks';
