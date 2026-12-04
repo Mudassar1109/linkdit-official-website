@@ -91,6 +91,27 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const [transactionReference, setTransactionReference] = useState('');
   const [usdToPkr, setUsdToPkr] = useState<number>(276.75);
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string>('4 Dec 2026');
+  const [proMonthlyUsd, setProMonthlyUsd] = useState(5.99);
+  const [proYearlyUsd, setProYearlyUsd] = useState(47.99);
+  const [proPlanName, setProPlanName] = useState('Pro');
+  const [proPlanDescription, setProPlanDescription] = useState('Advanced document tools for professional writing.');
+  const [proPublic, setProPublic] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    void fetch('/api/billing/status')
+      .then((response) => { if (!response.ok) throw new Error('Plan settings unavailable'); return response.json(); })
+      .then((data: { plans?: { pro?: { name?: string; description?: string; is_public?: boolean }; monthly?: { amount_cents?: number }; yearly?: { amount_cents?: number } } }) => {
+        if (!alive || !data.plans) return;
+        if (typeof data.plans.monthly?.amount_cents === 'number') setProMonthlyUsd(data.plans.monthly.amount_cents / 100);
+        if (typeof data.plans.yearly?.amount_cents === 'number') setProYearlyUsd(data.plans.yearly.amount_cents / 100);
+        if (data.plans.pro?.name) setProPlanName(data.plans.pro.name);
+        if (data.plans.pro?.description) setProPlanDescription(data.plans.pro.description);
+        if (typeof data.plans.pro?.is_public === 'boolean') setProPublic(data.plans.pro.is_public);
+      })
+      .catch(() => { /* Keep the last known public defaults if settings cannot be loaded. */ });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -133,6 +154,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
   const startManualPayment = (interval: BillingInterval) => {
     setCheckoutError(null);
+    if (!proPublic) {
+      setCheckoutError('The Pro plan is currently unavailable.');
+      return;
+    }
     if (!configured) {
       setCheckoutError('Sign-in is currently unavailable because the account backend is not configured.');
       return;
@@ -149,13 +174,15 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   };
 
   const selectedPayment = paymentMethods[selectedMethod];
-  const planUsd = selectedPlan === 'month' ? 5.99 : 47.99;
+  const planUsd = selectedPlan === 'month' ? proMonthlyUsd : proYearlyUsd;
+  const yearlySavings = Math.max(0, proMonthlyUsd * 12 - proYearlyUsd);
+  const yearlySavingsPercent = proMonthlyUsd > 0 ? Math.round((yearlySavings / (proMonthlyUsd * 12)) * 100) : 0;
   const planPkr = Math.round(planUsd * usdToPkr);
-  const faqs = PRICING_FAQS.map((faq) =>
-    faq.question === 'Can I buy Pro now?'
-      ? { ...faq, answer: 'Yes. Sign in, choose Pro Monthly or Pro Yearly, pay using JazzCash, Mashreq Raast or Meezan Bank QR, then send your transaction reference and payment screenshot through WhatsApp. Pro access is activated only after manual payment verification.' }
-      : faq
-  );
+  const faqs = PRICING_FAQS.map((faq) => {
+    if (faq.question === 'Can I buy Pro now?') return { ...faq, answer: 'Yes. Sign in, choose a Pro plan, pay using one of the listed QR methods, then send your transaction reference and payment screenshot through WhatsApp. Pro access is enabled only after manual verification.' };
+    if (faq.question === 'How does yearly billing compare with monthly?') return { ...faq, answer: `${proPlanName} Monthly is ${proMonthlyUsd.toFixed(2)} USD per month. ${proPlanName} Yearly is ${proYearlyUsd.toFixed(2)} USD per year, saving ${yearlySavings.toFixed(2)} compared with 12 monthly payments.` };
+    return faq;
+  });
 
   const sendPaymentProof = () => {
     if (!selectedPlan || !session?.user.email || !transactionReference.trim()) return;
@@ -238,7 +265,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
           <div className="grid gap-5 lg:grid-cols-3 lg:items-stretch">
 
             {/* Free Plan */}
-            <article className="flex flex-col card-base card-hover p-7">
+            <article className={`flex flex-col card-base card-hover p-7 ${proPublic ? '' : 'hidden'}`}>
 
               <div className="space-y-2">
 
@@ -333,11 +360,11 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                 </div>
 
                 <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-paper">
-                  Pro Monthly
+                  {proPlanName} Monthly
                 </h2>
 
                 <p className="text-sm text-ink-soft dark:text-paper/65 leading-relaxed">
-                  Advanced document tools for professional writing.
+                  {proPlanDescription || 'Advanced document tools for professional writing.'}
                 </p>
 
               </div>
@@ -347,7 +374,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                 <div className="flex items-end gap-1">
 
                   <span className="font-display text-5xl font-bold tracking-tight text-ink dark:text-paper">
-                    $5.99
+                    ${proMonthlyUsd.toFixed(2)}
                   </span>
 
                   <span className="pb-1.5 text-xs text-ink-mute dark:text-zinc-500">
@@ -357,7 +384,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                 </div>
 
                 <p className="mt-2 text-sm font-semibold text-ink-soft dark:text-zinc-300">
-                  ≈ {formatPkr(5.99)} / month
+                  ≈ {formatPkr(proMonthlyUsd)} / month
                 </p>
                 <p className="mt-1 text-[11px] text-ink-mute dark:text-zinc-500">
                   Estimated PKR equivalent · FX reference updated {fxUpdatedAt}
@@ -393,7 +420,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                   className="btn-secondary w-full"
                 >
                   <CreditCard className="w-4 h-4" />
-                  Get Pro Monthly
+                  Get {proPlanName} Monthly
                 </button>
 
                 <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-paper/45">
@@ -405,7 +432,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
             </article>
 
             {/* Pro Yearly */}
-            <article className="relative flex flex-col rounded-card p-[1.5px] gradient-violet shadow-card-elevated lg:scale-[1.03]">
+            <article className={`relative flex flex-col rounded-card p-[1.5px] gradient-violet shadow-card-elevated lg:scale-[1.03] ${proPublic ? '' : 'hidden'}`}>
 
               <div className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2">
 
@@ -431,7 +458,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                   </div>
 
                   <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-paper">
-                    Pro Yearly
+                    {proPlanName} Yearly
                   </h2>
 
                   <p className="text-sm text-ink-soft dark:text-zinc-400 leading-relaxed">
@@ -445,7 +472,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                   <div className="flex items-end gap-1">
 
                     <span className="font-display text-5xl font-bold tracking-tight text-ink dark:text-paper">
-                      $47.99
+                      ${proYearlyUsd.toFixed(2)}
                     </span>
 
                     <span className="pb-1.5 text-xs text-ink-mute dark:text-zinc-500">
@@ -455,17 +482,17 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                   </div>
 
                   <p className="mt-2 text-sm font-semibold text-ink-soft dark:text-zinc-300">
-                    ≈ {formatPkr(47.99)} / year
+                    ≈ {formatPkr(proYearlyUsd)} / year
                   </p>
                   <p className="mt-1 text-[11px] text-ink-mute dark:text-zinc-500">
                     Estimated PKR equivalent · FX reference updated {fxUpdatedAt}
                   </p>
                   <p className="mt-2 text-xs font-semibold text-fg-accent">
-                    Save $23.89/year — about 33% compared with monthly.
+                    Save ${yearlySavings.toFixed(2)}/year — about {yearlySavingsPercent}% compared with monthly.
                   </p>
 
                   <p className="mt-1 text-xs text-ink-mute dark:text-zinc-500">
-                    Approximately $4.00/month equivalent. Billed annually.
+                    Approximately ${(proYearlyUsd / 12).toFixed(2)}/month equivalent. Billed annually.
                   </p>
 
                 </div>
@@ -495,7 +522,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                     className="btn-accent w-full"
                   >
                     <CreditCard className="w-4 h-4" />
-                    Get Pro Yearly
+                    Get {proPlanName} Yearly
                   </button>
 
                   <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-zinc-500">
