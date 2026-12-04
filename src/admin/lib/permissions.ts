@@ -23,7 +23,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   owner: 'Full control, manages administrators, approves restricted changes, emergency rollback.',
-  administrator: 'Manages ordinary content, media, permitted download metadata and reports.',
+  administrator: 'Manages ordinary content, media, reports and customer Pro subscriptions; cannot change plan pricing or entitlements.',
   editor: 'Edits and previews permitted content; submits restricted changes for approval.',
   contributor: 'Creates and edits own drafts, uploads authorised media, submits for review.',
   reviewer: 'Reviews submissions and approves or rejects eligible changes with a reason.',
@@ -127,7 +127,7 @@ export function roleHasPermission(role: Role | null | undefined, permission: Per
 /** Full human-readable matrix, used by the Users page and docs. */
 export function permissionMatrix(): { permission: Permission; roles: Role[] }[] {
   const all: Permission[] = [
-    'dashboard.view', 'plans.manage',
+    'dashboard.view', 'plans.manage', 'subscriptions.manage',
     'content.view', 'content.edit', 'content.publish', 'design.edit',
     'media.view', 'media.upload', 'media.delete',
     'downloads.view', 'downloads.edit', 'downloads.publish',
