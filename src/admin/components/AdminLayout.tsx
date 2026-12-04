@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   LayoutDashboard,
   CreditCard,
+  UsersRound,
   FileText,
   Palette,
   Images,
@@ -33,6 +34,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { segment: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
   { segment: 'plans', label: 'Plans & Subscriptions', icon: CreditCard, permission: 'plans.manage' },
+  { segment: 'subscriptions', label: 'User Subscriptions', icon: UsersRound, permission: 'subscriptions.manage' },
   { segment: 'content', label: 'Content', icon: FileText, permission: 'content.view' },
   { segment: 'design', label: 'Design', icon: Palette, permission: 'content.view' },
   { segment: 'media', label: 'Media & Branding', icon: Images, permission: 'media.view' },
