@@ -223,7 +223,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInWithGoogle = useCallback(async () => {
     if (!supabase) return { error: 'Accounts are not configured yet.' };
     setError(null);
-    const redirectTo = `${window.location.origin}/account`;
+    const redirectPath = sessionStorage.getItem('typodocs-pending-plan') ? '/pricing' : '/account';
+    const redirectTo = `${window.location.origin}${redirectPath}`;
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
