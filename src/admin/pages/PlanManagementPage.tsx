@@ -10,14 +10,6 @@ import {
 
 type Notice = { tone: 'success' | 'error' | 'info'; text: string };
 
-const money = (cents: number, currency = 'usd') => {
-  try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
-  } catch {
-    return `$${(cents / 100).toFixed(2)}`;
-  }
-};
-
 const daysRemaining = (date: string | null) => {
   if (!date) return null;
   return Math.ceil((new Date(date).getTime() - Date.now()) / 86_400_000);
