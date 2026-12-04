@@ -102,7 +102,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
   contact: {
     id: 'contact',
     path: '/contact',
-    title: `Contact — ${APP_NAME}`,
+    title: `Contact — ${PRODUCT_NAME}`,
     description:
       `Contact the ${APP_NAME} team about ${PRODUCT_NAME} — support, feedback, and feature requests via ${DOMAIN_NAME}.`,
   },
