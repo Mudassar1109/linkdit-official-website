@@ -88,6 +88,7 @@ Order matters: `0001_core` defines the helper functions the later files use.
 | `0010_domain_migration.sql` | Domain migration defaults (`linkdit.online` → `typodocs.online`). |
 | `0011_accounts_billing.sql` | Profiles, plans, prices, entitlements, subscriptions and verified billing primitives. |
 | `0012_admin_plan_management.sql` | Owner-only plan controls, pricing, entitlement updates, manual Pro grants/extensions/revocations and audit enforcement. |
+| `0013_admin_subscription_management.sql` | Adds a narrow `subscriptions.manage` permission for Owners and Administrators; Administrators can search customers and activate/extend/revoke Pro without changing prices or entitlements. |
 
 ### 3.3 Create the first Owner
 
@@ -103,7 +104,7 @@ Order matters: `0001_core` defines the helper functions the later files use.
    owner — never any other role. It is revoked from `anon`/`authenticated`, so
    it cannot be called from the browser or with the anon key.
 
-All further administrators are added from **/admin → Users** by the Owner. The Owner manages plans and customer subscriptions from **/admin → Plans & Subscriptions**; every change requires a reason and is recorded in the audit log.
+All further administrators are added from **/admin → Users** by the Owner. The Owner manages plan catalogue, prices and entitlements from **/admin → Plans & Subscriptions**. Owners and Administrators manage customer subscriptions from **/admin → User Subscriptions**. Every subscription change requires an audit reason and is recorded in the audit log.
 
 ### 3.4 Configure the frontend
 
