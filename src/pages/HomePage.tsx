@@ -37,15 +37,14 @@ const marqueeItems = [
   'No account required',
   'Runs fully offline',
   'Files stay on your PC',
-  'Zero telemetry',
+  'No app telemetry',
   'Plain .md & .txt files',
-  'Free plan forever',
 ];
 
 const stats = [
   { value: '0', label: 'accounts required', detail: 'The Free plan never asks you to sign in.' },
   { value: '100%', label: 'local files', detail: 'Plain .md and .txt on your own disk.' },
-  { value: '0', label: 'telemetry', detail: 'No analytics, trackers, or pings.' },
+  { value: '0', label: 'app telemetry', detail: 'The desktop app sends no usage telemetry.' },
   { value: DOWNLOAD_FILE_SIZE.replace(' MB', ''), label: 'MB installer', detail: 'A lean native Windows app.' },
 ];
 
@@ -551,7 +550,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 no usage data leaves your machine.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['No account', 'No cloud', 'No telemetry'].map((chip) => (
+                {['No account', 'No cloud', 'No app telemetry'].map((chip) => (
                   <span key={chip} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                     {chip}
                   </span>
