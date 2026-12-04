@@ -1,6 +1,6 @@
 import { json, handleError, requireMethod } from '../_lib/http';
 import { getPaymentProvider } from '../_lib/payments';
-import { createServiceClient } from '../_lib/supabase';
+import { createAnonClient } from '../_lib/supabase';
 
 export const config = { runtime: 'edge' };
 
@@ -12,7 +12,7 @@ export default async function handler(request: Request): Promise<Response> {
   try {
     requireMethod(request, 'GET');
     const provider = getPaymentProvider();
-    const service = createServiceClient();
+    const service = createAnonClient();
     const [{ data: plans, error: planError }, { data: prices, error: priceError }] = await Promise.all([
       service.from('plans').select('key,name,description,is_public'),
       service.from('prices').select('billing_interval,amount_cents,currency,is_active')
