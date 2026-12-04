@@ -62,7 +62,7 @@ export type Permission =
 
 const P: Record<Role, Permission[]> = {
   owner: [
-    'dashboard.view', 'plans.manage', 'subscriptions.manage', 'subscriptions.manage',
+    'dashboard.view', 'plans.manage', 'subscriptions.manage',
     'content.view', 'content.edit', 'content.publish', 'design.edit',
     'media.view', 'media.upload', 'media.delete',
     'downloads.view', 'downloads.edit', 'downloads.publish',
