@@ -118,7 +118,7 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
     const result = await signIn(email, password);
     setSubmitting(false);
     if (result.error) return setError(result.error);
-    navigate('account');
+    navigate(sessionStorage.getItem('typodocs-pending-plan') ? 'pricing' : 'account');
   };
 
   const handleGoogle = async () => {
