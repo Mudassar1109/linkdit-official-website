@@ -275,18 +275,18 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
           <div className="grid gap-5 lg:grid-cols-3 lg:items-stretch">
 
             {/* Free Plan */}
-            <article className={`flex flex-col card-base card-hover p-7 ${proPublic ? '' : 'hidden'}`}>
+            <article className={"flex flex-col card-base card-hover p-7 " + (freePublic ? "" : "hidden")}>
 
               <div className="space-y-2">
 
-                <span className="badge-neutral">Free</span>
+                <span className="badge-neutral">{freePlanName}</span>
 
                 <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-paper">
-                  TypoDocs Free
+                  TypoDocs {freePlanName}
                 </h2>
 
                 <p className="text-sm text-ink-soft dark:text-paper/65 leading-relaxed">
-                  A complete local writing workspace for Windows.
+                  {freePlanDescription || "A complete local writing workspace for Windows."}
                 </p>
 
               </div>
@@ -355,7 +355,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
             </article>
 
             {/* Pro Monthly */}
-            <article className={\`flex flex-col card-base card-hover p-7 \${freePublic ? '' : 'hidden'}\`}>
+            <article className={"flex flex-col card-base card-hover p-7 " + (proPublic ? "" : "hidden")}>
 
               <div className="space-y-2">
 
