@@ -52,7 +52,7 @@ export const FeaturesPage: React.FC<FeaturesPageProps> = ({ navigate }) => {
             </span>
           </>
         }
-        description="The workspace below is available in the current Windows build. Some advanced tools in this build are planned for Pro when it launches; Pro is coming soon."
+        description="Explore the current TypoDocs features. Pro access is available through manual payment and is enabled after administrator verification."
       >
         {/* Search + filter — pill controls */}
         <div className="mx-auto w-full max-w-xl flex flex-col sm:flex-row gap-3">
