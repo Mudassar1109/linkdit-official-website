@@ -8,7 +8,6 @@ import {
   EntitlementSnapshot,
   PaymentRow,
   SubscriptionRow,
-  cancelSubscription,
   createCheckout,
   fetchBillingStatus,
   formatDate,
@@ -16,7 +15,6 @@ import {
   loadEntitlementSnapshot,
   loadPaymentHistory,
   loadSubscription,
-  reconcileSubscription,
 } from '../lib/billing/api';
 import {
   AlertCircle,
@@ -25,7 +23,6 @@ import {
   Clock,
   CreditCard,
   Loader2,
-  RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
 
@@ -101,11 +98,8 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
   const [snapshot, setSnapshot] = useState<EntitlementSnapshot | null>(null);
   const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [checkingOut, setCheckingOut] = useState<BillingInterval | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success' | 'info'; message: string } | null>(null);
-  const [cancelOpen, setCancelOpen] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
@@ -160,43 +154,6 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
     window.location.assign(result.url);
   };
 
-  const confirmCancel = async () => {
-    if (!session) return;
-    setCancelling(true);
-    setFeedback(null);
-    const result = await cancelSubscription(session, false);
-    setCancelling(false);
-    if (result.error) {
-      setFeedback({ tone: 'error', message: result.error });
-      return;
-    }
-    setCancelOpen(false);
-    setFeedback({
-      tone: 'success',
-      message:
-        'Cancellation scheduled. Pro stays active until the end of the paid period, and no further renewals will be charged.',
-    });
-    setReloadToken((value) => value + 1);
-  };
-
-  const refresh = async () => {
-    if (!session) return;
-    setRefreshing(true);
-    setFeedback(null);
-    const result = await reconcileSubscription(session).catch(() => ({
-      error: 'Could not refresh the subscription.',
-    }));
-    if ('error' in result && result.error) {
-      setRefreshing(false);
-      setFeedback({ tone: 'error', message: result.error });
-      return;
-    }
-    setReloadToken((value) => value + 1);
-    setRefreshing(false);
-    setFeedback({ tone: 'success', message: 'Subscription details refreshed.' });
-  };
-
-  if (initializing) {
     return (
       <div className="container-narrow flex items-center gap-2 py-24 text-sm text-ink-soft dark:text-paper/65">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading billing…
@@ -243,7 +200,6 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
   const checkoutAvailable = status?.checkoutAvailable === true;
   const monthlyDisplay = status?.plans?.monthly.display ?? '$5.99';
   const yearlyDisplay = status?.plans?.yearly.display ?? '$47.99';
-  const isCancelling = subscription?.cancel_at_period_end === true;
 
   return (
     <div className="font-sans">
@@ -298,11 +254,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
               <p className="text-sm text-ink-soft dark:text-paper/65">
                 {loading ? 'Checking subscription…' : subscriptionDetail(subscription)}
               </p>
-              {isCancelling && subscription?.current_period_end && (
-                <p className="text-xs text-fg-warning">
-                  Auto-renew is off. Pro access ends {formatDate(subscription.current_period_end)}.
-                </p>
-              )}
+
             </div>
             <span
               className={`rounded-full border px-3 py-1 text-[10px] font-mono font-semibold uppercase tracking-wider ${
@@ -361,53 +313,9 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                 if you need help with an existing subscription.
               </p>
             )}
-            {proActive && !isCancelling && (
-              <>
-                {!cancelOpen ? (
-                  <button type="button" onClick={() => setCancelOpen(true)} className={secondaryButton}>
-                    Cancel at period end
-                  </button>
-                ) : (
-                  <div className="callout-warning w-full p-4">
-                    <p className="text-xs leading-relaxed">
-                      Pro remains available until{' '}
-                      {formatDate(subscription?.current_period_end)}. Auto-renew will be turned off
-                      and no further charges will be made. Access after that date requires a new
-                      subscription.
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={cancelling}
-                        onClick={confirmCancel}
-                        className="inline-flex items-center gap-2 rounded-lg bg-warning px-4 py-2 text-xs font-semibold text-white hover:bg-warning/85 disabled:opacity-60"
-                      >
-                        {cancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                        Confirm cancellation
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCancelOpen(false)}
-                        className="rounded-lg border border-warning/40 px-4 py-2 text-xs font-semibold text-fg-warning hover:bg-warning-soft dark:border-warning/30 dark:hover:bg-warning/10"
-                      >
-                        Keep Pro
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-            {subscription && (
-              <button type="button" onClick={refresh} disabled={refreshing} className={secondaryButton}>
-                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-                Refresh status
-              </button>
-            )}
+
           </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-ink-mute dark:text-paper/45">
-            Immediate cancellation and refunds are not self-service. Contact support. Cancelling
-            stops future renewals; it does not automatically refund the current period.
-          </p>
+
         </section>
 
         <section className="rounded-card border border-line bg-surface dark:border-line-dark dark:bg-ink-850">
