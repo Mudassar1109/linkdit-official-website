@@ -154,6 +154,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
     window.location.assign(result.url);
   };
 
+  if (initializing) {
     return (
       <div className="container-narrow flex items-center gap-2 py-24 text-sm text-ink-soft dark:text-paper/65">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading billing…
