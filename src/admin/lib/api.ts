@@ -497,6 +497,14 @@ export async function grantPro(userId: string, interval: 'month' | 'year', reaso
   if (error) throw new Error(error.message);
 }
 
+export async function changeProInterval(subscriptionId: string, interval: 'month' | 'year', reason: string): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_change_pro_interval', {
+    p_subscription_id: subscriptionId, p_interval: interval, p_reason: reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function extendPro(subscriptionId: string, interval: 'month' | 'year', reason: string): Promise<void> {
   const sb = requireSupabase();
   const { error } = await sb.rpc('admin_extend_pro', {
