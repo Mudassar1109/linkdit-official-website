@@ -1,4 +1,4 @@
-﻿import {
+import {
   ScreenshotItem,
   FeatureCategory,
   DownloadOption,
@@ -205,7 +205,7 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
     filename: DOWNLOAD_FILENAME,
     format: '.exe',
     version: CURRENT_VERSION_LABEL,
-    releaseDate: 'October 2026',
+    releaseDate: 'December 2026',
     fileSize: DOWNLOAD_FILE_SIZE,
     sha256: DOWNLOAD_SHA256,
     requirements: 'Windows 10 / 11 (64-bit)',
@@ -217,12 +217,12 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
   {
     id: 'msi',
     title: 'Enterprise MSI',
-    filename: 'Typodocs_0.1.2_x64_en-US.msi',
+    filename: 'TypoDocs_0.1.3_x64_en-US.msi',
     format: '.msi',
     version: CURRENT_VERSION_LABEL,
-    releaseDate: 'October 2026',
-    fileSize: '6.80 MB',
-    sha256: 'F79E99E71B2E7AC71F9B222B42F06439985A8D6E65E877B7DDBB0487BB7713C2',
+    releaseDate: 'December 2026',
+    fileSize: '6.56 MB',
+    sha256: 'AA2459F7C33B5F8A0CB7BEAEB7187E5BD61CFE9509FA8B03EE5F204F831C049C',
     requirements: 'Windows 10 / 11 (64-bit)',
     isAvailable: true,
     type: 'Enterprise MSI',
@@ -351,11 +351,27 @@ sessions. Switch them anywhere from **Settings** in the sidebar.
 export const CHANGELOG_ITEMS: ChangelogItem[] = [
   {
     version: CURRENT_VERSION,
-    date: 'September 2026',
-    title: 'Current release',
-    summary: `The current release of TypoDocs: a rebuilt, offline-first Markdown and rich-text editor for Windows 10 and 11, with dependable Auto Save that writes through the real document save pipeline. Some advanced tools in this build are planned for the Pro plan when it launches. Version numbering restarted from 0.1 when the product line was rebuilt on a new codebase.`,
+    date: 'December 2026',
+    title: 'Lower-resource Windows release',
+    summary: `TypoDocs v${CURRENT_VERSION} removes the optional on-device AI writing assistant and its large model runtime after it caused high resource use on some PCs. The updated Windows installers no longer download or load that model.`,
     badge: 'Current',
     status: 'current',
+    highlights: [
+      'Removed the optional on-device AI writing assistant and its downloaded model',
+      'No local AI model download or loading during editing',
+      'Updated Windows Setup and Enterprise MSI installers to v0.1.3',
+    ],
+    featuresAdded: ['This release removes the optional local AI feature to reduce resource use.'],
+    improvements: ['Removed the AI model runtime and its large model download from the Windows app.'],
+    bugFixes: [],
+  },
+  {
+    version: '0.1.2',
+    date: 'October 2026',
+    title: 'Previous release',
+    summary: `The v0.1.2 release of TypoDocs: a rebuilt, offline-first Markdown and rich-text editor for Windows 10 and 11, with dependable Auto Save that writes through the real document save pipeline. Some advanced tools in this build are planned for the Pro plan when it launches. Version numbering restarted from 0.1 when the product line was rebuilt on a new codebase.`,
+    badge: 'Previous',
+    status: 'previous',
     highlights: [
       'Capture Screenshot — capture the visible document area or the entire document, preview it, save it as PNG, or copy it to the clipboard',
       'Improved Auto Save reliability',

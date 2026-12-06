@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../lib/auth/AuthProvider';
 import { trackCta } from '../lib/analytics';
 import { DOWNLOAD_PATH } from '../data/websiteData';
-import { CURRENT_VERSION_LABEL } from '../config';
+import { CURRENT_VERSION_LABEL, DOWNLOAD_FILE_SIZE } from '../config';
 import {
   Download,
   Sun,
@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
           <div className="container-site flex h-9 items-center justify-center gap-3 text-[12.5px] font-medium">
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <p className="min-w-0 flex-1 truncate">
-              TypoDocs {CURRENT_VERSION_LABEL} is out — screenshot capture, faster Auto Save, and a 5.5 MB installer.
+              TypoDocs {CURRENT_VERSION_LABEL} is out — updated Windows installer ({DOWNLOAD_FILE_SIZE}).
             </p>
             <a
               href="/download"

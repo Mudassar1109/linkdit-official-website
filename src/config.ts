@@ -11,11 +11,11 @@ export const APP_NAME = 'LinkDit';
 export const PRODUCT_NAME = 'TypoDocs';
 export const TAGLINE = 'Write clearly. Write locally.';
 
-export const CURRENT_VERSION = '0.1.2';
+export const CURRENT_VERSION = '0.1.3';
 export const CURRENT_VERSION_LABEL = `v${CURRENT_VERSION}`;
-export const DOWNLOAD_FILENAME = `Typodocs_${CURRENT_VERSION}_x64-setup.exe`;
-export const DOWNLOAD_FILE_SIZE = '5.54 MB';
-export const DOWNLOAD_SHA256 = 'D7DD74829F5F459AB0696FB214F64D797268039555389B2E19AC4E57419220E0';
+export const DOWNLOAD_FILENAME = `TypoDocs_${CURRENT_VERSION}_x64-setup.exe`;
+export const DOWNLOAD_FILE_SIZE = '5.93 MB';
+export const DOWNLOAD_SHA256 = 'B9745A7E5D5A444AE9B8605E6C5D223C6391A2C031A8ED6B1414C150CF3DF28F';
 export const DOWNLOAD_PATH = `/downloads/${DOWNLOAD_FILENAME}`;
 
 export const BRAND_DESCRIPTION =
@@ -90,7 +90,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/release-notes',
     title: `Release Notes — ${PRODUCT_NAME} v${CURRENT_VERSION}`,
     description:
-      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: screenshot capture, improved Auto Save, multi-tab editing, Markdown and rich text, sidebar, and a fully offline, no-tracker design.`,
+      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: reduced resource use by removing the optional local AI model and runtime; includes the updated Windows installers.`,
   },
   support: {
     id: 'support',

@@ -1,6 +1,7 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { PageId } from '../types';
 import { CONTACT_EMAIL, DOMAIN_NAME, PRODUCT_NAME } from '../data/websiteData';
+import { CURRENT_VERSION_LABEL } from '../config';
 import { CheckCircle } from 'lucide-react';
 
 interface LegalProps {
@@ -258,9 +259,9 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">3. Software installation</h3>
               <p>
-                You may install {PRODUCT_NAME} using the official Windows Setup (.exe), v0.1.2, or the
-                Enterprise MSI (.msi) for v0.1.2, all downloaded from https://{DOMAIN_NAME}/download.
-                Only the current v0.1.2 installers are listed for download.
+                You may install {PRODUCT_NAME} using the official Windows Setup (.exe), {CURRENT_VERSION_LABEL}, or the
+                Enterprise MSI (.msi) for {CURRENT_VERSION_LABEL}, all downloaded from https://{DOMAIN_NAME}/download.
+                Only the current {CURRENT_VERSION_LABEL} installers are listed for download.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">4. Restrictions</h3>

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { PageId } from '../types';
 import { CHANGELOG_ITEMS, PRODUCT_NAME } from '../data/websiteData';
 import { PageHero } from '../components/PageHero';
@@ -31,7 +31,7 @@ export const ChangelogPage: React.FC<ChangelogProps> = ({ navigate }) => {
             </span>
           </>
         }
-        description={`What shipped in each release. The current version is ${CHANGELOG_ITEMS[0]?.version || '0.1.2'}.`}
+        description={`What shipped in each release. The current version is ${CHANGELOG_ITEMS[0]?.version || '0.1.3'}.`}
       />
 
       {/* Timeline — card-based with violet nodes */}

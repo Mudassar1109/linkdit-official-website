@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { PageId } from '../types';
 import { CHANGELOG_ITEMS, DOWNLOAD_OPTIONS, DOWNLOAD_PATH, FAQS, PRODUCT_NAME } from '../data/websiteData';
 import { trackInstallerDownload } from '../lib/analytics';
@@ -89,7 +89,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 <Monitor className="h-3.5 w-3.5" /> {current.requirements}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" /> Signed NSIS installer
+                <ShieldCheck className="h-3.5 w-3.5" /> Windows setup installer
               </span>
             </div>
           </div>
