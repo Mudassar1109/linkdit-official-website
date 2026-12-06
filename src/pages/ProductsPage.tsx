@@ -7,9 +7,10 @@ import { Download, ArrowRight, Check, X, Monitor, Shield, FileText, WifiOff } fr
 
 interface ProductsPageProps {
   navigate: (page: PageId) => void;
+  onOpenScreenshot: (id: string) => void;
 }
 
-export const ProductsPage: React.FC<ProductsPageProps> = ({ navigate }) => {
+export const ProductsPage: React.FC<ProductsPageProps> = ({ navigate, onOpenScreenshot }) => {
   const pillars = [
     {
       icon: <Monitor className="w-5 h-5" />,
@@ -105,48 +106,30 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ navigate }) => {
         </button>
       </PageHero>
 
-      {/* Screenshot showcase — the product, unedited */}
+      {/* Screenshot showcase */}
       <section className="border-b border-line dark:border-line-dark">
         <div className="container-site py-14 sm:py-16">
-          <div className="relative">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-8 -z-10 rounded-[2.5rem] bg-violet-500/10 blur-3xl"
-            />
-            <div className="relative overflow-hidden rounded-2xl border border-line shadow-card-elevated dark:border-line-dark">
-              <div className="flex items-center gap-3 border-b border-line bg-paper-2/70 px-4 py-2.5 dark:border-line-dark dark:bg-ink-900/70">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-teal-300" />
-                </span>
-                <span className="font-mono text-[11px] text-ink-mute dark:text-zinc-500">TypoDocs — the real workspace</span>
-              </div>
-              <img
-                src="/images/software/01-main-editor.png"
-                alt="TypoDocs Markdown editor interface"
-                loading="lazy"
-                decoding="async"
-                className="w-full object-cover object-top"
-              />
-            </div>
+          <div className="mb-8 space-y-2">
+            <p className="eyebrow text-fg-accent">TypoDocs screenshots</p>
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink sm:text-3xl dark:text-paper">See what you can do.</h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-ink-soft dark:text-paper/65">Open any screenshot for a full-size view of the editor, themes, page setup, Pro tools, plans, and templates.</p>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { src: '/images/software/02-settings-editor.png', alt: 'TypoDocs editor settings and Auto Save controls', label: 'Editor settings' },
-              { src: '/images/software/03-workspace-dark.png', alt: 'TypoDocs dark workspace', label: 'Dark workspace' },
-              { src: '/images/software/04-trash-recovery.png', alt: 'TypoDocs Trash and recovery', label: 'Trash & recovery' },
+              { id: '01-editor-workspace', src: '/images/software/01-editor-workspace.png', title: 'Editor Workspace', description: 'See TypoDocs’ split editor, formatting toolbar, document tabs, and writing canvas.' },
+              { id: '02-themes-vip', src: '/images/software/02-vip-themes.png', title: 'VIP Workspace Themes', description: 'Browse premium workspace designs and theme options in TypoDocs settings.' },
+              { id: '03-page-setup', src: '/images/software/03-page-setup.png', title: 'Page Setup', description: 'Set paper size, orientation, margins, headers, footers, and printed page numbers.' },
+              { id: '04-pro-tools', src: '/images/software/04-pro-tools.png', title: 'Pro Workspace Tools', description: 'Compare documents, start from premium templates, process batches, view analytics, and export.' },
+              { id: '05-plan-entitlements', src: '/images/software/05-plan-entitlements.png', title: 'Plan & Entitlements', description: 'Review the current Pro plan, paid plans, and included feature entitlements.' },
+              { id: '06-document-templates', src: '/images/software/06-document-templates.png', title: 'Document Templates', description: 'Start with a blank page or browse resume, letter, invoice, report, and other templates.' },
             ].map((shot) => (
-              <figure key={shot.src} className="card-base card-hover overflow-hidden">
-                <img
-                  src={shot.src}
-                  alt={shot.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[16/10] w-full object-cover object-top"
-                />
-                <figcaption className="border-t border-line px-4 py-3 font-mono text-[11px] text-ink-mute dark:border-line-dark dark:text-zinc-500">
-                  {shot.label}
+              <figure key={shot.id} className="card-base card-hover group overflow-hidden">
+                <button type="button" onClick={() => onOpenScreenshot(shot.id)} className="block w-full cursor-zoom-in" aria-label={`Open ${shot.title} screenshot`}>
+                  <img src={shot.src} alt={shot.title} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]" />
+                </button>
+                <figcaption className="space-y-1 border-t border-line px-4 py-3 dark:border-line-dark">
+                  <h3 className="text-sm font-bold text-ink dark:text-paper">{shot.title}</h3>
+                  <p className="text-xs leading-relaxed text-ink-soft dark:text-zinc-400">{shot.description}</p>
                 </figcaption>
               </figure>
             ))}

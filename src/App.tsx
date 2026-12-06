@@ -136,7 +136,7 @@ function PublicSite() {
               <HomePage navigate={navigate} onOpenScreenshot={handleOpenScreenshot} />
             )}
 
-            {currentPage === 'products' && <ProductsPage navigate={navigate} />}
+            {currentPage === 'products' && <ProductsPage navigate={navigate} onOpenScreenshot={handleOpenScreenshot} />}
 
             {currentPage === 'features' && <FeaturesPage navigate={navigate} />}
 

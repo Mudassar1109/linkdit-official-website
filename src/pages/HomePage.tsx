@@ -83,35 +83,52 @@ const featureCards = [
 
 const showcaseFeatures = [
   {
+    id: '01-editor-workspace',
     index: '01',
-    kicker: 'The workspace',
+    kicker: 'Editor workspace',
     title: 'A calm surface for focused writing.',
-    description:
-      'A frameless window with the document tab bar on top and the editor beneath. Open, edit, and save files that live on your own disk — nothing between you and the text.',
-    image: '/images/software/01-main-editor.png',
-    alt: 'TypoDocs Markdown editor interface',
-    bullets: ['Multi-tab workspace', 'Live word counts', 'Markdown & rich text'],
+    description: 'See the split-view editor, document tabs, and writing tools in the TypoDocs workspace.',
+    image: '/images/software/01-editor-workspace.png',
+    alt: 'TypoDocs split-view editor workspace',
+    bullets: ['Split editor', 'Document tabs', 'Writing tools'],
   },
 ];
 
 const showcaseCards = [
   {
-    title: 'Editor settings',
-    desc: 'Tune the editor, auto save, and appearance from one panel — everything stays on your machine.',
-    image: '/images/software/02-settings-editor.png',
-    alt: 'TypoDocs editor settings screen',
+    id: '02-themes-vip',
+    title: 'VIP Workspace Themes',
+    desc: 'Browse premium workspace designs and theme options in TypoDocs settings.',
+    image: '/images/software/02-vip-themes.png',
+    alt: 'VIP Workspace Themes in TypoDocs',
   },
   {
-    title: 'Dark workspace',
-    desc: 'Six themes and six accent colors, including a focused dark theme for low-light sessions.',
-    image: '/images/software/03-workspace-dark.png',
-    alt: 'TypoDocs dark workspace',
+    id: '03-page-setup',
+    title: 'Page Setup',
+    desc: 'Set paper size, orientation, margins, headers, footers, and printed page numbers.',
+    image: '/images/software/03-page-setup.png',
+    alt: 'Page Setup in TypoDocs',
   },
   {
-    title: 'Trash & recovery',
-    desc: 'Deleted documents go to a local Trash, and recovery support keeps work safe after a crash.',
-    image: '/images/software/04-trash-recovery.png',
-    alt: 'TypoDocs trash and recovery screen',
+    id: '04-pro-tools',
+    title: 'Pro Workspace Tools',
+    desc: 'Compare documents, start from premium templates, process batches, view analytics, and export.',
+    image: '/images/software/04-pro-tools.png',
+    alt: 'Pro Workspace Tools in TypoDocs',
+  },
+  {
+    id: '05-plan-entitlements',
+    title: 'Plan & Entitlements',
+    desc: 'Review the current Pro plan, paid plans, and included feature entitlements.',
+    image: '/images/software/05-plan-entitlements.png',
+    alt: 'Plan & Entitlements in TypoDocs',
+  },
+  {
+    id: '06-document-templates',
+    title: 'Document Templates',
+    desc: 'Start with a blank page or browse resume, letter, invoice, report, and other templates.',
+    image: '/images/software/06-document-templates.png',
+    alt: 'Document Templates in TypoDocs',
   },
 ];
 
@@ -242,7 +259,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                     </div>
                   </div>
                   <button
-                    onClick={() => onOpenScreenshot('/images/software/01-main-editor.png')}
+                    onClick={() => onOpenScreenshot('01-editor-workspace')}
                     className="block w-full cursor-zoom-in"
                     aria-label="Open full-size editor screenshot"
                   >
@@ -462,7 +479,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 alt={showcaseFeatures[0].alt}
                 loading="lazy"
                 decoding="async"
-                onClick={() => onOpenScreenshot(showcaseFeatures[0].image)}
+                onClick={() => onOpenScreenshot(showcaseFeatures[0].id)}
                 className="aspect-[16/10] w-full cursor-zoom-in object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
               />
             </div>
@@ -480,7 +497,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 className="card-base card-hover group overflow-hidden"
               >
                 <button
-                  onClick={() => onOpenScreenshot(card.image)}
+                  onClick={() => onOpenScreenshot(card.id)}
                   className="relative block w-full cursor-zoom-in border-b border-line dark:border-line-dark"
                   aria-label={`Open ${card.title} screenshot`}
                 >

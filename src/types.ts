@@ -27,6 +27,7 @@ export type PageId =
 export interface ScreenshotItem {
   id: string;
   filename: string;
+  imageSrc: string;
   title: string;
   category: 'Editor' | 'Themes' | 'Customization' | 'Tools' | 'Interface';
   description: string;

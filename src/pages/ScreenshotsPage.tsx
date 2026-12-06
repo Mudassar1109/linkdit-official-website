@@ -55,7 +55,7 @@ export const ScreenshotsPage: React.FC<ScreenshotsPageProps> = ({
             </span>
           </>
         }
-        description="Six views of the current build — tabs, Markdown, rich text, dark theme, sidebar, and the status bar. Previews are drawn on this page; the real thing is one download away."
+        description="Explore the TypoDocs workspace, VIP themes, page setup, Pro tools, account plans, and ready-made templates. Select any image to open the full-size screenshot."
       >
         <div className="mx-auto w-full max-w-md relative">
           <Search className="w-4 h-4 text-fg-subtle absolute left-4 top-1/2 -translate-y-1/2" />

@@ -29,31 +29,9 @@ export const ScreenshotCard: React.FC<ScreenshotCardProps> = ({ screenshot, onCl
         </span>
       </div>
 
-      {/* Rendered scene */}
-      <div
-        data-scene-tone={screenshot.sceneTone}
-        className="bg-surface-scene p-5 min-h-[190px] flex flex-col justify-between gap-4"
-      >
-        <div className="flex items-start gap-3">
-          <span className="mt-0.5 inline-flex items-center justify-center w-7 h-7 rounded bg-surface-chip text-fg-accent shrink-0">
-            <FileText className="w-3.5 h-3.5" />
-          </span>
-          <div className="space-y-1">
-            <h3 className="text-sm font-bold leading-snug text-fg">{screenshot.mockContent.title}</h3>
-            <p className="text-xs text-fg-muted leading-relaxed">{screenshot.mockContent.subtext}</p>
-          </div>
-        </div>
-        <ul className="space-y-1.5">
-          {screenshot.mockContent.details.map((detail, idx) => (
-            <li
-              key={idx}
-              className="flex items-center gap-2 font-mono text-[10px] text-fg-muted"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-line-scene" />
-              {detail}
-            </li>
-          ))}
-        </ul>
+      {/* Product screenshot */}
+      <div className="bg-surface-scene overflow-hidden">
+        <img src={screenshot.imageSrc} alt={screenshot.title} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]" />
       </div>
 
       {/* Footer */}
