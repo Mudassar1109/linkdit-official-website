@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ScreenshotItem } from '../types';
 import { X, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 
@@ -20,6 +21,15 @@ export const LightboxModal: React.FC<LightboxProps> = ({
   useEffect(() => {
     setZoomLevel(1);
   }, [screenshot?.id]);
+
+  useEffect(() => {
+    if (!screenshot) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [screenshot]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -47,9 +57,12 @@ export const LightboxModal: React.FC<LightboxProps> = ({
     onNavigate(screenshotsList[nextIndex]);
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-ink-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-kd-fade-in"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[100] bg-ink-950/95 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-kd-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={screenshot.title}
@@ -84,7 +97,7 @@ export const LightboxModal: React.FC<LightboxProps> = ({
             <button
               onClick={onClose}
               className="p-2 rounded-md bg-ink-900 hover:bg-ink-850 text-paper/80 transition-colors"
-              aria-label="Close (Esc)"
+              aria-label="Close preview (Esc)" title="Close preview"
             >
               <X className="w-5 h-5" />
             </button>
@@ -124,6 +137,7 @@ export const LightboxModal: React.FC<LightboxProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
