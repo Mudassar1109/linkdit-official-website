@@ -1,4 +1,4 @@
-import React, { FormEvent, useEffect, useState } from 'react';
+import React, { useEffect, useState, type FormEvent } from 'react';
 import { LoaderCircle, MessageSquareText, Send, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 
@@ -41,6 +41,7 @@ export const ReviewsSection: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [companyWebsite, setCompanyWebsite] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -78,7 +79,7 @@ export const ReviewsSection: React.FC = () => {
       const response = await fetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, rating, review, company_website: '' }),
+        body: JSON.stringify({ name, rating, review, company_website: companyWebsite }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result?.error?.message || 'Your review could not be submitted.');
@@ -182,7 +183,7 @@ export const ReviewsSection: React.FC = () => {
               </label>
 
               <div aria-hidden="true" className="sr-only">
-                <label>Company website<input name="company_website" tabIndex={-1} autoComplete="off" /></label>
+                <label>Company website<input name="company_website" value={companyWebsite} onChange={(event) => setCompanyWebsite(event.target.value)} tabIndex={-1} autoComplete="off" /></label>
               </div>
 
               {errorMessage && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{errorMessage}</p>}
