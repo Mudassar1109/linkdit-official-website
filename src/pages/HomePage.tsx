@@ -1,4 +1,5 @@
 import React from 'react';
+import { ReviewsSection } from '../components/ReviewsSection';
 import { motion } from 'motion/react';
 import { PageId } from '../types';
 import { DOWNLOAD_FILE_SIZE, DOWNLOAD_PATH, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
@@ -486,6 +487,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           </div>
         </div>
       </section>
+
+      <ReviewsSection />
 
       {/* ==================== SPLIT PROMO (two cards) ================== */}
       <section className="border-b border-line dark:border-line-dark">
