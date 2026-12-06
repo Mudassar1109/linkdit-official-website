@@ -1,5 +1,12 @@
 {
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/downloads/LinkDit-Pad-0.1.2-x64-setup.exe",
+      "destination": "/downloads/TypoDocs_0.1.3_x64-setup.exe",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/admin",
