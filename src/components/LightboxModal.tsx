@@ -17,19 +17,20 @@ export const LightboxModal: React.FC<LightboxProps> = ({
   onNavigate,
 }) => {
   const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const isOpen = Boolean(screenshot);
 
   useEffect(() => {
     setZoomLevel(1);
   }, [screenshot?.id]);
 
   useEffect(() => {
-    if (!screenshot) return;
+    if (!isOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [screenshot]);
+  }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
