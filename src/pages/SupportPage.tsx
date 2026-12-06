@@ -96,8 +96,6 @@ export const SupportPage: React.FC<SupportProps> = ({ navigate }) => {
           </p>
         )}
       </section>
-
-n>
     </div>
   );
 };
