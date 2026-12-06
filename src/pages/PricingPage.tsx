@@ -16,16 +16,22 @@ import {
   Check,
   Clock,
   CreditCard,
-  MessageCircle,
   Download,
   Monitor,
   ShieldCheck,
   Sparkles,
+  X,
 } from 'lucide-react';
 
 interface PricingPageProps {
   navigate: (page: PageId) => void;
 }
+
+const WhatsAppMark: React.FC<{ className?: string }> = ({ className }) => (
+  <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+  </svg>
+);
 
 const FREE_FEATURES = [
   'Rich-text, plain-text and Markdown document editing',
@@ -89,6 +95,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const [selectedPlan, setSelectedPlan] = useState<BillingInterval | null>(null);
   const [selectedMethod, setSelectedMethod] = useState<'jazzcash' | 'mashreq' | 'meezan'>('jazzcash');
   const [transactionReference, setTransactionReference] = useState('');
+  const [showMessageConfirmation, setShowMessageConfirmation] = useState(false);
   const [usdToPkr, setUsdToPkr] = useState<number>(276.75);
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string>('4 Dec 2026');
   const [proMonthlyUsd, setProMonthlyUsd] = useState(5.99);
@@ -194,20 +201,14 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
     return faq;
   });
 
+  const paymentMessage = selectedPlan && session?.user.email && transactionReference.trim()
+    ? `Hi, I paid for ${proPlanName} ${selectedPlan === 'month' ? 'Monthly' : 'Yearly'} ($${planUsd.toFixed(2)} USD).\nRef: ${transactionReference.trim()}\nAccount: ${session.user.email}\nReceipt attached—please verify and activate Pro.`
+    : '';
+
   const sendPaymentProof = () => {
-    if (!selectedPlan || !session?.user.email || !transactionReference.trim()) return;
-    const message = [
-      'TypoDocs Pro payment verification request',
-      `Plan: ${proPlanName} ${selectedPlan === 'month' ? 'Monthly' : 'Yearly'}`,
-      `Price: $${planUsd.toFixed(2)} USD`,
-      `Estimated PKR: PKR ${planPkr.toLocaleString('en-PK')}`,
-      `Payment method: ${selectedPayment.label}`,
-      `Recipient: ${selectedPayment.recipient}`,
-      `Registered email: ${session.user.email}`,
-      `Transaction reference: ${transactionReference.trim()}`,
-      'I will attach my payment screenshot. Please verify and activate my Pro subscription.',
-    ].join('\\n');
-    window.open(`https://wa.me/923197013743?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    if (!paymentMessage) return;
+    window.open(`https://wa.me/923197013743?text=${encodeURIComponent(paymentMessage)}`, '_blank', 'noopener,noreferrer');
+    setShowMessageConfirmation(false);
   };
 
   return (
@@ -599,10 +600,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                 <p className="text-xs font-semibold uppercase tracking-wider text-ink-mute">Step 3 · Submit payment proof</p>
                 <label className="mt-3 block text-sm font-medium text-ink dark:text-paper" htmlFor="transaction-reference">Transaction ID / reference number</label>
                 <input id="transaction-reference" value={transactionReference} onChange={(e) => setTransactionReference(e.target.value)} placeholder="Enter your bank transaction reference" className="mt-2 w-full rounded-lg border border-line bg-paper px-3 py-3 text-sm text-ink outline-none focus:border-accent dark:border-line-dark dark:bg-ink-900 dark:text-paper" />
-                <button type="button" disabled={!transactionReference.trim()} onClick={sendPaymentProof} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
-                  <MessageCircle className="h-4 w-4" /> Send payment proof on WhatsApp
+                <button type="button" disabled={!transactionReference.trim()} onClick={() => setShowMessageConfirmation(true)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
+                  <WhatsAppMark className="h-5 w-5" /> Review message on WhatsApp
                 </button>
-                <p className="mt-2 text-center text-xs text-ink-mute">WhatsApp opens with your plan, registered email and transaction reference. Attach your payment screenshot before sending.</p>
+                <p className="mt-2 text-center text-xs text-ink-mute">Review the prefilled message first. Attach your payment screenshot in WhatsApp before sending.</p>
               </div>
               <p className="mt-4 text-center text-xs text-ink-mute">QR scanning does not confirm payment. Pro access starts only after the admin verifies the transfer.</p>
             </section>
@@ -777,6 +778,63 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
         </div>
       </section>
+
+      {showMessageConfirmation && paymentMessage && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowMessageConfirmation(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-message-title"
+            className="w-full max-w-lg rounded-2xl border border-line bg-paper p-5 shadow-2xl dark:border-line-dark dark:bg-ink-900 sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="flex items-center gap-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                  <WhatsAppMark className="h-5 w-5" /> WhatsApp payment request
+                </p>
+                <h2 id="payment-message-title" className="mt-2 text-xl font-bold text-ink dark:text-paper">
+                  Review your message
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Close message preview"
+                onClick={() => setShowMessageConfirmation(false)}
+                className="rounded-lg p-2 text-ink-mute transition hover:bg-paper-2 hover:text-ink dark:hover:bg-ink-800 dark:hover:text-paper"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mt-2 text-sm text-ink-soft dark:text-zinc-400">
+              Check the plan and transaction details. WhatsApp will open only after you confirm; the message is not sent automatically.
+            </p>
+            <pre className="mt-4 whitespace-pre-wrap break-words rounded-xl border border-line bg-paper-2 p-4 font-sans text-sm leading-relaxed text-ink dark:border-line-dark dark:bg-ink-950 dark:text-paper">
+              {paymentMessage}
+            </pre>
+            <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setShowMessageConfirmation(false)}
+                className="btn-secondary"
+              >
+                Edit details
+              </button>
+              <button
+                type="button"
+                onClick={sendPaymentProof}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-600"
+              >
+                <WhatsAppMark className="h-5 w-5" /> Continue to WhatsApp
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
     </div>
   );
