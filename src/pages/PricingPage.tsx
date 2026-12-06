@@ -49,9 +49,16 @@ const FREE_FEATURES = [
 
 const PRO_FEATURES = [
   'Everything in the Free plan',
-  'Advanced Print & PDF pack: presets, page ranges, N-up layouts, scaling, grayscale and page numbers',
+  'Advanced Print & PDF: page setup, page ranges, N-up layouts, scaling, grayscale and page numbers',
   'Imported font library with TTF/OTF support',
   'Advanced image tools: resize, crop and alignment',
+  'Document history with snapshots, preview and restore',
+  'Side-by-side document comparison with change highlighting',
+  'Premium editable document templates',
+  'Batch find and replace across open documents',
+  'Document analytics with total and per-document word and character counts',
+  'Advanced export and page layout controls',
+  'VIP workspace themes with premium toolbar and sidebar icon designs',
   'Pro feature updates released while your subscription is active',
 ];
 
@@ -69,7 +76,7 @@ const PRICING_FAQS = [
   {
     question: 'What does Pro include?',
     answer:
-      'Pro adds the advanced Print & PDF pack, an imported font library, advanced image tools, and Pro feature updates while the subscription is active. Payment is manual and access is not automatic.',
+      'Pro includes every Free feature plus the advanced Print & PDF pack, imported fonts, advanced image tools, version history, side-by-side comparison, editable premium templates, batch find and replace, document analytics, advanced export controls, and VIP themes with premium toolbar and sidebar icon designs. Payment is manual and Pro access starts only after verification.',
   },
   {
     question: 'Does Pro require an account?',
@@ -237,8 +244,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
           </h1>
 
           <p className="mx-auto max-w-2xl text-sm sm:text-base text-ink-soft dark:text-zinc-400 leading-relaxed">
-            Download {PRODUCT_NAME} today with the Free plan. Pro adds advanced print, typography and
-            image tools.
+            Download {PRODUCT_NAME} today with the Free plan. Pro adds advanced printing, typography,
+            image editing, document productivity tools and VIP workspace designs.
           </p>
 
           <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-card border border-accent/30 bg-accent-soft/70 p-4 text-left dark:bg-accent/10">
