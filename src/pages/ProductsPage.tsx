@@ -125,7 +125,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ navigate, onOpenScre
             ].map((shot) => (
               <figure key={shot.id} className="card-base card-hover group overflow-hidden">
                 <button type="button" onClick={() => onOpenScreenshot(shot.id)} className="block w-full cursor-zoom-in" aria-label={`Open ${shot.title} screenshot`}>
-                  <img src={shot.src} alt={shot.title} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]" />
+                  <img src={shot.src} alt={shot.title} loading="lazy" decoding="async" className="h-auto w-full bg-[#eef2f8] object-contain object-center" />
                 </button>
                 <figcaption className="space-y-1 border-t border-line px-4 py-3 dark:border-line-dark">
                   <h3 className="text-sm font-bold text-ink dark:text-paper">{shot.title}</h3>

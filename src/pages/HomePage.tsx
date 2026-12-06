@@ -224,98 +224,44 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             </div>
           </motion.div>
 
-          {/* Product visual — real screenshot in a laptop mockup with purple light */}
+          {/* Animated full-frame product preview */}
           <motion.div
-            initial={{ opacity: 0, y: 32, scale: 0.97 }}
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <div
-              aria-hidden="true"
-              className="aurora-ring pointer-events-none absolute -inset-10 -z-10 opacity-80 sm:opacity-100"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-violet-600/20 blur-2xl"
-            />
-
-            {/* Laptop mockup — screen + base */}
-            <div className="relative mx-auto w-full max-w-xl">
-              <div className="relative overflow-hidden rounded-t-[1.4rem] rounded-b-lg border border-white/15 bg-[#0a0d24] p-1.5 pb-0 shadow-card-elevated">
-                <div className="overflow-hidden rounded-t-[1rem] border border-white/10 bg-ink-900">
-                  <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-teal-400/80" />
-                      </span>
-                      <span className="font-mono text-[11px] text-zinc-500">TypoDocs — readme.md</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-zinc-400">Markdown</span>
-                      <span className="rounded-md bg-accent/30 px-2 py-0.5 font-mono text-[10px] text-violet-200">Saved</span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => onOpenScreenshot('01-editor-workspace')}
-                    className="block w-full cursor-zoom-in"
-                    aria-label="Open full-size editor screenshot"
-                  >
-                    <img
-                      src="/images/software/01-main-editor.png"
-                      alt="TypoDocs Markdown editor interface"
-                      className="w-full object-cover object-top"
-                      loading="eager"
-                      decoding="async"
-                    />
-                  </button>
-                </div>
-              </div>
-              {/* Laptop base */}
-              <div className="relative mx-auto h-3.5 w-[112%] max-w-none -translate-x-[5.35%] rounded-b-2xl rounded-t-sm bg-gradient-to-b from-[#262c55] to-[#12162f] shadow-lg">
-                <span className="absolute left-1/2 top-0 h-1.5 w-24 -translate-x-1/2 rounded-b-lg bg-black/40" />
-              </div>
-            </div>
-
-            {/* Floating chips */}
+            <div aria-hidden="true" className="aurora-ring pointer-events-none absolute -inset-10 -z-10 opacity-80 sm:opacity-100" />
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-violet-600/20 blur-2xl" />
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-              className="absolute -left-3 bottom-14 hidden rounded-2xl border border-white/10 bg-ink-850/90 px-4 py-3 shadow-card-elevated backdrop-blur sm:block"
+              animate={{ y: [0, -8, 0], rotateZ: [0, 0.25, 0] }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+              className="mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[#0a0d24] p-1.5 shadow-card-elevated"
             >
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-400/15 text-violet-300">
-                  <WifiOff className="h-4 w-4" />
+              <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
+                <span className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-teal-400/80" />
                 </span>
-                <div>
-                  <div className="text-[13px] font-semibold text-white">Offline-first</div>
-                  <div className="text-[11px] text-zinc-500">No connection, ever</div>
-                </div>
+                <span className="font-mono text-[11px] text-zinc-400">TypoDocs — Editor Workspace</span>
+                <span className="rounded-md bg-accent/30 px-2 py-0.5 font-mono text-[10px] text-violet-200">Saved</span>
               </div>
+              <button
+                onClick={() => onOpenScreenshot('01-editor-workspace')}
+                className="block w-full cursor-zoom-in rounded-b-xl bg-[#eef2f8] p-1"
+                aria-label="Open the full-size TypoDocs editor screenshot"
+              >
+                <img
+                  src="/images/software/01-editor-workspace.png"
+                  alt="Full TypoDocs editor workspace screenshot"
+                  className="block h-auto max-h-[68vh] w-full object-contain object-center"
+                  loading="eager"
+                  decoding="async"
+                />
+              </button>
             </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.65, duration: 0.5 }}
-              className="absolute -right-2 top-12 hidden rounded-2xl border border-white/10 bg-ink-850/90 px-4 py-3 shadow-card-elevated backdrop-blur sm:block"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-400/15 text-violet-300">
-                  <Zap className="h-4 w-4" />
-                </span>
-                <div>
-                  <div className="text-[13px] font-semibold text-white">{DOWNLOAD_FILE_SIZE} installer</div>
-                  <div className="text-[11px] text-zinc-500">Native Tauri app</div>
-                </div>
-              </div>
-            </motion.div>
-
-            <p className="mt-5 text-center font-mono text-[11px] text-zinc-600">
-              Click the preview to open the full-size view
-            </p>
+            <p className="mt-5 text-center font-mono text-[11px] text-zinc-500">Click the preview to open the full-size view</p>
           </motion.div>
         </div>
 
@@ -480,7 +426,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 loading="lazy"
                 decoding="async"
                 onClick={() => onOpenScreenshot(showcaseFeatures[0].id)}
-                className="aspect-[16/10] w-full cursor-zoom-in object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                className="h-auto w-full cursor-zoom-in bg-[#eef2f8] object-contain object-center"
               />
             </div>
           </motion.div>
@@ -506,7 +452,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                     alt={card.alt}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-[16/9] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="h-auto w-full bg-[#eef2f8] object-contain object-center"
                   />
                 </button>
                 <div className="space-y-1.5 p-5">

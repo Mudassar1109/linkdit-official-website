@@ -30,8 +30,8 @@ export const ScreenshotCard: React.FC<ScreenshotCardProps> = ({ screenshot, onCl
       </div>
 
       {/* Product screenshot */}
-      <div className="bg-surface-scene overflow-hidden">
-        <img src={screenshot.imageSrc} alt={screenshot.title} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]" />
+      <div className="bg-surface-scene overflow-hidden p-2">
+        <img src={screenshot.imageSrc} alt={screenshot.title} loading="lazy" decoding="async" className="h-auto max-h-72 w-full object-contain object-center" />
       </div>
 
       {/* Footer */}
