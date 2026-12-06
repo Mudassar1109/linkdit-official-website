@@ -1,7 +1,7 @@
 import React from 'react';
 import { PageId } from '../types';
-import { Download, Mail, ArrowUpRight, Globe } from 'lucide-react';
-import { CONTACT_EMAIL, DOWNLOAD_PATH, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
+import { Download, ArrowUpRight, Globe } from 'lucide-react';
+import { DOWNLOAD_PATH, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
 import { CURRENT_VERSION_LABEL, SITE_URL } from '../config';
 import { trackCta } from '../lib/analytics';
 
@@ -24,7 +24,6 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
     { id: 'changelog', label: 'Changelog' },
     { id: 'release-notes', label: 'Release Notes' },
     { id: 'support', label: 'Support' },
-    { id: 'contact', label: 'Contact' },
   ];
 
   const legalLinks: { id: PageId; label: string }[] = [
@@ -36,7 +35,6 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
   ];
 
   const companyLinks: { id: PageId; label: string; external?: string }[] = [
-    { id: 'contact', label: 'Contact' },
     { id: 'home', label: 'typodocs.online', external: SITE_URL },
   ];
 
@@ -82,13 +80,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
               <Download className="h-4 w-4" />
               Download for Windows
             </a>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:border-white/40 hover:text-white"
-            >
-              <Mail className="h-4 w-4" />
-              Contact us
-            </a>
+            
           </div>
         </div>
       </div>
@@ -120,13 +112,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
               <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
               Local files only
             </span>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] text-zinc-400 transition-colors hover:border-white/25 hover:text-zinc-200"
-            >
-              <Mail className="h-3 w-3" />
-              Email us
-            </a>
+            
             <a
               href={SITE_URL}
               className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] text-zinc-400 transition-colors hover:border-white/25 hover:text-zinc-200"
@@ -181,10 +167,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
             <a href="/terms" onClick={(e) => { e.preventDefault(); navigate('terms'); }} className="transition-colors hover:text-zinc-300">
               Terms
             </a>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1.5 font-mono transition-colors hover:text-zinc-300">
-              <Mail className="h-3.5 w-3.5" />
-              {CONTACT_EMAIL}
-            </a>
+            
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { PageId } from '../types';
-import { CONTACT_EMAIL, DOMAIN_NAME, PRODUCT_NAME } from '../data/websiteData';
+import { DOMAIN_NAME, PRODUCT_NAME } from '../data/websiteData';
 import { CheckCircle } from 'lucide-react';
 
 interface LegalProps {
@@ -147,17 +147,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 triggered by the desktop application, which remains analytics- and telemetry-free.
               </p>
 
-              <h3 className="text-base font-semibold text-ink dark:text-paper">
-                6. Contact about privacy
-              </h3>
-              <p>
-                If you have questions about this Privacy Policy or about how {PRODUCT_NAME} or this
-                website handles privacy, email{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-mono text-fg-accent hover:underline">
-                  {CONTACT_EMAIL}
-                </a>
-                .
-              </p>
+              
             </div>
           </div>
         )}
@@ -239,14 +229,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 revised terms.
               </p>
 
-              <h3 className="text-base font-semibold text-ink dark:text-paper">9. Contact</h3>
-              <p>
-                Questions about these Terms of Service can be sent to{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-mono text-fg-accent hover:underline">
-                  {CONTACT_EMAIL}
-                </a>
-                .
-              </p>
+              
             </div>
           </div>
         )}
@@ -293,14 +276,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 use of the software is at your own risk.
               </p>
 
-              <h3 className="text-base font-semibold text-ink dark:text-paper">3. Contact</h3>
-              <p>
-                Questions about this license can be sent to{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-mono text-fg-accent hover:underline">
-                  {CONTACT_EMAIL}
-                </a>
-                .
-              </p>
+              
             </div>
           </div>
         )}
@@ -365,14 +341,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 comply with its terms. In such event, you must uninstall all copies of the software.
               </p>
 
-              <h3 className="text-base font-semibold text-ink dark:text-paper">6. Contact</h3>
-              <p>
-                Questions about this EULA can be sent to{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-mono text-fg-accent hover:underline">
-                  {CONTACT_EMAIL}
-                </a>
-                .
-              </p>
+              
             </div>
           </div>
         )}
@@ -398,13 +367,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 affiliated with, endorsed by, or sponsored by Microsoft. All other trademarks are
                 property of their respective owners.
               </p>
-              <p>
-                If you have a question about the use of these marks, contact{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-mono text-fg-accent hover:underline">
-                  {CONTACT_EMAIL}
-                </a>
-                .
-              </p>
+              
             </div>
           </div>
         )}

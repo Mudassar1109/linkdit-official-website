@@ -214,17 +214,17 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
               <div className="relative" ref={accountMenuRef}>
                 <button
                   onClick={() => setAccountMenuOpen((o) => !o)}
-                  title={profile?.display_name || user.email || 'Account'}
+                  title={profile?.display_name || 'Account'}
                   aria-label="Account menu"
                   aria-haspopup="menu"
                   aria-expanded={accountMenuOpen}
                   className="flex h-9 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-[13px] text-ink-soft shadow-xs transition-colors hover:border-line-strong hover:text-ink dark:border-line-dark dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-paper focus-ring"
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-full gradient-violet text-[11px] font-bold text-white">
-                    {(profile?.display_name || user.email || 'A').charAt(0).toUpperCase()}
+                    {(profile?.display_name || 'A').charAt(0).toUpperCase()}
                   </span>
                   <span className="hidden max-w-[96px] truncate lg:inline">
-                    {profile?.display_name || user.email?.split('@')[0] || 'Account'}
+                    {profile?.display_name || 'Account'}
                   </span>
                 </button>
                 {accountMenuOpen && (
@@ -236,7 +236,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
                       <p className="truncate font-display text-sm font-bold text-ink dark:text-paper">
                         {profile?.display_name || 'Account'}
                       </p>
-                      <p className="truncate text-xs text-ink-mute dark:text-zinc-500">{user.email}</p>
                     </div>
                     <div className="space-y-0.5 p-2">
                       <button

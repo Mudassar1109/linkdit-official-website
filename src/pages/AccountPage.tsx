@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { PageId } from '../types';
-import { CONTACT_EMAIL, PRODUCT_NAME } from '../data/websiteData';
+import { PRODUCT_NAME } from '../data/websiteData';
 import { useAuth } from '../lib/auth/AuthProvider';
 import {
   AlertCircle,
@@ -194,7 +194,6 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
           <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-ink dark:text-paper">
             {profile?.display_name || 'Your account'}
           </h1>
-          <p className="mt-2 text-sm text-ink-soft dark:text-paper/65">{user.email}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" onClick={() => navigate('billing')} className={primaryButton}>
               Billing & subscription
@@ -241,7 +240,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
 
         <Section
           title="Email address"
-          description={`Current email: ${user.email}. Changing your email requires confirmation from both addresses.`}
+          description="Changing your email requires confirmation from your current and new addresses."
         >
           <form onSubmit={saveEmail} className="space-y-3">
             <FeedbackMessage feedback={emailFeedback} />
@@ -390,11 +389,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
         </Section>
 
         <p className="text-center text-[11px] leading-relaxed text-ink-mute dark:text-paper/45">
-          Need help with billing or data deletion? Contact{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="underline hover:text-ink dark:hover:text-paper">
-            {CONTACT_EMAIL}
-          </a>
-          . {PRODUCT_NAME} does not store document contents on the server.
+          Billing and data deletion details are shown in your account settings. {PRODUCT_NAME} does not store document contents on the server.
         </p>
       </div>
     </div>

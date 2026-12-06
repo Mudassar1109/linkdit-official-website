@@ -1,6 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { PageId } from '../types';
-import { CONTACT_EMAIL } from '../data/websiteData';
 import { useAuth } from '../lib/auth/AuthProvider';
 import {
   BillingInterval,
@@ -354,11 +353,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
             )}
             {!proActive && !checkoutAvailable && (
               <p className="text-xs leading-relaxed text-ink-soft dark:text-paper/60">
-                Pro checkout is not open yet. No payment can be taken. Contact{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
-                  {CONTACT_EMAIL}
-                </a>{' '}
-                if you need help with an existing subscription.
+                Pro checkout is not open yet. No payment can be taken. Subscription status and available actions are shown here.
               </p>
             )}
             {proActive && !isCancelling && (

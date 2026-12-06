@@ -6,12 +6,11 @@
   ChangelogItem,
   FAQItem,
 } from '../types';
-import { CONTACT_EMAIL, CURRENT_VERSION, CURRENT_VERSION_LABEL, DOWNLOAD_FILENAME, DOWNLOAD_FILE_SIZE, DOWNLOAD_SHA256 } from '../config';
+import { CURRENT_VERSION, CURRENT_VERSION_LABEL, DOWNLOAD_FILENAME, DOWNLOAD_FILE_SIZE, DOWNLOAD_SHA256 } from '../config';
 
 export {
   DOMAIN_NAME,
   SITE_URL,
-  CONTACT_EMAIL,
   APP_NAME,
   PRODUCT_NAME,
   TAGLINE,
@@ -485,6 +484,6 @@ export const FAQS: FAQItem[] = [
   {
     category: 'General',
     question: 'Where can I get support or request a feature?',
-    answer: `Open the Support page or email ${CONTACT_EMAIL} to ask a question or request a feature.`,
+    answer: 'Open the Support page or browse the documentation for questions and feature requests.',
   },
 ];

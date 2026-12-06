@@ -1,8 +1,8 @@
 ﻿import React, { useState } from 'react';
 import { PageId } from '../types';
-import { CONTACT_EMAIL, FAQS, PRODUCT_NAME } from '../data/websiteData';
+import { FAQS, PRODUCT_NAME } from '../data/websiteData';
 import { PageHero } from '../components/PageHero';
-import { Plus, Mail, BookOpen, MessageSquare } from 'lucide-react';
+import { Plus, BookOpen, MessageSquare } from 'lucide-react';
 
 interface SupportProps {
   navigate: (page: PageId) => void;
@@ -31,7 +31,7 @@ export const SupportPage: React.FC<SupportProps> = ({ navigate }) => {
             </span>
           </>
         }
-        description={`Answers to common questions about ${PRODUCT_NAME}, plus a direct line to a real human mailbox.`}
+        description={`Browse answers to common questions about ${PRODUCT_NAME}, plus product documentation.`}
       />
 
       {/* FAQ */}
@@ -97,53 +97,7 @@ export const SupportPage: React.FC<SupportProps> = ({ navigate }) => {
         )}
       </section>
 
-      {/* Direct contact — gradient CTA cards */}
-      <section className="border-t border-line dark:border-line-dark">
-        <div className="container-narrow py-12 grid gap-4 sm:grid-cols-2">
-          <div className="card-base relative overflow-hidden p-6 space-y-3">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-[radial-gradient(60%_100%_at_20%_0%,rgba(124,58,237,0.08),transparent_75%)]"
-            />
-            <div className="relative flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-soft text-fg-accent dark:bg-accent/20 dark:text-violet-200">
-                <Mail className="w-5 h-5" />
-              </span>
-              <h3 className="font-display font-bold tracking-tight text-ink dark:text-paper">Email us</h3>
-            </div>
-            <p className="relative text-sm text-ink-soft dark:text-paper/60 leading-relaxed">
-              This site has no backend, so reaching us is simple: write to{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="font-mono text-fg-accent hover:underline">
-                {CONTACT_EMAIL}
-              </a>
-              . Include your OS and version if it is a technical question.
-            </p>
-          </div>
-
-          <div className="card-base relative overflow-hidden p-6 space-y-3">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-[radial-gradient(60%_100%_at_80%_0%,rgba(192,38,211,0.08),transparent_75%)]"
-            />
-            <div className="relative flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-2-soft text-fg-accent dark:bg-accent/20 dark:text-violet-200">
-                <BookOpen className="w-5 h-5" />
-              </span>
-              <h3 className="font-display font-bold tracking-tight text-ink dark:text-paper">Read the docs</h3>
-            </div>
-            <p className="relative text-sm text-ink-soft dark:text-paper/60 leading-relaxed">
-              Quick start, Markdown, rich text, and themes are covered in the documentation.
-            </p>
-            <button
-              onClick={() => navigate('docs')}
-              className="btn-secondary btn-sm relative self-start"
-            >
-              <MessageSquare className="w-3.5 h-3.5" />
-              Open documentation
-            </button>
-          </div>
-        </div>
-      </section>
+n>
     </div>
   );
 };

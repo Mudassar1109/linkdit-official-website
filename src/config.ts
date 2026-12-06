@@ -3,7 +3,6 @@ import type { PageId } from './types';
 export const DOMAIN_NAME = 'typodocs.online';
 export const SITE_URL = 'https://www.typodocs.online';
 
-export const CONTACT_EMAIL = 'elahimudassasr1@gmail.com';
 
 // Company / publisher identity (legal entity). Kept separate from the product.
 export const APP_NAME = 'LinkDit';
@@ -97,14 +96,14 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/support',
     title: `Support & FAQ — ${PRODUCT_NAME}`,
     description:
-      'Help for TypoDocs: frequently asked questions about installation, features, privacy, pricing, and licensing, plus how to contact support.',
+      'Help for TypoDocs: frequently asked questions about installation, features, privacy, pricing, and licensing.',
   },
   contact: {
     id: 'contact',
     path: '/contact',
-    title: `Contact — ${APP_NAME}`,
+    title: `Help & Resources — ${APP_NAME}`,
     description:
-      `Contact the ${APP_NAME} team about ${PRODUCT_NAME} — support, feedback, and feature requests via ${DOMAIN_NAME}.`,
+      `Browse help and documentation for ${APP_NAME} and ${PRODUCT_NAME}.`,
   },
   privacy: {
     id: 'privacy',
