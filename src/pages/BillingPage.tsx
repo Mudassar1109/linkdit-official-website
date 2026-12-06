@@ -256,7 +256,6 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
               <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-ink dark:text-paper">
                 Plan & subscription
               </h1>
-              <p className="mt-2 text-sm text-ink-soft dark:text-paper/65">{user.email}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => navigate('account')} className={secondaryButton}>
