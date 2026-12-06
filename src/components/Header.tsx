@@ -181,13 +181,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
                 onClick={onOpenSearch}
                 aria-label="Search website"
                 title="Search (Ctrl + K)"
-                className="hidden h-9 items-center gap-2.5 rounded-full border border-line bg-surface pl-3.5 pr-2.5 text-[12.5px] text-ink-mute shadow-xs transition-all hover:border-accent/50 hover:text-ink-soft dark:border-line-dark dark:bg-white/[0.04] dark:text-zinc-500 dark:hover:border-accent/60 dark:hover:text-zinc-300 focus-ring min-[1280px]:flex min-[1280px]:w-44 min-[1536px]:w-60 min-[1536px]:justify-start"
+                className="icon-btn hidden h-9 w-9 min-[1280px]:flex"
               >
-                <Search className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden min-[1536px]:inline">Search documentation...</span>
-                <kbd className="ml-auto hidden rounded-md border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-[10px] font-medium min-[1280px]:inline dark:border-line-dark dark:bg-white/5">
-                  Ctrl+K
-                </kbd>
+                <Search className="h-4 w-4" />
               </button>
             </div>
 
