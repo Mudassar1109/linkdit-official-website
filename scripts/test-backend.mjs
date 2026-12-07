@@ -170,7 +170,7 @@ async function main() {
       q("select public.entitlement_snapshot() as snapshot"));
     eq(businessSnapshot.rows[0]?.snapshot?.plan_key, 'business', 'Business is the effective plan');
     assert(
-      businessSnapshot.rows[0]?.snapshot?.entitlements?.includes('batch.enabled'),
+      businessSnapshot.rows[0]?.snapshot?.entitlements?.includes('print.pdf.advanced'),
       'Business snapshot includes Pro-equivalent entitlements',
     );
     assert(
