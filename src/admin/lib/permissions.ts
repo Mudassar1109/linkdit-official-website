@@ -83,6 +83,7 @@ const P: Record<Role, Permission[]> = {
     'seo.view', 'seo.edit',
     'analytics.view',
     'approvals.view',
+    'subscriptions.manage',
     'audit.view',
     'settings.view',
     'rollback.execute',
