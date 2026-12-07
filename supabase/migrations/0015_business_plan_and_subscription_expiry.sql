@@ -33,6 +33,174 @@ from public.plan_entitlements pe
 where pe.plan_key = 'pro'
 on conflict do nothing;
 
+-- The current live database contains these administrator billing RPCs, but
+-- they were missing from the checked-in 0001-0014 migration chain. Define them
+-- here so a fresh database and the existing production database converge.
+insert into public.admin_role_permissions (role, permission) values
+  ('owner','subscriptions.manage'),
+  ('administrator','subscriptions.manage')
+on conflict do nothing;
+
+create or replace function public.admin_list_plan_subscriptions()
+returns table(
+  subscription_id uuid, user_id uuid, email text, display_name text,
+  plan_key text, status text, provider text, billing_interval text,
+  current_period_start timestamptz, current_period_end timestamptz,
+  last_verified_at timestamptz, created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  if not (public.has_permission('plans.manage') or public.has_permission('subscriptions.manage')) then
+    raise exception 'Only an authorised plan manager can view subscriptions.' using errcode = '42501';
+  end if;
+  return query
+    select s.id, s.user_id, coalesce(p.email,u.email,''), p.display_name,
+      s.plan_key, s.status, s.provider, pr.billing_interval,
+      s.current_period_start, s.current_period_end, s.last_verified_at, s.created_at
+    from public.subscriptions s
+    left join public.profiles p on p.user_id = s.user_id
+    left join auth.users u on u.id = s.user_id
+    left join public.prices pr on pr.id = s.price_id
+    order by s.created_at desc
+    limit 500;
+end
+$function$;
+
+create or replace function public.admin_search_accounts(p_query text)
+returns table(user_id uuid, email text, display_name text, created_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  if not (public.has_permission('plans.manage') or public.has_permission('subscriptions.manage')) then
+    raise exception 'Only an authorised plan manager can search accounts.' using errcode = '42501';
+  end if;
+  if length(btrim(coalesce(p_query,''))) < 3 then
+    raise exception 'Enter at least three characters to search.';
+  end if;
+  return query
+    select u.id, coalesce(p.email,u.email,''), p.display_name, u.created_at
+    from auth.users u
+    left join public.profiles p on p.user_id = u.id
+    where coalesce(p.email,u.email,'') ilike '%' || btrim(p_query) || '%'
+    order by u.created_at desc
+    limit 20;
+end
+$function$;
+
+create or replace function public.admin_grant_pro(p_user_id uuid, p_interval text, p_reason text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v_subscription_id uuid := gen_random_uuid();
+  v_price_id uuid;
+  v_end timestamptz;
+  v_old record;
+begin
+  if not (public.has_permission('plans.manage') or public.has_permission('subscriptions.manage')) then
+    raise exception 'Only an authorised plan manager can grant Pro.' using errcode = '42501';
+  end if;
+  if p_interval not in ('month','year') then raise exception 'Invalid billing interval.'; end if;
+  if not exists (select 1 from auth.users where id = p_user_id) then raise exception 'User not found.'; end if;
+  if nullif(btrim(p_reason), '') is null then raise exception 'An audit reason is required.'; end if;
+
+  select id into v_price_id from public.prices
+  where plan_key = 'pro' and billing_interval = p_interval and provider = 'sandbox'
+  order by is_active desc, updated_at desc limit 1;
+  if v_price_id is null then raise exception 'The selected Pro price is not configured.'; end if;
+
+  for v_old in
+    select id, status from public.subscriptions
+    where user_id = p_user_id and status in ('active','trialing','past_due')
+    for update
+  loop
+    update public.subscriptions set status = 'cancelled', cancel_at_period_end = false,
+      cancelled_at = now(), ended_at = now(), last_verified_at = now(), updated_at = now()
+    where id = v_old.id;
+    update public.entitlement_grants set revoked_at = coalesce(revoked_at,now())
+    where subscription_id = v_old.id and revoked_at is null;
+    insert into public.subscription_events
+      (subscription_id,user_id,event_type,from_status,to_status,source,metadata)
+    values (v_old.id,p_user_id,'subscription.replaced',v_old.status,'cancelled','admin',
+      jsonb_build_object('reason',p_reason));
+  end loop;
+
+  v_end := case when p_interval = 'year' then now() + interval '1 year'
+                else now() + interval '1 month' end;
+
+  insert into public.subscriptions (
+    id,user_id,plan_key,price_id,status,provider,provider_subscription_id,
+    current_period_start,current_period_end,last_verified_at,metadata
+  ) values (
+    v_subscription_id,p_user_id,'pro',v_price_id,'active','manual_admin',
+    'admin_' || v_subscription_id::text,now(),v_end,now(),
+    jsonb_build_object('reason',p_reason,'granted_by',auth.uid())
+  );
+
+  insert into public.subscription_events
+    (subscription_id,user_id,event_type,to_status,source,metadata)
+  values (v_subscription_id,p_user_id,'subscription.admin_granted','active','admin',
+    jsonb_build_object('interval',p_interval,'reason',p_reason,'admin_id',auth.uid()));
+
+  insert into public.entitlement_grants
+    (user_id,entitlement_key,subscription_id,source,expires_at)
+  select p_user_id,pe.entitlement_key,v_subscription_id,'admin',v_end
+  from public.plan_entitlements pe where pe.plan_key = 'pro'
+  on conflict (user_id,entitlement_key,subscription_id) where revoked_at is null
+  do update set expires_at = excluded.expires_at;
+
+  perform public.write_audit('plan.subscription.grant','subscription',v_subscription_id,
+    p_user_id::text,null,null,'granted',p_reason,
+    jsonb_build_object('interval',p_interval,'expires_at',v_end));
+  return v_subscription_id;
+end
+$function$;
+
+create or replace function public.admin_revoke_pro(p_subscription_id uuid, p_reason text)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v_sub public.subscriptions;
+begin
+  if not (public.has_permission('plans.manage') or public.has_permission('subscriptions.manage')) then
+    raise exception 'Only an authorised plan manager can revoke Pro.' using errcode = '42501';
+  end if;
+  if nullif(btrim(p_reason), '') is null then raise exception 'An audit reason is required.'; end if;
+
+  select * into v_sub from public.subscriptions where id = p_subscription_id for update;
+  if not found or v_sub.plan_key <> 'pro' then raise exception 'Pro subscription not found.'; end if;
+  if v_sub.status not in ('active','trialing','past_due') then
+    raise exception 'Subscription is not currently active.';
+  end if;
+
+  update public.subscriptions set status = 'cancelled', cancel_at_period_end = false,
+    cancelled_at = now(), ended_at = now(), last_verified_at = now(), updated_at = now()
+  where id = p_subscription_id;
+  update public.entitlement_grants set revoked_at = coalesce(revoked_at,now())
+  where subscription_id = p_subscription_id and revoked_at is null;
+
+  insert into public.subscription_events
+    (subscription_id,user_id,event_type,from_status,to_status,source,metadata)
+  values (p_subscription_id,v_sub.user_id,'subscription.admin_revoked',v_sub.status,'cancelled','admin',
+    jsonb_build_object('reason',p_reason));
+
+  perform public.write_audit('plan.subscription.revoke','subscription',p_subscription_id,
+    v_sub.user_id::text,null,null,'revoked',p_reason,null);
+end
+$function$;
+
 -- Keep the existing plan editor compatible with the new tier.
 create or replace function public.admin_update_plan(
   p_plan_key text,
@@ -283,14 +451,8 @@ revoke all on function public.admin_search_accounts(text) from public, anon;
 grant execute on function public.admin_search_accounts(text) to authenticated;
 revoke all on function public.admin_grant_pro(uuid,text,text) from public, anon;
 grant execute on function public.admin_grant_pro(uuid,text,text) to authenticated;
-revoke all on function public.admin_extend_pro(uuid,text,text) from public, anon;
-grant execute on function public.admin_extend_pro(uuid,text,text) to authenticated;
 revoke all on function public.admin_revoke_pro(uuid,text) from public, anon;
 grant execute on function public.admin_revoke_pro(uuid,text) to authenticated;
-revoke all on function public.admin_change_pro_interval(uuid,text,text) from public, anon;
-grant execute on function public.admin_change_pro_interval(uuid,text,text) to authenticated;
-revoke all on function public.admin_update_plan_price(text,text,integer,boolean,text) from public, anon;
-grant execute on function public.admin_update_plan_price(text,text,integer,boolean,text) to authenticated;
 
 -- pg_cron is available on the connected Supabase project but is not installed.
 create extension if not exists pg_cron with schema pg_catalog;
