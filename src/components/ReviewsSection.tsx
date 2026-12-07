@@ -283,18 +283,8 @@ export const ReviewsSection: React.FC = () => {
                   transition={{ delay: index * 0.04, duration: 0.3 }}
                   className="p-5 sm:p-7 lg:p-8"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200" aria-hidden="true">
-                        {item.name.trim().charAt(0).toUpperCase()}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-ink dark:text-paper">{item.name}</p>
-                        <time className="text-xs text-ink-mute dark:text-zinc-500" dateTime={item.createdAt}>
-                          {new Date(item.createdAt).toLocaleDateString()}
-                        </time>
-                      </div>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <p className="font-semibold text-ink dark:text-paper">{item.name}</p>
                     <Stars value={item.rating} />
                   </div>
                   <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft sm:text-base dark:text-zinc-300">{item.review}</p>
