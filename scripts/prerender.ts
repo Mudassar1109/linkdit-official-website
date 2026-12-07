@@ -124,17 +124,11 @@ function buildShell(
 function main() {
   const base = readFileSync(BUILT_HTML, 'utf8');
 
-  // Exclude Compare page from prerendering.
-  // All other website pages remain unchanged.
-  const pagesToRender = SITE_PAGES.filter(
-    (page) => page.id !== 'compare' && page.path !== '/compare'
-  );
+  // Render the pages declared in the current site configuration. The
+  // removed Compare route is no longer part of PageId or SITE_PAGES.
+  const pagesToRender = SITE_PAGES;
 
   console.log('[prerender] Starting website prerendering...');
-
-  console.log(
-    `[prerender] Excluded pages: ${SITE_PAGES.length - pagesToRender.length}`
-  );
 
   for (const page of pagesToRender) {
     const canonicalUrl =
