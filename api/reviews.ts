@@ -1,6 +1,6 @@
 import { ApiError, clientIp, handleError, json, readJsonObject, requireMethod } from './_lib/http';
 import { checkRateLimit } from './_lib/rate-limit';
-import { createServiceClient } from './_lib/supabase';
+import { createAnonClient, createServiceClient } from './_lib/supabase';
 
 export const config = { runtime: 'edge' };
 
@@ -16,14 +16,13 @@ async function getSummary(service: ReturnType<typeof createServiceClient>) {
 
 export default async function handler(request: Request): Promise<Response> {
   try {
-    const service = createServiceClient();
-
     if (request.method === 'GET') {
-      const summary = await getSummary(service);
+      const summary = await getSummary(createAnonClient());
       return json({ summary });
     }
 
     requireMethod(request, 'POST');
+    const service = createServiceClient();
     const length = Number(request.headers.get('content-length') ?? '0');
     if (length > 5000) throw new ApiError(413, 'REVIEW_TOO_LARGE', 'Your review is too long.');
 
