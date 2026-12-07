@@ -52,6 +52,7 @@ export type Permission =
   | 'approvals.review'
   | 'users.view'
   | 'users.manage'
+  | 'subscriptions.manage'
   | 'audit.view'
   | 'settings.view'
   | 'settings.edit'
@@ -68,7 +69,7 @@ const P: Record<Role, Permission[]> = {
     'seo.view', 'seo.edit',
     'analytics.view', 'analytics.edit',
     'approvals.view', 'approvals.review',
-    'users.view', 'users.manage',
+    'users.view', 'users.manage', 'subscriptions.manage',
     'audit.view',
     'settings.view', 'settings.edit', 'security.manage',
     'rollback.execute',
@@ -133,7 +134,7 @@ export function permissionMatrix(): { permission: Permission; roles: Role[] }[] 
     'seo.view', 'seo.edit',
     'analytics.view', 'analytics.edit',
     'approvals.view', 'approvals.review',
-    'users.view', 'users.manage',
+    'users.view', 'users.manage', 'subscriptions.manage',
     'audit.view',
     'settings.view', 'settings.edit', 'security.manage',
     'rollback.execute',
