@@ -66,20 +66,23 @@ const STATUS_LABELS: Record<string, string> = {
   refunded: 'Refunded',
 };
 
-function subscriptionDetail(subscription: SubscriptionRow | null): string {
+function subscriptionDetail(subscription: SubscriptionRow | null, planKey: string): string {
   if (!subscription) return 'No subscription on this account.';
   const status = STATUS_LABELS[subscription.status] ?? subscription.status;
+  const planName = planKey === 'business' ? 'Business' : 'Pro';
   if (subscription.cancel_at_period_end && subscription.current_period_end) {
-    return `${status} · access ends ${formatDate(subscription.current_period_end)}`;
+    return `${planName} ${status.toLowerCase()} · access ends ${formatDate(subscription.current_period_end)}`;
   }
   if (subscription.status === 'active' && subscription.current_period_end) {
-    return `${status} · renews ${formatDate(subscription.current_period_end)}`;
+    return planKey === 'business'
+      ? `Business active · access ends ${formatDate(subscription.current_period_end)}`
+      : `${status} · renews ${formatDate(subscription.current_period_end)}`;
   }
   if (subscription.status === 'trialing' && subscription.trial_end) {
     return `${status} · trial ends ${formatDate(subscription.trial_end)}`;
   }
   if (subscription.status === 'past_due') {
-    return 'Payment is due. Pro access is paused until billing is resolved.';
+    return `Payment is due. ${planName} access is paused until billing is resolved.`;
   }
   return status;
 }
@@ -244,6 +247,8 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
 
   const planKey = snapshot?.plan_key ?? 'free';
   const proActive = planKey === 'pro' || planKey === 'business';
+  const planLabel = planKey === 'business' ? 'Business' : proActive ? 'Pro' : 'Free';
+  const planStatusLabel = planKey === 'business' ? 'Business active' : proActive ? 'Pro active' : 'Free';
   const entitlements = snapshot?.entitlements ?? [
     'editor.core',
     'files.local',
@@ -301,10 +306,10 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                 Current plan
               </span>
               <h2 className="text-2xl font-bold tracking-tight text-ink dark:text-paper">
-                TypoDocs {proActive ? 'Pro' : 'Free'}
+                TypoDocs {planLabel}
               </h2>
               <p className="text-sm text-ink-soft dark:text-paper/65">
-                {loading ? 'Checking subscription…' : subscriptionDetail(subscription)}
+                {loading ? 'Checking subscription…' : subscriptionDetail(subscription, planKey)}
               </p>
               {isCancelling && subscription?.current_period_end && (
                 <p className="text-xs text-fg-warning">
@@ -319,7 +324,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                   : 'border-line text-ink-mute dark:border-line-dark dark:text-paper/50'
               }`}
             >
-              {proActive ? 'Pro active' : 'Free'}
+              {planStatusLabel}
             </span>
           </div>
 
@@ -365,7 +370,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                 Pro checkout is not open yet. No payment can be taken. Subscription status and available actions are shown here.
               </p>
             )}
-            {proActive && !isCancelling && (
+            {planKey === 'pro' && !isCancelling && (
               <>
                 {!cancelOpen ? (
                   <button type="button" onClick={() => setCancelOpen(true)} className={secondaryButton}>
@@ -401,7 +406,12 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                 )}
               </>
             )}
-            {subscription && (
+            {planKey === 'business' && (
+              <p className="text-xs leading-relaxed text-ink-soft dark:text-paper/60">
+                Business access is administrator-managed. Contact your account administrator for changes.
+              </p>
+            )}
+            {subscription && planKey === 'pro' && (
               <button type="button" onClick={refresh} disabled={refreshing} className={secondaryButton}>
                 <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
                 Refresh status
