@@ -169,6 +169,7 @@ async function main() {
     const businessSnapshot = await asUser(U.outsider, () =>
       q("select public.entitlement_snapshot() as snapshot"));
     eq(businessSnapshot.rows[0]?.snapshot?.plan_key, 'business', 'Business is the effective plan');
+    eq(businessSnapshot.rows[0]?.snapshot?.subscription?.plan_key, 'business', 'active Business subscription is included');
     assert(
       businessSnapshot.rows[0]?.snapshot?.entitlements?.includes('print.pdf.advanced'),
       'Business snapshot includes Pro-equivalent entitlements',
@@ -188,6 +189,7 @@ async function main() {
     const revokedSnapshot = await asUser(U.outsider, () =>
       q("select public.entitlement_snapshot() as snapshot"));
     eq(revokedSnapshot.rows[0]?.snapshot?.plan_key, 'free', 'revoked Business returns to Free');
+    eq(revokedSnapshot.rows[0]?.snapshot?.subscription, null, 'revoked subscription is not shown as current');
     assert(
       !revokedSnapshot.rows[0]?.snapshot?.entitlements?.includes('print.pdf.advanced'),
       'revoked Business no longer exposes Pro features',
@@ -228,6 +230,7 @@ async function main() {
     const expiredSnapshot = await asUser(U.contrib, () =>
       q("select public.entitlement_snapshot() as snapshot"));
     eq(expiredSnapshot.rows[0]?.snapshot?.plan_key, 'free', 'expired Business returns to Free');
+    eq(expiredSnapshot.rows[0]?.snapshot?.subscription, null, 'expired subscription is not shown as current');
     assert(
       !expiredSnapshot.rows[0]?.snapshot?.entitlements?.includes('print.pdf.advanced'),
       'expired Business no longer exposes Pro features',
