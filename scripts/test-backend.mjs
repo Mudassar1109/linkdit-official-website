@@ -225,6 +225,13 @@ async function main() {
     eq(sub.rows[0]?.status, 'expired', 'expired status');
     const grants = await q("select count(*)::int as n from public.entitlement_grants where subscription_id=$1 and revoked_at is null", [subscriptionId]);
     eq(grants.rows[0]?.n, 0, 'active grants after expiry');
+    const expiredSnapshot = await asUser(U.contrib, () =>
+      q("select public.entitlement_snapshot() as snapshot"));
+    eq(expiredSnapshot.rows[0]?.snapshot?.plan_key, 'free', 'expired Business returns to Free');
+    assert(
+      !expiredSnapshot.rows[0]?.snapshot?.entitlements?.includes('batch.enabled'),
+      'expired Business no longer exposes Pro features',
+    );
   });
   await test('trial subscriptions expire at trial_end even when period_end is later', async () => {
     const granted = await asOwner(() => q(
