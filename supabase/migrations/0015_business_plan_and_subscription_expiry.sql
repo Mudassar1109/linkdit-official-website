@@ -16,7 +16,7 @@ values (
   'business',
   'Business',
   'Administrator-managed Business tier. Includes current Pro entitlements; organization-specific features can be added in a later release.',
-  true,
+  false,
   30
 )
 on conflict (key) do update
@@ -271,6 +271,26 @@ revoke all on function public.admin_grant_business(uuid,text,text) from public, 
 grant execute on function public.admin_grant_business(uuid,text,text) to authenticated;
 revoke all on function public.admin_revoke_business(uuid,text) from public, anon;
 grant execute on function public.admin_revoke_business(uuid,text) to authenticated;
+
+-- Billing/admin RPCs expose account and subscription data. They are callable
+-- only by signed-in administrators; each function also enforces its own
+-- has_permission() check before returning or changing records.
+revoke all on function public.admin_update_plan(text,text,text,boolean,integer,text) from public, anon;
+grant execute on function public.admin_update_plan(text,text,text,boolean,integer,text) to authenticated;
+revoke all on function public.admin_list_plan_subscriptions() from public, anon;
+grant execute on function public.admin_list_plan_subscriptions() to authenticated;
+revoke all on function public.admin_search_accounts(text) from public, anon;
+grant execute on function public.admin_search_accounts(text) to authenticated;
+revoke all on function public.admin_grant_pro(uuid,text,text) from public, anon;
+grant execute on function public.admin_grant_pro(uuid,text,text) to authenticated;
+revoke all on function public.admin_extend_pro(uuid,text,text) from public, anon;
+grant execute on function public.admin_extend_pro(uuid,text,text) to authenticated;
+revoke all on function public.admin_revoke_pro(uuid,text) from public, anon;
+grant execute on function public.admin_revoke_pro(uuid,text) to authenticated;
+revoke all on function public.admin_change_pro_interval(uuid,text,text) from public, anon;
+grant execute on function public.admin_change_pro_interval(uuid,text,text) to authenticated;
+revoke all on function public.admin_update_plan_price(text,text,integer,boolean,text) from public, anon;
+grant execute on function public.admin_update_plan_price(text,text,integer,boolean,text) to authenticated;
 
 -- pg_cron is available on the connected Supabase project but is not installed.
 create extension if not exists pg_cron with schema pg_catalog;
