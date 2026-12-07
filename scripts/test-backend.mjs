@@ -189,7 +189,7 @@ async function main() {
       q("select public.entitlement_snapshot() as snapshot"));
     eq(revokedSnapshot.rows[0]?.snapshot?.plan_key, 'free', 'revoked Business returns to Free');
     assert(
-      !revokedSnapshot.rows[0]?.snapshot?.entitlements?.includes('batch.enabled'),
+      !revokedSnapshot.rows[0]?.snapshot?.entitlements?.includes('print.pdf.advanced'),
       'revoked Business no longer exposes Pro features',
     );
   });
@@ -229,7 +229,7 @@ async function main() {
       q("select public.entitlement_snapshot() as snapshot"));
     eq(expiredSnapshot.rows[0]?.snapshot?.plan_key, 'free', 'expired Business returns to Free');
     assert(
-      !expiredSnapshot.rows[0]?.snapshot?.entitlements?.includes('batch.enabled'),
+      !expiredSnapshot.rows[0]?.snapshot?.entitlements?.includes('print.pdf.advanced'),
       'expired Business no longer exposes Pro features',
     );
   });
