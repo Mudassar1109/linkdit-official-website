@@ -1,0 +1,29 @@
+name: TypoDocs website verification
+
+on:
+  push:
+    branches:
+      - audit/typodocs-website-validation
+  pull_request:
+    branches:
+      - release/typodocs-v0.1.3
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run lint
+      - name: Backend and database regression tests
+        run: npm run test:backend
+      - name: Production build and prerender
+        run: npm run build
