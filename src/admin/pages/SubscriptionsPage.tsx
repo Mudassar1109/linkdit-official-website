@@ -76,9 +76,9 @@ const SubscriptionsPage: React.FC = () => {
   const searchAccounts = async () => {
     setMessage(null);
     setSelectedUser(null);
-    if (query.trim().length < 2) {
+    if (query.trim().length < 3) {
       setMatches([]);
-      setMessage({ tone: 'error', text: 'Enter at least two characters to search.' });
+      setMessage({ tone: 'error', text: 'Enter at least three characters to search.' });
       return;
     }
     setBusy(true);
