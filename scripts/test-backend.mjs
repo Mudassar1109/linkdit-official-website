@@ -173,6 +173,21 @@ async function main() {
     const after = await q("select status from public.subscriptions where id=$1", [subscriptionId]);
     eq(after.rows[0]?.status, 'cancelled', 'revoked status');
   });
+  await test('subscription admin RPCs search accounts and list subscriptions', async () => {
+    const found = await asOwner(() => q(
+      "select user_id,email from public.admin_search_accounts($1)",
+      ['owner@test.local'],
+    ));
+    eq(found.rows[0]?.email, 'owner@test.local', 'search result email');
+    const listed = await asOwner(() => q("select * from public.admin_list_plan_subscriptions()"));
+    assert(Array.isArray(listed.rows), 'subscription list is returned');
+  });
+  await test('non-admin cannot search customer accounts', async () => {
+    await expectError(
+      () => asUser(U.outsider, () => q("select * from public.admin_search_accounts($1)", ['owner@test.local'])),
+      'authorised plan manager',
+    );
+  });
   await test('subscription expiry job is scheduled every 15 minutes', async () => {
     const r = await q("select schedule, command from cron.job where jobname='typodocs-expire-stale-subscriptions'");
     eq(r.rows[0]?.schedule, '*/15 * * * *', 'expiry schedule');
@@ -190,6 +205,20 @@ async function main() {
     eq(sub.rows[0]?.status, 'expired', 'expired status');
     const grants = await q("select count(*)::int as n from public.entitlement_grants where subscription_id=$1 and revoked_at is null", [subscriptionId]);
     eq(grants.rows[0]?.n, 0, 'active grants after expiry');
+  });
+  await test('trial subscriptions expire at trial_end even when period_end is later', async () => {
+    const granted = await asOwner(() => q(
+      "select public.admin_grant_business($1,'month','backend trial expiry test') as id",
+      [U.reviewer],
+    ));
+    const subscriptionId = granted.rows[0].id;
+    await q(
+      "update public.subscriptions set status='trialing', trial_end=now()-interval '1 minute', current_period_end=now()+interval '10 days' where id=$1",
+      [subscriptionId],
+    );
+    await q("select public.billing_expire_stale_subscriptions()");
+    const sub = await q("select status from public.subscriptions where id=$1", [subscriptionId]);
+    eq(sub.rows[0]?.status, 'expired', 'trial expired at trial_end');
   });
   await test('non-owner cannot invite', async () => {
     await expectError(
