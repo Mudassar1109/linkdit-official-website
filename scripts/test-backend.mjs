@@ -166,12 +166,32 @@ async function main() {
     eq(active.rows[0]?.plan_key, 'business', 'granted plan');
     eq(active.rows[0]?.status, 'active', 'granted status');
 
-    const revoked = await asOwner(() => q(
+    const businessSnapshot = await asUser(U.outsider, () =>
+      q("select public.entitlement_snapshot() as snapshot"));
+    eq(businessSnapshot.rows[0]?.snapshot?.plan_key, 'business', 'Business is the effective plan');
+    assert(
+      businessSnapshot.rows[0]?.snapshot?.entitlements?.includes('batch.enabled'),
+      'Business snapshot includes Pro-equivalent entitlements',
+    );
+    assert(
+      businessSnapshot.rows[0]?.snapshot?.entitlements?.includes('fonts.import'),
+      'Business snapshot includes imported-font entitlement',
+    );
+
+    await asOwner(() => q(
       "select public.admin_revoke_business($1,'backend test revoke')",
       [subscriptionId],
     ));
     const after = await q("select status from public.subscriptions where id=$1", [subscriptionId]);
     eq(after.rows[0]?.status, 'cancelled', 'revoked status');
+
+    const revokedSnapshot = await asUser(U.outsider, () =>
+      q("select public.entitlement_snapshot() as snapshot"));
+    eq(revokedSnapshot.rows[0]?.snapshot?.plan_key, 'free', 'revoked Business returns to Free');
+    assert(
+      !revokedSnapshot.rows[0]?.snapshot?.entitlements?.includes('batch.enabled'),
+      'revoked Business no longer exposes Pro features',
+    );
   });
   await test('subscription admin RPCs search accounts and list subscriptions', async () => {
     const found = await asOwner(() => q(
