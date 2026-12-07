@@ -44,6 +44,16 @@ const ENTITLEMENT_LABELS: Record<string, string> = {
   'print.pdf.advanced': 'Advanced Print & PDF pack',
   'fonts.import': 'Imported font library (TTF/OTF)',
   'images.advanced': 'Advanced image tools',
+  'history.enabled': 'Document history',
+  'documents.compare': 'Document comparison',
+  'templates.premium': 'Premium templates',
+  'workspace.multiple': 'Multiple workspaces',
+  'batch.enabled': 'Batch operations',
+  'analytics.advanced': 'Advanced analytics',
+  'knowledge_graph.enabled': 'Knowledge graph',
+  'export.advanced': 'Advanced export',
+  'editor.advanced_search': 'Advanced search',
+  'themes.vip': 'Premium themes',
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -233,7 +243,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
   }
 
   const planKey = snapshot?.plan_key ?? 'free';
-  const proActive = planKey === 'pro';
+  const proActive = planKey === 'pro' || planKey === 'business';
   const entitlements = snapshot?.entitlements ?? [
     'editor.core',
     'files.local',

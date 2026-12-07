@@ -10,6 +10,7 @@ import {
   BarChart3,
   CheckSquare,
   Users,
+  CreditCard,
   ScrollText,
   Settings as SettingsIcon,
   LogOut,
@@ -40,6 +41,7 @@ const NAV: NavItem[] = [
   { segment: 'analytics', label: 'Analytics & Ads', icon: BarChart3, permission: 'analytics.view' },
   { segment: 'approvals', label: 'Approvals', icon: CheckSquare, permission: 'approvals.view' },
   { segment: 'users', label: 'Administrators', icon: Users, permission: 'users.view' },
+  { segment: 'subscriptions', label: 'Subscriptions', icon: CreditCard, permission: 'subscriptions.manage' },
   { segment: 'audit-logs', label: 'Audit Logs', icon: ScrollText, permission: 'audit.view' },
   { segment: 'settings', label: 'Settings', icon: SettingsIcon, permission: 'settings.view' },
 ];

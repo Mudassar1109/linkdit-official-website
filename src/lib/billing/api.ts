@@ -16,7 +16,7 @@ export interface BillingStatus {
 }
 
 export interface EntitlementSnapshot {
-  plan_key: 'free' | 'pro';
+  plan_key: 'free' | 'pro' | 'business';
   evaluated_at: string;
   entitlements: string[];
   subscription: {

@@ -66,3 +66,30 @@ create table if not exists storage.objects (
 grant usage on schema storage to anon, authenticated, service_role;
 grant select on storage.buckets to anon, authenticated, service_role;
 grant select on storage.objects to anon, authenticated, service_role;
+
+-- Test-only pg_cron surface. The production migration installs the real
+-- extension; PGlite records the requested job without running a scheduler.
+create schema if not exists cron;
+create table if not exists cron.job (
+  jobid bigserial primary key,
+  jobname text unique not null,
+  schedule text not null,
+  command text not null
+);
+create or replace function cron.schedule(p_jobname text, p_schedule text, p_command text)
+returns bigint language plpgsql as $$
+declare v_jobid bigint;
+begin
+  insert into cron.job(jobname,schedule,command)
+  values (p_jobname,p_schedule,p_command)
+  on conflict (jobname) do update
+    set schedule=excluded.schedule, command=excluded.command
+  returning jobid into v_jobid;
+  return v_jobid;
+end $$;
+create or replace function cron.unschedule(p_jobid bigint)
+returns boolean language plpgsql as $$
+begin
+  delete from cron.job where jobid=p_jobid;
+  return found;
+end $$;

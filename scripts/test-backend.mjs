@@ -144,6 +144,82 @@ async function main() {
     const r = await q('select count(*)::int as n from public.admin_users');
     eq(r.rows[0].n, 5, 'admin count');
   });
+  await test('Business plan is seeded with the current Pro entitlement set', async () => {
+    const plan = await q("select key, is_public from public.plans where key='business'");
+    eq(plan.rows[0]?.key, 'business', 'Business plan exists');
+    eq(plan.rows[0]?.is_public, false, 'Business remains admin-only');
+    const pro = await q("select count(*)::int as n from public.plan_entitlements where plan_key='pro'");
+    const business = await q("select count(*)::int as n from public.plan_entitlements where plan_key='business'");
+    eq(business.rows[0]?.n, pro.rows[0]?.n, 'Business includes current Pro entitlements');
+  });
+  await test('subscription manager permissions are seeded for owner and administrator', async () => {
+    const r = await q("select count(*)::int as n from public.admin_role_permissions where permission='subscriptions.manage' and role in ('owner','administrator')");
+    eq(r.rows[0]?.n, 2, 'subscription manager roles');
+  });
+  await test('owner can grant and revoke Business with an audit reason', async () => {
+    const granted = await asOwner(() => q(
+      "select public.admin_grant_business($1,'month','backend test grant') as id",
+      [U.outsider],
+    ));
+    const subscriptionId = granted.rows[0].id;
+    const active = await q("select status,plan_key from public.subscriptions where id=$1", [subscriptionId]);
+    eq(active.rows[0]?.plan_key, 'business', 'granted plan');
+    eq(active.rows[0]?.status, 'active', 'granted status');
+
+    const revoked = await asOwner(() => q(
+      "select public.admin_revoke_business($1,'backend test revoke')",
+      [subscriptionId],
+    ));
+    const after = await q("select status from public.subscriptions where id=$1", [subscriptionId]);
+    eq(after.rows[0]?.status, 'cancelled', 'revoked status');
+  });
+  await test('subscription admin RPCs search accounts and list subscriptions', async () => {
+    const found = await asOwner(() => q(
+      "select user_id,email from public.admin_search_accounts($1)",
+      ['owner@test.local'],
+    ));
+    eq(found.rows[0]?.email, 'owner@test.local', 'search result email');
+    const listed = await asOwner(() => q("select * from public.admin_list_plan_subscriptions()"));
+    assert(Array.isArray(listed.rows), 'subscription list is returned');
+  });
+  await test('non-admin cannot search customer accounts', async () => {
+    await expectError(
+      () => asUser(U.outsider, () => q("select * from public.admin_search_accounts($1)", ['owner@test.local'])),
+      'authorised plan manager',
+    );
+  });
+  await test('subscription expiry job is scheduled every 15 minutes', async () => {
+    const r = await q("select schedule, command from cron.job where jobname='typodocs-expire-stale-subscriptions'");
+    eq(r.rows[0]?.schedule, '*/15 * * * *', 'expiry schedule');
+    assert(String(r.rows[0]?.command ?? '').includes('billing_expire_stale_subscriptions'), 'expiry command');
+  });
+  await test('expired subscriptions revoke their entitlement grants', async () => {
+    const granted = await asOwner(() => q(
+      "select public.admin_grant_business($1,'month','backend expiry test') as id",
+      [U.contrib],
+    ));
+    const subscriptionId = granted.rows[0].id;
+    await q("update public.subscriptions set current_period_end=now()-interval '1 minute' where id=$1", [subscriptionId]);
+    await q("select public.billing_expire_stale_subscriptions()");
+    const sub = await q("select status from public.subscriptions where id=$1", [subscriptionId]);
+    eq(sub.rows[0]?.status, 'expired', 'expired status');
+    const grants = await q("select count(*)::int as n from public.entitlement_grants where subscription_id=$1 and revoked_at is null", [subscriptionId]);
+    eq(grants.rows[0]?.n, 0, 'active grants after expiry');
+  });
+  await test('trial subscriptions expire at trial_end even when period_end is later', async () => {
+    const granted = await asOwner(() => q(
+      "select public.admin_grant_business($1,'month','backend trial expiry test') as id",
+      [U.reviewer],
+    ));
+    const subscriptionId = granted.rows[0].id;
+    await q(
+      "update public.subscriptions set status='trialing', trial_end=now()-interval '1 minute', current_period_end=now()+interval '10 days' where id=$1",
+      [subscriptionId],
+    );
+    await q("select public.billing_expire_stale_subscriptions()");
+    const sub = await q("select status from public.subscriptions where id=$1", [subscriptionId]);
+    eq(sub.rows[0]?.status, 'expired', 'trial expired at trial_end');
+  });
   await test('non-owner cannot invite', async () => {
     await expectError(
       () => asUser(U.admin, () => q('select public.admin_invite_user($1,$2,$3)', [EMAIL.outsider, 'editor', 'x'])),
