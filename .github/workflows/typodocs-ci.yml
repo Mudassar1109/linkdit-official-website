@@ -29,7 +29,10 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Apply non-breaking dependency security fixes
+      - name: Upgrade Express to the patched 4.x release
+        run: npm install express@^4.22.3 --save --ignore-scripts --no-audit --no-fund
+
+      - name: Apply remaining non-breaking dependency security fixes
         run: npm audit fix --package-lock-only --ignore-scripts
 
       - name: Install patched dependencies
@@ -42,7 +45,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: typodocs-patched-package-lock
-          path: package-lock.json
+          path: |
+            package.json
+            package-lock.json
 
       - name: TypeScript check
         run: npm run lint
