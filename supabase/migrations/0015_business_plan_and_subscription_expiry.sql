@@ -454,13 +454,19 @@ grant execute on function public.admin_grant_pro(uuid,text,text) to authenticate
 revoke all on function public.admin_revoke_pro(uuid,text) from public, anon;
 grant execute on function public.admin_revoke_pro(uuid,text) to authenticated;
 
--- pg_cron is available on the connected Supabase project but is not installed.
-create extension if not exists pg_cron with schema pg_catalog;
-
+-- pg_cron is available on the canonical Supabase project. The test shim
+-- provides a cron schema so PGlite can verify the scheduled job definition.
 do $schedule$
 declare
   v_job_id bigint;
 begin
+  if to_regnamespace('cron') is null then
+    create extension if not exists pg_cron with schema pg_catalog;
+  end if;
+  if to_regnamespace('cron') is null then
+    raise exception 'pg_cron must be available to schedule subscription expiry';
+  end if;
+
   select jobid into v_job_id
   from cron.job
   where jobname = 'typodocs-expire-stale-subscriptions'
