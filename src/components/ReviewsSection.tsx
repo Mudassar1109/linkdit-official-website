@@ -1,5 +1,5 @@
 import React, { useEffect, useState, type FormEvent } from 'react';
-import { LoaderCircle, MessageSquareText, PenLine, Send, Star, X } from 'lucide-react';
+import { ArrowDown, LoaderCircle, MessageSquareText, PenLine, Send, Star, X } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface ReviewItem {
@@ -48,6 +48,7 @@ export const ReviewsSection: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [companyWebsite, setCompanyWebsite] = useState('');
@@ -103,6 +104,8 @@ export const ReviewsSection: React.FC = () => {
       setSending(false);
     }
   }
+
+  const visibleReviews = showAllReviews ? summary.reviews : summary.reviews.slice(0, 4);
 
   const ratingRows = ([5, 4, 3, 2, 1] as const).map((stars) => {
     const count = summary.ratingBreakdown[stars] ?? 0;
@@ -273,8 +276,9 @@ export const ReviewsSection: React.FC = () => {
           </div>
 
           {summary.reviews.length > 0 ? (
-            <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface dark:divide-line-dark dark:border-line-dark dark:bg-ink-850/60">
-              {summary.reviews.map((item, index) => (
+            <>
+            <div id="customer-review-list" className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface dark:divide-line-dark dark:border-line-dark dark:bg-ink-850/60">
+              {visibleReviews.map((item, index) => (
                 <motion.article
                   key={item.id}
                   initial={{ opacity: 0, y: 10 }}
@@ -291,6 +295,20 @@ export const ReviewsSection: React.FC = () => {
                 </motion.article>
               ))}
             </div>
+            {!showAllReviews && summary.reviews.length > 4 && (
+              <div className="mt-5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllReviews(true)}
+                  aria-controls="customer-review-list"
+                  className="btn-secondary inline-flex items-center justify-center gap-2"
+                >
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                  View all reviews
+                </button>
+              </div>
+            )}
+            </>
           ) : (
             <div className="flex min-h-48 flex-col items-center justify-center rounded-3xl border border-dashed border-line px-6 text-center dark:border-line-dark">
               <MessageSquareText className="h-8 w-8 text-fg-accent/70" aria-hidden="true" />
