@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/typodocs-business-expiry-admin
+      - audit/typodocs-business-entitlements
 
 permissions:
   contents: read
