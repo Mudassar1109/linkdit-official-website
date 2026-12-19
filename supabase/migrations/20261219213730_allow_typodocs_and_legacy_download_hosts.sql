@@ -17,7 +17,7 @@ BEGIN
     RETURN true;
   END IF;
 
-  host := lower(regexp_replace(v, '^https://([^/:?#]+).*$', '\\1'));
+  host := lower(regexp_replace(v, '^https://([^/:?#]+).*$', '\1'));
   IF host = lower(v) THEN RETURN false; END IF;
 
   RETURN host IN (
