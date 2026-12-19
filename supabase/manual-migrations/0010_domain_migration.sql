@@ -24,7 +24,8 @@
 -- 1. Approved hosts for externally hosted installers -------------------------
 --    The new domain is added alongside the legacy hosts (not replacing them).
 create or replace function public.is_approved_download_url(u text)
-returns boolean language plpgsql immutable as $$
+returns boolean language plpgsql immutable
+set search_path = pg_catalog, public as $
 declare
   host text;
   v text := btrim(coalesce(u, ''));
