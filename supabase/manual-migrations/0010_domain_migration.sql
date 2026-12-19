@@ -38,7 +38,7 @@ begin
   end if;
 
   -- Externally hosted installers must be https on an approved host.
-  host := lower(regexp_replace(v, '^https://([^/:?#]+).*$', '\\1'));
+  host := lower(regexp_replace(v, '^https://([^/:?#]+).*$', '\1'));
   if host = lower(v) then return false; end if;
   return host in (
     'www.typodocs.online','typodocs.online',
