@@ -26,7 +26,7 @@
 create or replace function public.is_approved_download_url(u text)
 returns boolean language plpgsql immutable
 set search_path = pg_catalog, public
-as $
+as $function$
 declare
   host text;
   v text := btrim(coalesce(u, ''));
@@ -47,7 +47,7 @@ begin
     'www.linkdit.online','linkdit.online','github.com',
     'objects.githubusercontent.com','github-releases.githubusercontent.com'
   );
-end $$;
+end $function$;
 
 -- 2. CMS canonical base URL ---------------------------------------------------
 --    Only rewritten while it still carries the old domain.
