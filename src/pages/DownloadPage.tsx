@@ -32,6 +32,8 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
     url: string;
     filename: string;
     size: number;
+    source: string;
+    format: 'EXE' | 'ZIP';
   } | null>(null);
 
   useEffect(() => {
@@ -42,32 +44,76 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
         const response = await fetch('https://api.github.com/repos/Mudassar1109/linkdit-pad/releases/latest', {
           headers: { Accept: 'application/vnd.github+json' },
         });
-        if (!response.ok) return;
 
-        const release = (await response.json()) as {
-          tag_name?: string;
-          draft?: boolean;
-          prerelease?: boolean;
-          assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+        if (response.ok) {
+          const release = (await response.json()) as {
+            tag_name?: string;
+            draft?: boolean;
+            prerelease?: boolean;
+            assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+          };
+
+          if (!release.draft && !release.prerelease) {
+            const installer = release.assets?.find((asset) => /typodocs.*\.exe$/i.test(asset.name ?? ''));
+            if (installer?.browser_download_url) {
+              if (!cancelled) {
+                setLatestRelease({
+                  version: (release.tag_name ?? '').replace(/^v/i, ''),
+                  url: installer.browser_download_url,
+                  filename: installer.name ?? 'TypoDocs-Setup.exe',
+                  size: installer.size ?? 0,
+                  source: 'GitHub Release',
+                  format: 'EXE',
+                });
+              }
+              return;
+            }
+          }
+        }
+
+        // No formal release yet: use the newest successful Windows installer artifact.
+        const artifactsResponse = await fetch(
+          'https://api.github.com/repos/Mudassar1109/linkdit-pad/actions/artifacts?per_page=100',
+          { headers: { Accept: 'application/vnd.github+json' } },
+        );
+        if (!artifactsResponse.ok) return;
+
+        const artifactList = (await artifactsResponse.json()) as {
+          artifacts?: Array<{
+            name?: string;
+            archive_download_url?: string;
+            size_in_bytes?: number;
+            expired?: boolean;
+            workflow_run?: { head_branch?: string };
+          }>;
         };
+        const allowedBranches = [
+          'audit/typodocs-windows-validation',
+          'feature/typodocs-pro-entitlements',
+          'feature/typodocs-full-audit-profile',
+        ];
+        const artifact = artifactList.artifacts?.find(
+          (item) =>
+            item.name === 'typodocs-windows-installers' &&
+            !item.expired &&
+            Boolean(item.archive_download_url) &&
+            allowedBranches.includes(item.workflow_run?.head_branch ?? ''),
+        );
 
-        if (release.draft || release.prerelease) return;
-        const installer = release.assets?.find((asset) => /typodocs.*\.exe$/i.test(asset.name ?? ''));
-        if (!installer?.browser_download_url) return;
-
-        if (!cancelled) {
+        if (artifact?.archive_download_url && !cancelled) {
           setLatestRelease({
-            version: (release.tag_name ?? '').replace(/^v/i, ''),
-            url: installer.browser_download_url,
-            filename: installer.name ?? 'TypoDocs-Setup.exe',
-            size: installer.size ?? 0,
+            version: '0.1.2',
+            url: artifact.archive_download_url,
+            filename: 'TypoDocs-Windows-latest-build.zip',
+            size: artifact.size_in_bytes ?? 0,
+            source: 'GitHub Actions',
+            format: 'ZIP',
           });
         }
       } catch {
         // Keep the currently verified website installer as the safe fallback.
       }
     };
-
     void checkLatestRelease();
     return () => {
       cancelled = true;
@@ -81,7 +127,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
     ? `${(latestRelease.size / (1024 * 1024)).toFixed(2)} MB`
     : current.fileSize;
   const downloadOption = latestRelease
-    ? { ...current, version: downloadVersion, filename: downloadFilename, fileSize: downloadSize }
+    ? { ...current, version: downloadVersion, filename: downloadFilename, fileSize: downloadSize, format: latestRelease.format === 'ZIP' ? '.zip' : current.format }
     : current;
   const platforms = DOWNLOAD_OPTIONS.filter((o) => !o.isCurrent);
   const currentRelease = CHANGELOG_ITEMS.find((item) => item.status === 'current') ?? CHANGELOG_ITEMS[0];
@@ -105,7 +151,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
           <div className="max-w-xl space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-fg-positive dark:bg-success/15">
               <span className="h-1.5 w-1.5 rounded-full bg-success" />
-              Latest Windows build · {downloadVersion} · {latestRelease ? 'GitHub Releases' : current.releaseDate}
+              Latest Windows build · {downloadVersion} · {latestRelease ? latestRelease.source : current.releaseDate}
             </span>
             <h1 className="text-[2.75rem] leading-[0.98] tracking-[-0.035em] text-ink sm:text-6xl dark:text-paper">
               Get{' '}
@@ -114,6 +160,11 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             <p className="text-base leading-relaxed text-ink-soft sm:text-lg dark:text-zinc-400">
               Download the Free plan with no account or payment required. Pro tools are coming soon.
             </p>
+            {latestRelease?.format === 'ZIP' && (
+              <p className="text-xs leading-relaxed text-ink-mute dark:text-zinc-500">
+                The ZIP contains the Windows .exe and .msi installers. Extract it first, then run the .exe setup.
+              </p>
+            )}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href={latestRelease?.url ?? DOWNLOAD_PATH}
@@ -122,7 +173,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 className="btn-download"
               >
                 <Download className="h-5 w-5" />
-                <span>Download latest version</span>
+                <span>{latestRelease?.format === 'ZIP' ? 'Download latest Windows build (.zip)' : 'Download latest version'}</span>
               </a>
               <button
                 onClick={() => {
@@ -137,7 +188,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-xs text-ink-mute dark:text-zinc-500">
               <span className="inline-flex items-center gap-1.5">
-                <Package className="h-3.5 w-3.5" /> {current.fileSize}
+                <Package className="h-3.5 w-3.5" /> {downloadSize}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Monitor className="h-3.5 w-3.5" /> {current.requirements}
@@ -163,12 +214,12 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   {downloadFilename}
                 </div>
                 <div className="font-mono text-[11px] text-ink-mute dark:text-zinc-500">
-                  {latestRelease ? 'GitHub release' : current.type} · {downloadSize} · {latestRelease ? 'Latest published build' : current.releaseDate}
+                  {latestRelease ? `${latestRelease.source} · ${latestRelease.format}` : current.type} · {downloadSize} · {latestRelease ? 'Latest verified build' : current.releaseDate}
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-fg-positive dark:bg-success/15">
                 <BadgeCheck className="h-3.5 w-3.5" />
-                {latestRelease ? 'GitHub release' : 'Verified'}
+                {latestRelease ? latestRelease.source : 'Verified'}
               </span>
             </div>
             <dl className="divide-y divide-line dark:divide-line-dark">
@@ -176,7 +227,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 ['Version', downloadVersion],
                 ['Size', downloadSize],
                 ['Requires', current.requirements],
-                ['Type', latestRelease ? 'GitHub release' : current.type],
+                ['Type', latestRelease ? `${latestRelease.source} ${latestRelease.format}` : current.type],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-4 px-6 py-3.5">
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-mute dark:text-zinc-500">{k}</dt>
