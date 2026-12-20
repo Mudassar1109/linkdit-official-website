@@ -1152,3 +1152,120 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   TypoDocs public website refresh — cohesive premium product experience.
+   Scoped to #public-site so the admin console keeps its independent design.
+   -------------------------------------------------------------------------- */
+#public-site {
+  --color-accent: #4f46e5;
+  --color-accent-deep: #4338ca;
+  --color-accent-soft: #eef2ff;
+  --color-accent-glow: rgb(79 70 229 / 0.22);
+  --color-accent-2: #0ea5e9;
+  --color-accent-2-soft: #e0f2fe;
+  --color-fg-accent: #4338ca;
+  background:
+    radial-gradient(ellipse at 50% -18rem, rgb(99 102 241 / 0.07), transparent 48rem),
+    var(--color-paper);
+}
+#public-site ::selection {
+  background: rgb(99 102 241 / 0.2);
+  color: inherit;
+}
+#public-site a,
+#public-site button {
+  -webkit-tap-highlight-color: transparent;
+}
+#public-site :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 3px;
+}
+#public-site .sticky.top-0 > header {
+  border-color: rgb(226 232 240 / 0.82);
+  background: rgb(255 255 255 / 0.88);
+  box-shadow: 0 8px 28px -24px rgb(15 23 42 / 0.32);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+#public-site .sticky.top-0 > header .container-site {
+  min-height: 4.25rem;
+}
+#public-site .card-base {
+  border-color: #e5e7eb;
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.025), 0 14px 36px -28px rgb(15 23 42 / 0.22);
+}
+#public-site .card-hover {
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+#public-site .card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgb(99 102 241 / 0.34);
+  box-shadow: 0 18px 42px -26px rgb(49 46 129 / 0.32);
+}
+#public-site .btn-accent,
+#public-site .btn-download {
+  background: linear-gradient(115deg, #4338ca 0%, #4f46e5 54%, #0284c7 100%);
+  box-shadow: 0 10px 24px -13px rgb(67 56 202 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+#public-site .btn-accent:hover,
+#public-site .btn-download:hover {
+  background: linear-gradient(115deg, #3730a3 0%, #4338ca 54%, #0369a1 100%);
+}
+#public-site .text-gradient-accent {
+  background: linear-gradient(115deg, #4338ca 0%, #4f46e5 48%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+#public-site .eyebrow {
+  letter-spacing: 0.15em;
+}
+#public-site main > div > section:not(:first-child) {
+  scroll-margin-top: 6rem;
+}
+#public-site footer {
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+#public-site img {
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  #public-site .container-site {
+    padding-left: 1.125rem;
+    padding-right: 1.125rem;
+  }
+  #public-site h1 {
+    overflow-wrap: anywhere;
+  }
+  #public-site .btn-lg,
+  #public-site .btn-xl {
+    min-height: 2.9rem;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  #public-site .sticky.top-0 > header {
+    border-color: rgb(51 65 85 / 0.72);
+    background: rgb(8 11 32 / 0.88);
+  }
+  #public-site .card-base {
+    border-color: #293252;
+    background: rgb(17 22 51 / 0.88);
+    box-shadow: 0 14px 36px -28px rgb(0 0 0 / 0.8);
+  }
+}
+.dark #public-site {
+  background:
+    radial-gradient(ellipse at 50% -18rem, rgb(99 102 241 / 0.12), transparent 48rem),
+    #080b20;
+}
+.dark #public-site .card-base {
+  border-color: #293252;
+  background: rgb(17 22 51 / 0.88);
+}
+.dark #public-site .text-gradient-accent {
+  background: linear-gradient(115deg, #a5b4fc 0%, #818cf8 48%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
