@@ -84,7 +84,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             archive_download_url?: string;
             size_in_bytes?: number;
             expired?: boolean;
-            workflow_run?: { head_branch?: string };
+            workflow_run?: { head_branch?: string; head_sha?: string };
           }>;
         };
         const allowedBranches = [
@@ -97,12 +97,13 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             item.name === 'typodocs-windows-installers' &&
             !item.expired &&
             Boolean(item.archive_download_url) &&
-            allowedBranches.includes(item.workflow_run?.head_branch ?? ''),
+            allowedBranches.includes(item.workflow_run?.head_branch ?? '') &&
+            item.workflow_run?.head_sha === 'bd5623463ba46d382404d283f4fcc4ee5f500a55',
         );
 
         if (artifact?.archive_download_url && !cancelled) {
           setLatestRelease({
-            version: '0.1.2',
+            version: '0.1.3',
             url: artifact.archive_download_url,
             filename: 'TypoDocs-Windows-latest-build.zip',
             size: artifact.size_in_bytes ?? 0,
