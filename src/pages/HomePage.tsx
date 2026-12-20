@@ -2,7 +2,7 @@ import React from 'react';
 import { ReviewsSection } from '../components/ReviewsSection';
 import { motion } from 'motion/react';
 import { PageId } from '../types';
-import { DOWNLOAD_FILE_SIZE, DOWNLOAD_PATH, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
+import { DOWNLOAD_FILE_SIZE, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
 import { CURRENT_VERSION } from '../config';
 import { trackCta } from '../lib/analytics';
 import {
@@ -191,13 +191,12 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                href={DOWNLOAD_PATH}
-                download
-                onClick={() => trackCta('home_hero_download', 'home', 'Download for Windows')}
+                href="/download"
+                onClick={() => trackCta('home_hero_download', 'home', 'Open latest download')}
                 className="btn-accent btn-lg"
               >
                 <Download className="h-4 w-4" />
-                <span>Download for Windows</span>
+                <span>Download latest version</span>
               </a>
               <button
                 onClick={() => {
@@ -601,13 +600,12 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             </p>
             <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
               <a
-                href={DOWNLOAD_PATH}
-                download
-                onClick={() => trackCta('home_final_download', 'home', `Download ${PRODUCT_NAME}`)}
+                href="/download"
+                onClick={() => trackCta('home_final_download', 'home', `Open latest ${PRODUCT_NAME} download`)}
                 className="btn-download"
               >
                 <Download className="h-5 w-5" />
-                <span>Download {PRODUCT_NAME}</span>
+                <span>Download latest version</span>
               </a>
               <button
                 onClick={() => {
