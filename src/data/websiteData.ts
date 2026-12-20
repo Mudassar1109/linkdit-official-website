@@ -183,6 +183,7 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
     id: 'exe',
     title: 'Windows Setup (.exe)',
     filename: DOWNLOAD_FILENAME,
+    downloadUrl: 'https://github.com/Mudassar1109/linkdit-pad/releases/download/v0.1.3/TypoDocs_0.1.3_x64-setup.exe',
     format: '.exe',
     version: CURRENT_VERSION_LABEL,
     releaseDate: 'October 2026',
@@ -197,12 +198,13 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
   {
     id: 'msi',
     title: 'Enterprise MSI',
-    filename: 'Typodocs_0.1.2_x64_en-US.msi',
+    filename: 'TypoDocs_0.1.3_x64_en-US.msi',
+    downloadUrl: 'https://github.com/Mudassar1109/linkdit-pad/releases/download/v0.1.3/TypoDocs_0.1.3_x64_en-US.msi',
     format: '.msi',
     version: CURRENT_VERSION_LABEL,
     releaseDate: 'October 2026',
-    fileSize: '6.80 MB',
-    sha256: 'F79E99E71B2E7AC71F9B222B42F06439985A8D6E65E877B7DDBB0487BB7713C2',
+    fileSize: '6.53 MB',
+    sha256: '9F5D45AFE41F0E42573D59526B5FC47D4BE3EC4311432D40E644EAA9921B757E',
     requirements: 'Windows 10 / 11 (64-bit)',
     isAvailable: true,
     type: 'Enterprise MSI',
@@ -345,9 +347,9 @@ sessions. Switch them anywhere from **Settings** in the sidebar.
 export const CHANGELOG_ITEMS: ChangelogItem[] = [
   {
     version: CURRENT_VERSION,
-    date: 'September 2026',
+    date: 'December 2026',
     title: 'Current release',
-    summary: `The current release of TypoDocs: a rebuilt, offline-first Markdown and rich-text editor for Windows 10 and 11, with dependable Auto Save that writes through the real document save pipeline. Some advanced tools in this build are planned for the Pro plan when it launches. Version numbering restarted from 0.1 when the product line was rebuilt on a new codebase.`,
+    summary: `TypoDocs v0.1.3 is the latest Windows release of the offline-first Markdown and rich-text editor. It includes the current editor experience and updated Windows installers for fresh installations and enterprise deployment.`,
     badge: 'Current',
     status: 'current',
     highlights: [
