@@ -60,6 +60,7 @@ export interface DownloadOption {
   id: string;
   title: string;
   filename: string;
+  downloadUrl?: string;
   format: '.exe' | '.msi' | '.msix' | '.zip';
   version: string;
   releaseDate: string;
