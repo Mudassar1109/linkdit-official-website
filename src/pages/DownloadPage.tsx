@@ -71,46 +71,6 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
           }
         }
 
-        // No formal release yet: use the newest successful Windows installer artifact.
-        const artifactsResponse = await fetch(
-          'https://api.github.com/repos/Mudassar1109/linkdit-pad/actions/artifacts?per_page=100',
-          { headers: { Accept: 'application/vnd.github+json' } },
-        );
-        if (!artifactsResponse.ok) return;
-
-        const artifactList = (await artifactsResponse.json()) as {
-          artifacts?: Array<{
-            name?: string;
-            archive_download_url?: string;
-            size_in_bytes?: number;
-            expired?: boolean;
-            workflow_run?: { head_branch?: string; head_sha?: string };
-          }>;
-        };
-        const allowedBranches = [
-          'audit/typodocs-windows-validation',
-          'feature/typodocs-pro-entitlements',
-          'feature/typodocs-full-audit-profile',
-        ];
-        const artifact = artifactList.artifacts?.find(
-          (item) =>
-            item.name === 'typodocs-windows-installers' &&
-            !item.expired &&
-            Boolean(item.archive_download_url) &&
-            allowedBranches.includes(item.workflow_run?.head_branch ?? '') &&
-            item.workflow_run?.head_sha === 'bd5623463ba46d382404d283f4fcc4ee5f500a55',
-        );
-
-        if (artifact?.archive_download_url && !cancelled) {
-          setLatestRelease({
-            version: '0.1.3',
-            url: artifact.archive_download_url,
-            filename: 'TypoDocs-Windows-latest-build.zip',
-            size: artifact.size_in_bytes ?? 0,
-            source: 'GitHub Actions',
-            format: 'ZIP',
-          });
-        }
       } catch {
         // Keep the currently verified website installer as the safe fallback.
       }
@@ -168,8 +128,8 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             )}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                href={latestRelease?.url ?? DOWNLOAD_PATH}
-                download={!latestRelease ? current.filename : undefined}
+                href={latestRelease?.url ?? current.downloadUrl ?? DOWNLOAD_PATH}
+                download={undefined}
                 onClick={() => trackInstallerDownload(downloadOption)}
                 className="btn-download"
               >
@@ -236,7 +196,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 </div>
               ))}
             </dl>
-            {!latestRelease && <div className="border-t border-line px-6 py-4 dark:border-line-dark">
+            <div className="border-t border-line px-6 py-4 dark:border-line-dark">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-wider text-ink-mute dark:text-zinc-500">
                   SHA-256
@@ -259,7 +219,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
               <code className="mt-2 block break-all font-mono text-[11px] leading-relaxed text-ink-soft dark:text-zinc-400">
                 {current.sha256}
               </code>
-            </div>}
+            </div>
           </div>
         </div>
       </section>
@@ -322,7 +282,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   <div>
                     {avail ? (
                       <a
-                        href={`/downloads/${option.filename}`}
+                        href={option.downloadUrl ?? `/downloads/${option.filename}`}
                         onClick={() => trackInstallerDownload(option)}
                         className="btn-secondary w-full"
                       >
