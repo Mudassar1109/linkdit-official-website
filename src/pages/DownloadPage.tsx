@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { PageId } from '../types';
 import { CHANGELOG_ITEMS, DOWNLOAD_OPTIONS, DOWNLOAD_PATH, FAQS, PRODUCT_NAME } from '../data/websiteData';
 import { trackInstallerDownload } from '../lib/analytics';
@@ -27,8 +27,62 @@ interface DownloadPageProps {
 export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
   const [copiedSha, setCopiedSha] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [latestRelease, setLatestRelease] = useState<{
+    version: string;
+    url: string;
+    filename: string;
+    size: number;
+  } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const checkLatestRelease = async () => {
+      try {
+        const response = await fetch('https://api.github.com/repos/Mudassar1109/linkdit-pad/releases/latest', {
+          headers: { Accept: 'application/vnd.github+json' },
+        });
+        if (!response.ok) return;
+
+        const release = (await response.json()) as {
+          tag_name?: string;
+          draft?: boolean;
+          prerelease?: boolean;
+          assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+        };
+
+        if (release.draft || release.prerelease) return;
+        const installer = release.assets?.find((asset) => /typodocs.*\.exe$/i.test(asset.name ?? ''));
+        if (!installer?.browser_download_url) return;
+
+        if (!cancelled) {
+          setLatestRelease({
+            version: (release.tag_name ?? '').replace(/^v/i, ''),
+            url: installer.browser_download_url,
+            filename: installer.name ?? 'TypoDocs-Setup.exe',
+            size: installer.size ?? 0,
+          });
+        }
+      } catch {
+        // Keep the currently verified website installer as the safe fallback.
+      }
+    };
+
+    void checkLatestRelease();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const current = DOWNLOAD_OPTIONS.find((o) => o.isCurrent) ?? DOWNLOAD_OPTIONS[0];
+  const downloadVersion = latestRelease?.version ? `v${latestRelease.version}` : current.version;
+  const downloadFilename = latestRelease?.filename ?? current.filename;
+  const downloadSize = latestRelease?.size
+    ? `${(latestRelease.size / (1024 * 1024)).toFixed(2)} MB`
+    : current.fileSize;
+  const downloadOption = latestRelease
+    ? { ...current, version: downloadVersion, filename: downloadFilename, fileSize: downloadSize }
+    : current;
   const platforms = DOWNLOAD_OPTIONS.filter((o) => !o.isCurrent);
   const currentRelease = CHANGELOG_ITEMS.find((item) => item.status === 'current') ?? CHANGELOG_ITEMS[0];
   const installFaqs = FAQS.filter((f) => f.category === 'Installation').slice(0, 5);
@@ -51,7 +105,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
           <div className="max-w-xl space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-fg-positive dark:bg-success/15">
               <span className="h-1.5 w-1.5 rounded-full bg-success" />
-              Current release · {current.version} · {current.releaseDate}
+              Latest Windows build · {downloadVersion} · {latestRelease ? 'GitHub Releases' : current.releaseDate}
             </span>
             <h1 className="text-[2.75rem] leading-[0.98] tracking-[-0.035em] text-ink sm:text-6xl dark:text-paper">
               Get{' '}
@@ -62,13 +116,13 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                href={DOWNLOAD_PATH}
-                download={current.filename}
-                onClick={() => trackInstallerDownload(current)}
+                href={latestRelease?.url ?? DOWNLOAD_PATH}
+                download={!latestRelease ? current.filename : undefined}
+                onClick={() => trackInstallerDownload(downloadOption)}
                 className="btn-download"
               >
                 <Download className="h-5 w-5" />
-                <span>Download for Windows</span>
+                <span>Download latest version</span>
               </a>
               <button
                 onClick={() => {
@@ -106,23 +160,23 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate font-display text-[15px] font-bold tracking-tight text-ink dark:text-paper">
-                  {current.filename}
+                  {downloadFilename}
                 </div>
                 <div className="font-mono text-[11px] text-ink-mute dark:text-zinc-500">
-                  {current.type} · {current.fileSize} · {current.releaseDate}
+                  {latestRelease ? 'GitHub release' : current.type} · {downloadSize} · {latestRelease ? 'Latest published build' : current.releaseDate}
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-fg-positive dark:bg-success/15">
                 <BadgeCheck className="h-3.5 w-3.5" />
-                Verified
+                {latestRelease ? 'GitHub release' : 'Verified'}
               </span>
             </div>
             <dl className="divide-y divide-line dark:divide-line-dark">
               {[
-                ['Version', current.version],
-                ['Size', current.fileSize],
+                ['Version', downloadVersion],
+                ['Size', downloadSize],
                 ['Requires', current.requirements],
-                ['Type', current.type],
+                ['Type', latestRelease ? 'GitHub release' : current.type],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-4 px-6 py-3.5">
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-mute dark:text-zinc-500">{k}</dt>
@@ -130,7 +184,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 </div>
               ))}
             </dl>
-            <div className="border-t border-line px-6 py-4 dark:border-line-dark">
+            {!latestRelease && <div className="border-t border-line px-6 py-4 dark:border-line-dark">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-wider text-ink-mute dark:text-zinc-500">
                   SHA-256
@@ -153,7 +207,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
               <code className="mt-2 block break-all font-mono text-[11px] leading-relaxed text-ink-soft dark:text-zinc-400">
                 {current.sha256}
               </code>
-            </div>
+            </div>}
           </div>
         </div>
       </section>
@@ -250,7 +304,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
               {[
                 { icon: <Monitor className="h-4 w-4" />, k: 'Operating system', v: 'Windows 10 or Windows 11' },
                 { icon: <Cpu className="h-4 w-4" />, k: 'Architecture', v: '64-bit (x64) only' },
-                { icon: <HardDrive className="h-4 w-4" />, k: 'Installer size', v: `${current.fileSize} setup (.exe)` },
+                { icon: <HardDrive className="h-4 w-4" />, k: 'Installer size', v: `${downloadSize} setup (.exe)` },
                 { icon: <ShieldCheck className="h-4 w-4" />, k: 'Account', v: 'None for the Free plan' },
               ].map((row) => (
                 <div key={row.k} className="card-base space-y-2 p-5">
