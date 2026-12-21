@@ -127,7 +127,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
               <span className="text-gradient-accent">{PRODUCT_NAME}.</span>
             </h1>
             <p className="text-base leading-relaxed text-ink-soft sm:text-lg dark:text-zinc-400">
-              Download the Free plan with no account or payment required. Pro tools are coming soon.
+              Download the Free plan with no account or payment required. Pro is available through manual payment and administrator verification.
             </p>
             {latestRelease?.format === 'ZIP' && (
               <p className="text-xs leading-relaxed text-ink-mute dark:text-zinc-500">
@@ -163,7 +163,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 <Monitor className="h-3.5 w-3.5" /> {current.requirements}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" /> Signed NSIS installer
+                <ShieldCheck className="h-3.5 w-3.5" /> Windows installer
               </span>
             </div>
           </div>
@@ -355,9 +355,10 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             </div>
             <ol className="relative space-y-5 border-l-2 border-dashed border-line-strong pl-7 dark:border-line-dark-strong">
               {[
-                'Download the setup (.exe) above.',
-                'Run it and follow the installer prompts — a UAC confirmation appears, which is normal for a per-machine install.',
-                'Open TypoDocs from the Start menu and start writing.',
+                `Download the official Windows setup (.exe) above. If you prefer a managed deployment, choose the MSI from All formats.`,
+                `Open your Downloads folder and run ${downloadFilename}. Windows may request administrator permission because the setup installs for all users; approve only when the file came from typodocs.online and its SHA-256 matches the value shown above.`,
+                `Follow the installer wizard, finish setup, then launch TypoDocs from the Windows Start menu.`,
+                `Create a document and use Save to choose a folder on your PC. The Free plan works without an account; your document files remain local.`,
               ].map((step, i) => (
                 <li key={i} className="relative">
                   <span className="absolute -left-[2.42rem] top-0 inline-flex h-8 w-8 items-center justify-center rounded-full gradient-violet font-mono text-xs font-bold text-white shadow-glow">
@@ -367,6 +368,9 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 </li>
               ))}
             </ol>
+            <p className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-ink-soft dark:text-zinc-300">
+              If Windows shows a publisher or security warning that you cannot verify, stop the installation and contact support. Do not ignore a checksum mismatch.
+            </p>
             <div className="card-base space-y-3 p-5">
               <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-ink-mute dark:text-zinc-500">
                 <Terminal className="h-3.5 w-3.5" />
