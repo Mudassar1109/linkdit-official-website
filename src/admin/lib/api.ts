@@ -19,6 +19,7 @@ import type {
   PublishedContent,
   SiteSetting,
   Submission,
+  WebsiteReview,
 } from '../types';
 import type { ApprovalCategory, Role } from './permissions';
 
@@ -394,4 +395,29 @@ export async function fetchPublishedContent(keys: string[]): Promise<PublishedCo
   const { data, error } = await sb.rpc('public_published_content', { p_keys: keys });
   if (error) throw new Error(error.message);
   return (data as PublishedContent[]) ?? [];
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Public website reviews                                               */
+/* ------------------------------------------------------------------ */
+
+export async function listWebsiteReviews(status: 'pending' | 'approved' | 'rejected' | 'all' = 'pending'): Promise<WebsiteReview[]> {
+  const sb = requireSupabase();
+  const { data, error } = await sb.rpc('admin_list_website_reviews', { p_status: status });
+  return unwrap<WebsiteReview[]>(data, error);
+}
+
+export async function moderateWebsiteReview(
+  reviewId: string,
+  decision: 'approved' | 'rejected',
+  note = '',
+): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_moderate_website_review', {
+    p_review_id: reviewId,
+    p_decision: decision,
+    p_note: note.trim() || null,
+  });
+  if (error) throw new Error(error.message);
 }
