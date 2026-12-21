@@ -53,14 +53,17 @@ export default async function handler(request: Request): Promise<Response> {
       display_name: name,
       review_text: review,
       rating,
-      status: 'approved',
+      status: 'pending',
     });
     if (error) {
       throw new ApiError(503, 'REVIEW_NOT_SAVED', 'Your review could not be saved. Please try again.');
     }
 
-    const summary = await getSummary(service);
-    return json({ ok: true, summary }, 201);
+    return json({
+      ok: true,
+      pending: true,
+      message: 'Your review has been received and will appear after moderation.',
+    }, 202);
   } catch (error) {
     return handleError(error);
   }
