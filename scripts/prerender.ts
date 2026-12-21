@@ -178,7 +178,7 @@ function buildShell(
     );
   }
 
-  const rootMarker = /<div id="root"><\\/div>/;
+  const rootMarker = /<div id="root"><\/div>/;
   assertOne(html, rootMarker, 'root mount');
   html = html.replace(
     rootMarker,
