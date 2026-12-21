@@ -18,6 +18,7 @@ const BlogPage = lazy(() => import('./pages/BlogPage'));
 const SeoPage = lazy(() => import('./pages/SeoPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const ApprovalsPage = lazy(() => import('./pages/ApprovalsPage'));
+const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
 const UsersPage = lazy(() => import('./pages/UsersPage'));
 const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
@@ -99,6 +100,8 @@ function RoutedPage() {
       return <AnalyticsPage />;
     case 'approvals':
       return <ApprovalsPage />;
+    case 'reviews':
+      return <ReviewsPage />;
     case 'users':
       return <UsersPage />;
     case 'audit-logs':
