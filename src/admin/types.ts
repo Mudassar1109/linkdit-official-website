@@ -2,6 +2,19 @@ import type { Role, ApprovalCategory } from './lib/permissions';
 
 export type ContentStatus = 'draft' | 'submitted' | 'in_review' | 'approved' | 'rejected' | 'published' | 'archived';
 
+/** A visitor review managed through the admin moderation queue. */
+export interface WebsiteReview {
+  id: string;
+  display_name: string;
+  review_text: string;
+  rating: number;
+  status: 'pending' | 'approved' | 'rejected';
+  created_at: string;
+  moderated_at: string | null;
+  moderated_by: string | null;
+  moderation_note: string | null;
+}
+
 /** An administrator account, projected from auth.users + admin_users. */
 export interface AdminUser {
   user_id: string;
