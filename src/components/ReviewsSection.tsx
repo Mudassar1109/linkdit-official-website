@@ -316,7 +316,7 @@ export const ReviewsSection: React.FC = () => {
                 {loading ? 'Loading reviews…' : 'Be the first to share your experience'}
               </p>
               <p className="mt-1 text-sm text-ink-mute dark:text-zinc-500">
-                {loading ? 'Recent community feedback will show here.' : 'The latest reader reviews will appear here.'}
+                {loading ? 'Recent community feedback will show here.' : 'No published reviews yet. Be the first to share feedback; submissions are checked before publication.'}
               </p>
             </div>
           )}
