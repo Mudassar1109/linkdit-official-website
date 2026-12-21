@@ -34,7 +34,9 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
     size: number;
     source: string;
     format: 'EXE' | 'ZIP';
+    sha256: string;
   } | null>(null);
+  const [releaseAssets, setReleaseAssets] = useState<Array<{ name: string; url: string; size: number; sha256: string }>>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,11 +52,13 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             tag_name?: string;
             draft?: boolean;
             prerelease?: boolean;
-            assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+            assets?: Array<{ name?: string; browser_download_url?: string; size?: number; digest?: string }>;
           };
 
           if (!release.draft && !release.prerelease) {
-            const installer = release.assets?.find((asset) => /typodocs.*\.exe$/i.test(asset.name ?? ''));
+            const installers = (release.assets ?? []).filter((asset) => /typodocs.*\.(exe|msi)$/i.test(asset.name ?? '') && asset.browser_download_url);
+            const installer = installers.find((asset) => /\.exe$/i.test(asset.name ?? ''));
+            if (!cancelled) setReleaseAssets(installers.map((asset) => ({ name: asset.name ?? '', url: asset.browser_download_url ?? '', size: asset.size ?? 0, sha256: (asset.digest ?? '').replace(/^sha256:/i, '').toUpperCase() })));
             if (installer?.browser_download_url) {
               if (!cancelled) {
                 setLatestRelease({
@@ -64,6 +68,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   size: installer.size ?? 0,
                   source: 'GitHub Release',
                   format: 'EXE',
+                  sha256: (installer.digest ?? '').replace(/^sha256:/i, '').toUpperCase(),
                 });
               }
               return;
@@ -87,10 +92,12 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
   const downloadSize = latestRelease?.size
     ? `${(latestRelease.size / (1024 * 1024)).toFixed(2)} MB`
     : current.fileSize;
-  const downloadOption = latestRelease
-    ? { ...current, version: downloadVersion, filename: downloadFilename, fileSize: downloadSize, format: latestRelease.format === 'ZIP' ? '.zip' : current.format }
-    : current;
-  const platforms = DOWNLOAD_OPTIONS.filter((o) => !o.isCurrent);
+  const downloadOption = currentDownload;
+  const platforms = DOWNLOAD_OPTIONS.filter((o) => !o.isCurrent).map((option) => {
+    const asset = releaseAssets.find((item) => option.id === 'msi' ? /\.msi$/i.test(item.name) : false);
+    return asset ? { ...option, filename: asset.name, downloadUrl: asset.url, version: downloadVersion, fileSize: `${(asset.size / (1024 * 1024)).toFixed(2)} MB`, sha256: asset.sha256 } : option;
+  });
+  const currentDownload = latestRelease ? { ...current, version: downloadVersion, filename: downloadFilename, downloadUrl: latestRelease.url, fileSize: downloadSize, sha256: latestRelease.sha256 } : current;
   const currentRelease = CHANGELOG_ITEMS.find((item) => item.status === 'current') ?? CHANGELOG_ITEMS[0];
   const installFaqs = FAQS.filter((f) => f.category === 'Installation').slice(0, 5);
 
@@ -202,10 +209,10 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   SHA-256
                 </span>
                 <button
-                  onClick={() => handleCopySha(current.sha256)}
+                  onClick={() => handleCopySha(currentDownload.sha256)}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-fg-accent hover:underline"
                 >
-                  {copiedSha === current.sha256 ? (
+                  {copiedSha === currentDownload.sha256 ? (
                     <>
                       <Check className="h-3.5 w-3.5" /> Copied
                     </>
@@ -217,7 +224,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 </button>
               </div>
               <code className="mt-2 block break-all font-mono text-[11px] leading-relaxed text-ink-soft dark:text-zinc-400">
-                {current.sha256}
+                {currentDownload.sha256 || 'Checksum will be published with the verified installer.'}
               </code>
             </div>
           </div>
