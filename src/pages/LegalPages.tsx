@@ -92,17 +92,17 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">2. Network connectivity</h3>
               <p>
-                {PRODUCT_NAME} does not require an active internet connection to function. The
-                application has no background network calls and no remote error reporting.
+                {PRODUCT_NAME} core local editing does not require an active internet connection. Sign-in,
+                payment-request identification, and subscription entitlement refresh require internet
+                access. The application does not upload document contents and has no remote error reporting.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">3. Future updates disclaimer</h3>
               <p>
-                Future releases may introduce optional capabilities such as a Pro subscription,
-                account-based entitlement verification, or import/export tooling. Pro is not currently
-                available for purchase, and no payment is accepted. Any future account or billing
-                feature will be disclosed before use and will not upload document contents. The local
-                editing workflow remains offline.
+                Optional Pro subscription features are available through manual payment and administrator-verified
+                entitlement activation. Sign-in, payment-request identification, and entitlement refresh
+                require an internet connection; core local editing remains available offline. These account
+                services do not upload document contents.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">
@@ -190,12 +190,11 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">4. Plans and pricing</h3>
               <p>
-                The {PRODUCT_NAME} Free plan is available at no charge and requires no account. A Pro
-                plan is planned at $5.99 USD per month or $47.99 USD per year, but it is not currently
-                available for purchase and no payment is accepted. Prices, features, and availability
-                may change before launch. If Pro becomes available, the checkout flow will present the
-                applicable billing, renewal, cancellation, refund, and tax terms before you pay. Pro
-                Monthly and Pro Yearly will include the same features. There is no Lifetime plan.
+                The {PRODUCT_NAME} Free plan is available at no charge and requires no account. Pro is
+                available at $5.99 USD per month or $47.99 USD per year through manual payment.
+                Customers must sign in, submit the transaction reference and payment evidence, and wait
+                for administrator verification before access is activated. Pro Monthly and Pro Yearly
+                include the same features. There is no Lifetime plan.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">5. User responsibilities</h3>
@@ -249,16 +248,15 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 separate from the website Terms of Service, which govern your use of www.typodocs.online.
               </p>
               <p>
-                {PRODUCT_NAME} is offered in two planned tiers. The Free plan is available now at no
-                charge, and you may install and run it on any number of personal or workstation
-                computers for personal, academic, professional, or commercial purposes. A Pro plan is
-                planned but is not currently available for purchase, and no payment is accepted for it.
+                {PRODUCT_NAME} is offered in two tiers. The Free plan is available at no charge, and you may
+                install and run it on personal or workstation computers for personal, academic,
+                professional, or commercial purposes. Pro is available through manual payment and
+                administrator verification. You must sign in and submit payment evidence; Pro access
+                is enabled only after the transfer is verified.
               </p>
               <p>
-                When Pro becomes available, it will be licensed under separate subscription terms,
-                including billing, renewal, cancellation, refund, and device-use terms presented before
-                purchase. Pro Monthly and Pro Yearly will include the same features. There is no
-                Lifetime plan.
+                Pro Monthly and Pro Yearly are subject to the subscription terms presented during the
+                payment-request process. Both options include the same features. There is no Lifetime plan.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">1. Restrictions</h3>
