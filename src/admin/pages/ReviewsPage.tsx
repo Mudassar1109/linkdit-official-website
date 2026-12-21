@@ -27,13 +27,14 @@ const ReviewsPage: React.FC = () => {
   const canView = roleHasPermission(role, 'reviews.view');
   const canModerate = roleHasPermission(role, 'reviews.moderate');
   const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'rejected' | 'all'>('pending');
-  const { data, loading, error, reload } = useAsync(() => api.listWebsiteReviews(statusFilter), [statusFilter]);
+  const { data, loading, error, reload } = useAsync(() => api.listWebsiteReviews('all'), []);
   const [decision, setDecision] = useState<null | { review: WebsiteReview; status: 'approved' | 'rejected' }>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
   const reviews = data ?? [];
+  const filteredReviews = statusFilter === 'all' ? reviews : reviews.filter((review) => review.status === statusFilter);
   const stats = useMemo(() => ({
     pending: reviews.filter((r) => r.status === 'pending').length,
     approved: reviews.filter((r) => r.status === 'approved').length,
@@ -85,15 +86,15 @@ const ReviewsPage: React.FC = () => {
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Pending in current view" value={stats.pending} icon={<ShieldCheck className="h-4 w-4" />} accent="amber" />
-        <StatCard label="Approved in current view" value={stats.approved} icon={<Check className="h-4 w-4" />} accent="emerald" />
-        <StatCard label="Rejected in current view" value={stats.rejected} icon={<X className="h-4 w-4" />} accent="rose" />
+        <StatCard label="Pending reviews" value={stats.pending} icon={<ShieldCheck className="h-4 w-4" />} accent="amber" />
+        <StatCard label="Approved reviews" value={stats.approved} icon={<Check className="h-4 w-4" />} accent="emerald" />
+        <StatCard label="Rejected reviews" value={stats.rejected} icon={<X className="h-4 w-4" />} accent="rose" />
       </div>
 
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
       {error && <Alert tone="error">Could not load reviews: {error}. Check that the latest Supabase migration has been applied.</Alert>}
 
-      {loading ? <LoadingBlock label="Loading website reviews…" /> : !reviews.length ? (
+      {loading ? <LoadingBlock label="Loading website reviews…" /> : !filteredReviews.length ? (
         <EmptyState
           title={statusFilter === 'pending' ? 'No pending reviews' : 'No reviews found'}
           description={statusFilter === 'pending' ? 'New visitor feedback will appear here after submission.' : 'Try another status filter to see other reviews.'}
@@ -110,7 +111,7 @@ const ReviewsPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {reviews.map((review) => (
+            {filteredReviews.map((review) => (
               <tr key={review.id}>
                 <Td>
                   <div className="font-semibold text-slate-100">{review.display_name}</div>
