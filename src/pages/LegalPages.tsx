@@ -63,7 +63,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
             <div className="border-b border-line dark:border-line-dark pb-4">
               <h2 className="text-2xl font-bold text-ink dark:text-paper">Privacy Policy</h2>
               <p className="text-xs text-ink-mute dark:text-paper/45 mt-1">
-                The Free plan needs no account. No telemetry, local files only.
+                Desktop app: no telemetry. Documents stay on your local device.
               </p>
             </div>
 
