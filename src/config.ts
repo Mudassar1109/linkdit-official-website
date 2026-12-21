@@ -12,10 +12,10 @@ export const TAGLINE = 'Write clearly. Write locally.';
 
 export const CURRENT_VERSION = '0.1.4';
 export const CURRENT_VERSION_LABEL = `v${CURRENT_VERSION}`;
-export const DOWNLOAD_FILENAME = `Typodocs_${CURRENT_VERSION}_x64-setup.exe`;
-export const DOWNLOAD_FILE_SIZE = 'Loading latest release…';
-export const DOWNLOAD_SHA256 = '';
-export const DOWNLOAD_PATH = `/downloads/${DOWNLOAD_FILENAME}`;
+export const DOWNLOAD_FILENAME = `TypoDocs_${CURRENT_VERSION}_x64-setup.exe`;
+export const DOWNLOAD_FILE_SIZE = '4.80 MB';
+export const DOWNLOAD_SHA256 = '500B0199A2D3A250E85923CDEC760F43F4D0D04C2EE788A0117403541336316B';
+export const DOWNLOAD_PATH = `https://github.com/Mudassar1109/linkdit-pad/releases/download/v${CURRENT_VERSION}/${DOWNLOAD_FILENAME}`;
 
 export const BRAND_DESCRIPTION =
   'TypoDocs is a fast, offline-first Markdown and rich-text editor for Windows 10 and 11. Multi-tab editing, live word counts, local files only. Free plan available; Pro coming soon.';
