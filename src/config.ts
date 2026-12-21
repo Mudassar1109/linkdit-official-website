@@ -10,11 +10,11 @@ export const APP_NAME = 'LinkDit';
 export const PRODUCT_NAME = 'TypoDocs';
 export const TAGLINE = 'Write clearly. Write locally.';
 
-export const CURRENT_VERSION = '0.1.3';
+export const CURRENT_VERSION = '0.1.4';
 export const CURRENT_VERSION_LABEL = `v${CURRENT_VERSION}`;
 export const DOWNLOAD_FILENAME = `Typodocs_${CURRENT_VERSION}_x64-setup.exe`;
-export const DOWNLOAD_FILE_SIZE = '5.91 MB';
-export const DOWNLOAD_SHA256 = '8DCF329247B47C470ACDACC964E329FA2144260B1A7F096886B9D195BC66AB4D';
+export const DOWNLOAD_FILE_SIZE = 'Loading latest release…';
+export const DOWNLOAD_SHA256 = '';
 export const DOWNLOAD_PATH = `/downloads/${DOWNLOAD_FILENAME}`;
 
 export const BRAND_DESCRIPTION =
