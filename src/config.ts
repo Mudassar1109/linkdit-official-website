@@ -124,14 +124,14 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/license',
     title: `Software License — ${PRODUCT_NAME}`,
     description:
-      'The software license for TypoDocs: a free plan plus a planned Pro subscription, with restrictions on redistribution.',
+      'The TypoDocs software license for Free and Pro subscriptions, including local-use and redistribution terms.',
   },
   eula: {
     id: 'eula',
     path: '/eula',
     title: `End User License Agreement — ${PRODUCT_NAME}`,
     description:
-      'The end-user license agreement for TypoDocs for Windows installations, including Free and planned Pro plan terms.',
+      'The end-user license agreement for TypoDocs for Windows installations, including Free and Pro subscription terms.',
   },
   copyright: {
     id: 'copyright',
