@@ -11,6 +11,9 @@ import {
   Mail,
   ShieldAlert,
   User,
+  CreditCard,
+  ShieldCheck,
+  ChevronRight,
 } from 'lucide-react';
 
 interface AccountPageProps {
@@ -32,11 +35,12 @@ const FeedbackMessage: React.FC<{ feedback: Feedback }> = ({ feedback }) => {
 };
 
 const Section: React.FC<{
+  id?: string;
   title: string;
   description: string;
   children: React.ReactNode;
-}> = ({ title, description, children }) => (
-  <section className="card-base p-5 sm:p-6">
+}> = ({ id, title, description, children }) => (
+  <section id={id} className="card-base scroll-mt-24 p-5 sm:p-6 transition-shadow duration-200 hover:shadow-sm">
     <div className="mb-4 space-y-1 border-b border-line pb-4 dark:border-line-dark">
       <h2 className="font-display text-base font-bold tracking-tight text-ink dark:text-paper">{title}</h2>
       <p className="text-xs leading-relaxed text-ink-soft dark:text-paper/60">{description}</p>
@@ -59,6 +63,8 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
   } = useAuth();
 
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '');
+  const avatarUrl = typeof user?.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : '';
+  const accountInitial = (profile?.display_name || user?.email || 'T').trim().charAt(0).toUpperCase();
   const [profileFeedback, setProfileFeedback] = useState<Feedback>(null);
   const [profileSaving, setProfileSaving] = useState(false);
 
@@ -186,34 +192,49 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
 
   return (
     <div className="font-sans">
-      <header className="border-b border-line dark:border-line-dark">
-        <div className="container-narrow pb-8 pt-14">
-          <span className="eyebrow text-fg-accent">
-            Account
-          </span>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-ink dark:text-paper">
-            {profile?.display_name || 'Your account'}
-          </h1>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button type="button" onClick={() => navigate('billing')} className={primaryButton}>
-              Billing & subscription
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                await signOut();
-                navigate('home');
-              }}
-              className={secondaryButton}
-            >
-              <LogOut className="h-4 w-4" /> Sign out
-            </button>
+      <header className="border-b border-line bg-paper-2/40 dark:border-line-dark dark:bg-ink-900/30">
+        <div className="container-narrow py-8 sm:py-10">
+          <div className="flex flex-wrap items-center justify-between gap-5">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-line bg-surface text-lg font-bold text-fg-accent shadow-sm dark:border-line-dark dark:bg-ink-850">
+                {avatarUrl ? <img src={avatarUrl} alt="Profile avatar" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : accountInitial}
+              </div>
+              <div className="min-w-0">
+                <span className="eyebrow text-fg-accent">Account &amp; Profile</span>
+                <h1 className="mt-1 truncate font-display text-2xl font-bold tracking-[-0.02em] text-ink dark:text-paper">{profile?.display_name || 'Your account'}</h1>
+                <p className="mt-1 truncate text-sm text-ink-soft dark:text-paper/60">{user.email}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => navigate('billing')} className={primaryButton}><CreditCard className="h-4 w-4" /> Plan &amp; billing</button>
+              <button type="button" onClick={async () => { await signOut(); navigate('home'); }} className={secondaryButton}><LogOut className="h-4 w-4" /> Sign out</button>
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="container-narrow space-y-5 py-10">
-        <Section title="Profile" description="Your display name is shown only inside your account.">
+      <div className="container-narrow grid gap-6 py-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-8">
+        <aside className="h-fit rounded-2xl border border-line bg-surface p-3 dark:border-line-dark dark:bg-ink-850 lg:sticky lg:top-24">
+          <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-mute dark:text-paper/40">Account settings</p>
+          <nav className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1" aria-label="Account sections">
+            <a href="#profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-paper-2 hover:text-fg-accent dark:text-paper/60 dark:hover:bg-ink-800"><User className="h-4 w-4" />Personal information<ChevronRight className="ml-auto hidden h-3.5 w-3.5 lg:block" /></a>
+            <a href="#email" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-paper-2 hover:text-fg-accent dark:text-paper/60 dark:hover:bg-ink-800"><Mail className="h-4 w-4" />Email address<ChevronRight className="ml-auto hidden h-3.5 w-3.5 lg:block" /></a>
+            <a href="#security" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-paper-2 hover:text-fg-accent dark:text-paper/60 dark:hover:bg-ink-800"><ShieldCheck className="h-4 w-4" />Sign-in &amp; security<ChevronRight className="ml-auto hidden h-3.5 w-3.5 lg:block" /></a>
+            <button type="button" onClick={() => navigate('billing')} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-ink-soft transition-colors hover:bg-paper-2 hover:text-fg-accent dark:text-paper/60 dark:hover:bg-ink-800"><CreditCard className="h-4 w-4" />Plan &amp; entitlements<ChevronRight className="ml-auto hidden h-3.5 w-3.5 lg:block" /></button>
+            <a href="#privacy" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-paper-2 hover:text-fg-accent dark:text-paper/60 dark:hover:bg-ink-800"><ShieldAlert className="h-4 w-4" />Privacy &amp; data<ChevronRight className="ml-auto hidden h-3.5 w-3.5 lg:block" /></a>
+          </nav>
+          <div className="mt-3 rounded-xl bg-paper-2/70 p-3 dark:bg-ink-900/70">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink dark:text-paper"><ShieldCheck className="h-4 w-4 text-fg-positive" />Secure account</div>
+            <p className="mt-1 text-[11px] leading-relaxed text-ink-soft dark:text-paper/50">Your session and subscription are managed through your TypoDocs account.</p>
+          </div>
+        </aside>
+
+        <div className="min-w-0 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent/20 bg-accent-soft/40 p-4 dark:border-accent/20 dark:bg-accent/5">
+            <div className="flex items-start gap-3"><div className="rounded-xl bg-surface p-2 text-fg-accent dark:bg-ink-850"><CreditCard className="h-5 w-5" /></div><div><h2 className="text-sm font-bold text-ink dark:text-paper">Plan &amp; entitlements</h2><p className="mt-1 text-xs text-ink-soft dark:text-paper/60">View your current plan, active features, subscription status and payment history.</p></div></div>
+            <button type="button" onClick={() => navigate('billing')} className={secondaryButton}>Manage plan <ArrowRight className="h-4 w-4" /></button>
+          </div>
+        <Section id="profile" title="Personal information" description="Your display name is shown only inside your account.">
           <form onSubmit={saveProfile} className="space-y-3">
             <FeedbackMessage feedback={profileFeedback} />
             <div className="space-y-1.5">
@@ -238,7 +259,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
           </form>
         </Section>
 
-        <Section
+        <Section id="email"
           title="Email address"
           description="Changing your email requires confirmation from your current and new addresses."
         >
@@ -267,8 +288,8 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
           </form>
         </Section>
 
-        <Section
-          title="Password"
+        <Section id="security"
+          title="Sign-in & security"
           description="Changing your password signs out other sessions. Use at least 12 characters with upper-case, lower-case letters and a number."
         >
           <form onSubmit={savePassword} className="space-y-3">
@@ -318,8 +339,8 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
           </form>
         </Section>
 
-        <Section
-          title="Delete account"
+        <Section id="privacy"
+          title="Privacy & data"
           description="Deletes your profile and account access. An active paid subscription must be cancelled first. Payment and tax records are retained in anonymized form where required by law."
         >
           {!deleteOpen ? (
@@ -391,6 +412,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
         <p className="text-center text-[11px] leading-relaxed text-ink-mute dark:text-paper/45">
           Billing and data deletion details are shown in your account settings. {PRODUCT_NAME} does not store document contents on the server.
         </p>
+        </div>
       </div>
     </div>
   );
