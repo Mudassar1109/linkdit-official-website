@@ -202,7 +202,7 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
     downloadUrl: 'https://github.com/Mudassar1109/linkdit-pad/releases/latest/download/TypoDocs_0.1.4_x64_en-US.msi',
     format: '.msi',
     version: CURRENT_VERSION_LABEL,
-    releaseDate: 'October 2026',
+    releaseDate: 'December 2026',
     fileSize: '5.44 MB',
     sha256: '51220116FBCD91CBA625C95FA6A225452624D7302532949374D5D1626BB7B786',
     requirements: 'Windows 10 / 11 (64-bit)',
