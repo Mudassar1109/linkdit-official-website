@@ -24,10 +24,70 @@ function escapeAttr(s: string) {
     .replace(/"/g, '&quot;');
 }
 
+function escapeHtml(s: string) {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderStaticContent(
+  page: (typeof SITE_PAGES)[number],
+  pages: typeof SITE_PAGES
+) {
+  const title = escapeHtml(page.title);
+  const description = escapeHtml(page.description);
+  const links = pages
+    .filter((item) => item.id !== page.id)
+    .map((item) => {
+      const href = item.path === '/' ? '/' : item.path;
+      return `<li><a href="${escapeAttr(href)}">${escapeHtml(item.title)}</a></li>`;
+    })
+    .join('');
+
+  const homeSections =
+    page.id === 'home'
+      ? `
+        <section aria-labelledby="static-features-title">
+          <h2 id="static-features-title">Write with TypoDocs</h2>
+          <p>Use Markdown or rich text, organize documents in tabs, and keep your files on your Windows PC.</p>
+          <ul>
+            <li>Offline-first writing for Windows 10 and Windows 11.</li>
+            <li>Markdown and rich-text editing with live word counts.</li>
+            <li>Multi-tab documents, search, and local file management.</li>
+            <li>Free plan available with no account required.</li>
+          </ul>
+        </section>
+        <p><a href="/download">Download TypoDocs for Windows</a></p>
+      `
+      : '';
+
+  return `
+    <main id="static-prerender" class="container-site mx-auto w-full flex-1 px-5 py-12 sm:px-8" data-prerendered="true">
+      <article class="mx-auto max-w-4xl space-y-6">
+        <header class="space-y-3">
+          <p class="text-sm font-semibold">TypoDocs</p>
+          <h1 class="text-3xl font-bold tracking-tight">${title}</h1>
+          <p class="max-w-3xl text-base leading-relaxed">${description}</p>
+        </header>
+        ${homeSections}
+        <nav aria-label="TypoDocs website pages">
+          <h2 class="text-lg font-semibold">Explore TypoDocs</h2>
+          <ul class="mt-3 grid gap-2 sm:grid-cols-2">${links}</ul>
+        </nav>
+      </article>
+    </main>
+  `;
+}
+
 function buildShell(
   meta: { title: string; description: string },
   canonicalUrl: string,
-  base: string
+  base: string,
+  page: (typeof SITE_PAGES)[number],
+  pages: typeof SITE_PAGES
 ) {
   let html = base;
 
@@ -118,6 +178,13 @@ function buildShell(
     );
   }
 
+  const rootMarker = /<div id="root"><\\/div>/;
+  assertOne(html, rootMarker, 'root mount');
+  html = html.replace(
+    rootMarker,
+    `<div id="root">${renderStaticContent(page, pages)}</div>`
+  );
+
   return html;
 }
 
@@ -145,7 +212,9 @@ function main() {
     const shell = buildShell(
       PAGE_META[page.id],
       canonicalUrl,
-      base
+      base,
+      page,
+      pagesToRender
     );
 
     if (page.path === '/') {
