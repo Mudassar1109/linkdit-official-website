@@ -92,12 +92,12 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
   const downloadSize = latestRelease?.size
     ? `${(latestRelease.size / (1024 * 1024)).toFixed(2)} MB`
     : current.fileSize;
+  const currentDownload = latestRelease ? { ...current, version: downloadVersion, filename: downloadFilename, downloadUrl: latestRelease.url, fileSize: downloadSize, sha256: latestRelease.sha256 } : current;
   const downloadOption = currentDownload;
   const platforms = DOWNLOAD_OPTIONS.filter((o) => !o.isCurrent).map((option) => {
     const asset = releaseAssets.find((item) => option.id === 'msi' ? /\.msi$/i.test(item.name) : false);
     return asset ? { ...option, filename: asset.name, downloadUrl: asset.url, version: downloadVersion, fileSize: `${(asset.size / (1024 * 1024)).toFixed(2)} MB`, sha256: asset.sha256 } : option;
   });
-  const currentDownload = latestRelease ? { ...current, version: downloadVersion, filename: downloadFilename, downloadUrl: latestRelease.url, fileSize: downloadSize, sha256: latestRelease.sha256 } : current;
   const currentRelease = CHANGELOG_ITEMS.find((item) => item.status === 'current') ?? CHANGELOG_ITEMS[0];
   const installFaqs = FAQS.filter((f) => f.category === 'Installation').slice(0, 5);
 
