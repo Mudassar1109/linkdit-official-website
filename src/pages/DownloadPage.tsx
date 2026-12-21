@@ -89,11 +89,12 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
   const current = DOWNLOAD_OPTIONS.find((o) => o.isCurrent) ?? DOWNLOAD_OPTIONS[0];
   const downloadVersion = latestRelease?.version ? `v${latestRelease.version}` : current.version;
   const downloadFilename = latestRelease?.filename ?? current.filename;
-  const downloadSize = latestRelease?.size
+  const downloadSize = latestRelease?.size && latestRelease.size > 0
     ? `${(latestRelease.size / (1024 * 1024)).toFixed(2)} MB`
-    : current.fileSize;
+    : (current.fileSize || '4.80 MB');
   const currentDownload = latestRelease ? { ...current, version: downloadVersion, filename: downloadFilename, downloadUrl: latestRelease.url, fileSize: downloadSize, sha256: latestRelease.sha256 } : current;
   const downloadOption = currentDownload;
+  const hasVerifiedChecksum = /^[A-F0-9]{64}$/.test(currentDownload.sha256 ?? '');
   const platforms = DOWNLOAD_OPTIONS.filter((o) => !o.isCurrent).map((option) => {
     const asset = releaseAssets.find((item) => option.id === 'msi' ? /\.msi$/i.test(item.name) : false);
     return asset ? { ...option, filename: asset.name, downloadUrl: asset.url, version: downloadVersion, fileSize: `${(asset.size / (1024 * 1024)).toFixed(2)} MB`, sha256: asset.sha256 } : option;
@@ -182,12 +183,12 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   {downloadFilename}
                 </div>
                 <div className="font-mono text-[11px] text-ink-mute dark:text-zinc-500">
-                  {latestRelease ? `${latestRelease.source} · ${latestRelease.format}` : current.type} · {downloadSize} · {latestRelease ? 'Latest verified build' : current.releaseDate}
+                  {latestRelease ? `${latestRelease.source} · ${latestRelease.format}` : current.type} · {downloadSize} · {latestRelease ? 'Latest GitHub release asset' : current.releaseDate}
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-fg-positive dark:bg-success/15">
                 <BadgeCheck className="h-3.5 w-3.5" />
-                {latestRelease ? latestRelease.source : 'Verified'}
+                {hasVerifiedChecksum ? (latestRelease ? 'SHA-256 available' : 'Verified installer') : 'Checksum unavailable'}
               </span>
             </div>
             <dl className="divide-y divide-line dark:divide-line-dark">
@@ -209,8 +210,10 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   SHA-256
                 </span>
                 <button
-                  onClick={() => handleCopySha(currentDownload.sha256)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-fg-accent hover:underline"
+                  type="button"
+                  disabled={!hasVerifiedChecksum}
+                  onClick={() => { if (hasVerifiedChecksum) handleCopySha(currentDownload.sha256); }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-fg-accent hover:underline disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {copiedSha === currentDownload.sha256 ? (
                     <>
