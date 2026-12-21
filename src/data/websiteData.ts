@@ -482,12 +482,12 @@ export const FAQS: FAQItem[] = [
   {
     category: 'Licensing',
     question: 'Is TypoDocs free to use?',
-    answer: 'The Free plan is free to download and use for personal, academic, and commercial writing. It requires no account. A Pro plan is planned at $5.99/month or $47.99/year, but no checkout or payment is available yet.',
+    answer: 'The Free plan is free to download and use for personal, academic, and commercial writing. It requires no account. Pro is available at $5.99/month or $47.99/year through manual payment and administrator verification; access is not activated automatically.',
   },
   {
     category: 'Licensing',
     question: 'Is there a Pro plan?',
-    answer: 'Pro is planned but not available to buy. It will add advanced Print & PDF tools, imported fonts, image tools, and Pro updates while subscribed. The Free plan remains available. See the Pricing page for the full comparison and launch status.',
+    answer: 'Pro is available through manual payment and administrator verification. It adds advanced Print & PDF tools, imported fonts, image tools, and Pro updates while subscribed. Payment is not processed automatically; see the Pricing page for current prices and payment steps.',
   },
   {
     category: 'Installation',
