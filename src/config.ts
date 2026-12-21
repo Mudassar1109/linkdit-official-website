@@ -18,7 +18,7 @@ export const DOWNLOAD_SHA256 = '500B0199A2D3A250E85923CDEC760F43F4D0D04C2EE788A0
 export const DOWNLOAD_PATH = `https://github.com/Mudassar1109/linkdit-pad/releases/download/v${CURRENT_VERSION}/${DOWNLOAD_FILENAME}`;
 
 export const BRAND_DESCRIPTION =
-  'TypoDocs is a fast, offline-first Markdown and rich-text editor for Windows 10 and 11. Multi-tab editing, live word counts, local files only. Free plan available; Pro coming soon.';
+  'TypoDocs is a fast, offline-first Markdown and rich-text editor for Windows 10 and 11. Multi-tab editing, live word counts, and local files. Free is available without an account; Pro is available through manual, administrator-verified payment.';
 
 export interface PageMeta {
   id: PageId;
@@ -55,13 +55,13 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/pricing',
     title: `Pricing — ${PRODUCT_NAME} Free & Pro Plans`,
     description:
-      'Compare the TypoDocs Free plan with the planned Pro plan. Free is available today; Pro adds advanced print/PDF, imported fonts, and image tools. Pro is coming soon.',
+      'Compare TypoDocs Free and Pro plans. Free is available without an account; Pro adds advanced print/PDF, imported fonts, and image tools through manual, administrator-verified payment.',
   },
   download: {
     id: 'download',
     path: '/download',
     title: `Download ${PRODUCT_NAME} for Windows (Setup .exe)`,
-    description: `Download the ${PRODUCT_NAME} Free plan — a ${DOWNLOAD_FILE_SIZE} Windows installer. No account or payment required. Pro is coming soon.`,
+    description: `Download the ${PRODUCT_NAME} Free plan — a ${DOWNLOAD_FILE_SIZE} Windows installer. No account or payment required. Pro is available separately through manual, administrator-verified payment.`,
   },
   screenshots: {
     id: 'screenshots',
@@ -89,7 +89,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/release-notes',
     title: `Release Notes — ${PRODUCT_NAME} v${CURRENT_VERSION}`,
     description:
-      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: screenshot capture, improved Auto Save, multi-tab editing, Markdown and rich text, sidebar, and a fully offline, no-tracker design.`,
+      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: Windows validation, isolated paragraph and list formatting fixes, and the Focus Mode writing-width fix.`,
   },
   support: {
     id: 'support',
