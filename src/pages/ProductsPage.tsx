@@ -119,7 +119,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ navigate, onOpenScre
               { id: '01-editor-workspace', src: '/images/software/01-editor-workspace.png', title: 'Editor Workspace', description: 'See TypoDocs’ split editor, formatting toolbar, document tabs, and writing canvas.' },
               { id: '02-themes-vip', src: '/images/software/02-vip-themes.png', title: 'VIP Workspace Themes', description: 'Browse premium workspace designs and theme options in TypoDocs settings.' },
               { id: '03-page-setup', src: '/images/software/03-page-setup.png', title: 'Page Setup', description: 'Set paper size, orientation, margins, headers, footers, and printed page numbers.' },
-              { id: '04-pro-tools', src: '/images/software/04-pro-tools.png', title: 'Pro Workspace Tools', description: 'Compare documents, start from premium templates, process batches, view analytics, and export.' },
+              { id: '04-pro-tools', src: '/images/software/04-pro-tools.png', title: 'Pro Workspace Tools', description: 'Compare documents, start from premium templates, process batches, view local writing stats, and export.' },
               { id: '05-plan-entitlements', src: '/images/software/05-plan-entitlements.png', title: 'Plan & Entitlements', description: 'Review the current Pro plan, paid plans, and included feature entitlements.' },
               { id: '06-document-templates', src: '/images/software/06-document-templates.png', title: 'Document Templates', description: 'Start with a blank page or browse resume, letter, invoice, report, and other templates.' },
             ].map((shot) => (
