@@ -70,7 +70,7 @@ const P: Record<Role, Permission[]> = {
     'blog.view', 'blog.edit', 'blog.publish',
     'seo.view', 'seo.edit',
     'analytics.view', 'analytics.edit',
-    'approvals.view', 'approvals.review', 'reviews.view', 'reviews.moderate', 'reviews.delete', 'reviews.delete',
+    'approvals.view', 'approvals.review', 'reviews.view', 'reviews.moderate', 'reviews.delete',
     'users.view', 'users.manage',
     'audit.view',
     'settings.view', 'settings.edit', 'security.manage',
