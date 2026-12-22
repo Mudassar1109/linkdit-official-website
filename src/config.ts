@@ -77,6 +77,24 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     description:
       'Get started with TypoDocs: quick-start guide, Markdown and rich-text reference, themes, files, and privacy.',
   },
+  'markdown-editor': {
+    id: 'markdown-editor',
+    path: '/markdown-editor',
+    title: 'Markdown Editor for Windows — TypoDocs',
+    description: 'Explore a local-first Windows Markdown-style and rich-text editor. Compare formatted writing, plain text, offline access, and document ownership.',
+  },
+  'markdown-formatting-guide': {
+    id: 'markdown-formatting-guide',
+    path: '/markdown-formatting-guide',
+    title: 'Markdown Formatting Guide: Syntax and Examples — TypoDocs',
+    description: 'Learn Markdown headings, emphasis, lists, links, quotations, and code examples, plus how TypoDocs handles formatted document editing.',
+  },
+  'urdu-writing-guide': {
+    id: 'urdu-writing-guide',
+    path: '/urdu-writing-guide',
+    title: 'Urdu Writing on Windows with RTL Support — TypoDocs',
+    description: 'A practical Urdu writing guide for Windows: Urdu keyboard setup, RTL text, Nastaliq typography, and mixed Urdu-English documents in TypoDocs.',
+  },
   changelog: {
     id: 'changelog',
     path: '/changelog',
@@ -205,6 +223,9 @@ export const SITE_PAGES: PageMeta[] = [
   PAGE_META.download,
   PAGE_META.screenshots,
   PAGE_META.docs,
+  PAGE_META['markdown-editor'],
+  PAGE_META['markdown-formatting-guide'],
+  PAGE_META['urdu-writing-guide'],
   PAGE_META.changelog,
   PAGE_META['release-notes'],
   PAGE_META.support,
