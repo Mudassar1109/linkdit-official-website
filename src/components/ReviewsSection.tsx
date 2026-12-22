@@ -247,6 +247,18 @@ export const ReviewsSection: React.FC = () => {
                 <span className="block text-right text-xs text-ink-mute dark:text-zinc-500">{review.length}/1000</span>
               </label>
 
+              {(name.trim() || review.trim()) && (
+                <div className="lg:col-span-2 rounded-2xl border border-line bg-paper/70 p-4 dark:border-line-dark dark:bg-ink-900/70">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-sm font-semibold text-ink dark:text-paper">Review preview</h4>
+                    <span className="text-xs text-ink-mute dark:text-zinc-500">Check the exact text before posting</span>
+                  </div>
+                  <p className="font-semibold text-ink dark:text-paper">{name.trim() || 'Your name'}</p>
+                  <div className="mt-1"><Stars value={rating} label={rating ? `${rating} out of 5 stars` : 'Rating not selected'} /></div>
+                  <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft dark:text-zinc-300">{review || 'Your review will appear here as entered.'}</p>
+                </div>
+              )}
+
               <div aria-hidden="true" className="sr-only">
                 <label>Company website<input name="company_website" value={companyWebsite} onChange={(event) => setCompanyWebsite(event.target.value)} tabIndex={-1} autoComplete="off" /></label>
               </div>
