@@ -21,6 +21,9 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
   const resourceLinks: { id: PageId; label: string }[] = [
     { id: 'download', label: 'Download' },
     { id: 'docs', label: 'Documentation' },
+    { id: 'markdown-editor', label: 'Markdown Editor' },
+    { id: 'markdown-formatting-guide', label: 'Markdown Guide' },
+    { id: 'urdu-writing-guide', label: 'Urdu Writing Guide' },
     { id: 'changelog', label: 'Changelog' },
     { id: 'release-notes', label: 'Release Notes' },
     { id: 'support', label: 'Support' },
