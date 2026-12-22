@@ -2,7 +2,7 @@ import React from 'react';
 import { ReviewsSection } from '../components/ReviewsSection';
 import { motion } from 'motion/react';
 import { PageId } from '../types';
-import { DOWNLOAD_FILE_SIZE, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
+import { DOWNLOAD_FILE_SIZE, PRODUCT_NAME } from '../data/websiteData';
 import { CURRENT_VERSION } from '../config';
 import { trackCta } from '../lib/analytics';
 import {
@@ -23,6 +23,9 @@ import {
   AppWindow,
   Braces,
   RefreshCw,
+  Minus,
+  Square,
+  X,
 } from 'lucide-react';
 
 interface HomePageProps {
@@ -113,7 +116,7 @@ const showcaseCards = [
   {
     id: '04-pro-tools',
     title: 'Pro Workspace Tools',
-    desc: 'Compare documents, start from premium templates, process batches, view analytics, and export.',
+    desc: 'Compare documents, start from premium templates, process batches, view local writing stats, and export.',
     image: '/images/software/04-pro-tools.png',
     alt: 'Pro Workspace Tools in TypoDocs',
   },
@@ -239,13 +242,15 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               className="mx-auto w-full overflow-hidden rounded-2xl border border-white/20 bg-[#0a0d24] p-1.5 shadow-[0_0_0_1px_rgba(147,51,255,0.12),0_18px_55px_-24px_rgba(147,51,255,0.55),0_28px_70px_-32px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.04]"
             >
               <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
-                <span className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-teal-400/80" />
-                </span>
                 <span className="font-mono text-[11px] text-zinc-400">TypoDocs — Editor Workspace</span>
-                <span className="rounded-md bg-accent/30 px-2 py-0.5 font-mono text-[10px] text-violet-200">Saved</span>
+                <span className="flex items-center gap-3">
+                  <span className="rounded-md bg-accent/30 px-2 py-0.5 font-mono text-[10px] text-violet-200">Saved</span>
+                  <span className="flex items-center gap-2 text-zinc-300" aria-label="Windows window controls">
+                    <Minus className="h-3 w-3" aria-hidden="true" />
+                    <Square className="h-2.5 w-2.5" aria-hidden="true" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </span>
               </div>
               <button
                 onClick={() => onOpenScreenshot('01-editor-workspace')}
@@ -344,7 +349,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </h2>
               <p className="text-sm leading-relaxed text-ink-soft sm:text-base dark:text-zinc-400">
                 No plugin stores to browse, no cloud dashboards to sign in to. {PRODUCT_NAME} keeps everything in one
-                fast, native window.
+                fast, native window. Write in Urdu with right-to-left (RTL) text support alongside your Markdown documents.
               </p>
             </div>
             <button
@@ -591,7 +596,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
         >
           <div aria-hidden="true" className="hero-mesh pointer-events-none absolute inset-0" />
           <div className="relative space-y-6">
-            <p className="eyebrow text-fg-accent">{TAGLINE}</p>
+            <p className="eyebrow text-fg-accent">Your next document starts here.</p>
             <h2 className="mx-auto max-w-2xl text-4xl leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl dark:text-paper">
               Ready to write?
             </h2>
