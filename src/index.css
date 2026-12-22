@@ -1244,17 +1244,8 @@
     min-height: 2.9rem;
   }
 }
-@media (prefers-color-scheme: dark) {
-  #public-site .sticky.top-0 > header {
-    border-color: rgb(51 65 85 / 0.72);
-    background: rgb(8 11 32 / 0.88);
-  }
-  #public-site .card-base {
-    border-color: #293252;
-    background: rgb(17 22 51 / 0.88);
-    box-shadow: 0 14px 36px -28px rgb(0 0 0 / 0.8);
-  }
-}
+/* Theme is controlled explicitly by ThemeProvider (.dark), not the OS preference.
+   Do not let prefers-color-scheme override a user's selected light theme. */
 .dark #public-site {
   background:
     radial-gradient(ellipse at 50% -18rem, rgb(99 102 241 / 0.12), transparent 48rem),
@@ -1269,3 +1260,104 @@
   -webkit-background-clip: text;
   background-clip: text;
 }
+
+/* --------------------------------------------------------------------------
+   TypoDocs public Dark Mode refinement (v0.1.4)
+   Keep the dark palette coherent without changing the independent admin UI.
+   The semantic ink/surface tokens are remapped only inside the public site.
+   -------------------------------------------------------------------------- */
+.dark #public-site {
+  --color-ink: #f4f2ff;
+  --color-ink-soft: #c0c5dc;
+  --color-ink-mute: #929bb9;
+  --color-line: #293252;
+  --color-line-strong: #3d4770;
+  --color-surface: #111633;
+  --color-surface-elevated: #171d42;
+  --color-accent-soft: #241b43;
+  --color-fg-accent: #c7a2ff;
+  --color-accent-glow: rgb(168 85 247 / 0.28);
+}
+
+/* The public header's light-theme glass rule must not win over Dark Mode. */
+.dark #public-site .sticky.top-0 > header {
+  color: #f4f2ff;
+  border-color: rgb(148 163 184 / 0.16);
+  background: rgb(8 11 32 / 0.88);
+  box-shadow: 0 10px 32px -24px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(20px) saturate(1.25);
+}
+.dark #public-site .sticky.top-0 > header :is(a, button) {
+  color: inherit;
+}
+.dark #public-site .sticky.top-0 > header .text-ink-soft {
+  color: #c0c5dc;
+}
+.dark #public-site .sticky.top-0 > header .text-ink-mute {
+  color: #929bb9;
+}
+
+/* Raised surfaces and dividers should read as layered navy, not flat black. */
+.dark #public-site .card-base {
+  border-color: #293252;
+  background: linear-gradient(145deg, rgb(22 28 62 / 0.96), rgb(13 18 43 / 0.98));
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.025), 0 18px 42px -34px rgb(0 0 0 / 0.9);
+}
+.dark #public-site .card-hover:hover {
+  border-color: rgb(167 139 250 / 0.42);
+  box-shadow: 0 18px 44px -28px rgb(124 58 237 / 0.42);
+}
+.dark #public-site :is(.border-line, .border-line-strong) {
+  border-color: #293252;
+}
+.dark #public-site :is(.text-ink-soft, .text-ink-mute) {
+  text-decoration-color: transparent;
+}
+
+/* Keep supporting copy comfortably readable on dark section backgrounds. */
+.dark #public-site :is(.text-ink-soft, .text-zinc-400) {
+  color: #b9c1d9;
+}
+.dark #public-site :is(.text-ink-mute, .text-zinc-500) {
+  color: #929bb9;
+}
+.dark #public-site .eyebrow {
+  color: #b99aff;
+}
+.dark #public-site .btn-secondary {
+  color: #e5e7f5;
+  border-color: #394268;
+  background: rgb(255 255 255 / 0.045);
+}
+.dark #public-site .btn-secondary:hover {
+  color: #ffffff;
+  border-color: rgb(167 139 250 / 0.55);
+  background: rgb(139 92 246 / 0.13);
+}
+
+/* Reviews: improve chart track visibility while retaining the violet identity. */
+.dark #public-site [role="progressbar"] {
+  background: #29234a;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3);
+}
+.dark #public-site [role="progressbar"] > div {
+  background: linear-gradient(90deg, #9333ea, #c084fc 72%, #60a5fa);
+}
+.dark #public-site #customer-review-list {
+  background: linear-gradient(145deg, rgb(20 26 58 / 0.96), rgb(12 16 41 / 0.98));
+}
+.dark #public-site #customer-review-list article + article {
+  border-color: #293252;
+}
+.dark #public-site .bg-violet-50 {
+  background: linear-gradient(145deg, rgb(76 29 149 / 0.28), rgb(49 46 129 / 0.18));
+}
+
+/* Preserve screenshot fidelity but give the surrounding gallery a clear frame. */
+.dark #public-site img[src*="/images/software/"] {
+  background-color: #eef2f8;
+}
+.dark #public-site :is(section) > .container-site {
+  scroll-margin-top: 6rem;
+}
+

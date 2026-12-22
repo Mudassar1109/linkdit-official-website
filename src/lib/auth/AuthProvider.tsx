@@ -32,7 +32,6 @@ export interface CustomerProfile {
     ) => Promise<{ error?: string; needsEmailConfirmation?: boolean }>;
     signIn: (email: string, password: string) => Promise<{ error?: string }>;
     signInWithGoogle: () => Promise<{ error?: string }>;
-    signInWithGithub: () => Promise<{ error?: string }>;
     signOut: () => Promise<void>;
   requestPasswordReset: (email: string) => Promise<{ error?: string }>;
   updatePassword: (password: string) => Promise<{ error?: string }>;
@@ -180,24 +179,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return {};
   }, []);
 
-  const signInWithGithub = useCallback(async () => {
-    if (!supabase) return { error: 'Accounts are not configured yet.' };
-    setError(null);
-    const redirectTo = `${window.location.origin}/account`;
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: 'github',
-      options: {
-        redirectTo,
-      },
-    });
-    if (oauthError) {
-      const msg = normalizeError(oauthError, 'Could not sign in with GitHub.');
-      setError(msg);
-      return { error: msg };
-    }
-    return {};
-  }, []);
-
   const signOut = useCallback(async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -312,7 +293,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signUp,
       signIn,
       signInWithGoogle,
-      signInWithGithub,
       signOut,
       requestPasswordReset,
       updatePassword,
@@ -332,7 +312,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signUp,
       signIn,
       signInWithGoogle,
-      signInWithGithub,
       signOut,
       requestPasswordReset,
       updatePassword,

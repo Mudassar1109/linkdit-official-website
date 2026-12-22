@@ -53,7 +53,6 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const items = NAV.filter((item) => roleHasPermission(role, item.permission));
   const active: AdminSegment | '' = segment === '' ? 'dashboard' : segment;
-  const activeLabel = NAV.find((n) => n.segment === active)?.label ?? 'Dashboard';
 
   const go = (seg: AdminSegment) => {
     navigate(`/${seg}`);
@@ -80,30 +79,32 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       </div>
 
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2" aria-label="Admin sections">
-        <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">
-          Workspace
-        </div>
-        {items.map((item) => {
-          const Icon = item.icon;
-          const isActive = active === item.segment;
+        {[
+          { label: 'Overview', segments: ['dashboard', 'analytics'] },
+          { label: 'Publishing', segments: ['content', 'blog', 'media', 'downloads', 'approvals'] },
+          { label: 'Growth & Trust', segments: ['seo', 'reviews'] },
+          { label: 'System', segments: ['design', 'audit-logs', 'settings', 'users'] },
+        ].map((group) => {
+          const groupItems = items.filter((item) => group.segments.includes(item.segment));
+          if (!groupItems.length) return null;
           return (
-            <button
-              key={item.segment}
-              onClick={() => go(item.segment)}
-              aria-current={isActive ? 'page' : undefined}
-              className={cx(
-                'group relative flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
-                isActive
-                  ? 'bg-cyan-500/10 font-medium text-cyan-300'
-                  : 'text-slate-400 hover:bg-navy-800 hover:text-slate-100',
-              )}
-            >
-              {isActive && (
-                <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-cyan-400" />
-              )}
-              <Icon className={cx('h-4 w-4 shrink-0 transition-colors', isActive ? 'text-cyan-300' : 'text-slate-500 group-hover:text-slate-300')} />
-              <span className="truncate">{item.label}</span>
-            </button>
+            <section key={group.label} className="mb-3">
+              <h2 className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">{group.label}</h2>
+              <div className="space-y-0.5">
+                {groupItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = active === item.segment;
+                  return (
+                    <button key={item.segment} onClick={() => go(item.segment)} aria-current={isActive ? "page" : undefined}
+                      className={cx("group relative flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors", isActive ? "bg-cyan-500/10 font-medium text-cyan-300" : "text-slate-400 hover:bg-navy-800 hover:text-slate-100")}>
+                      {isActive && <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-cyan-400" />}
+                      <Icon className={cx("h-4 w-4 shrink-0 transition-colors", isActive ? "text-cyan-300" : "text-slate-500 group-hover:text-slate-300")} />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
           );
         })}
       </nav>
@@ -156,7 +157,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <h1 className="truncate text-sm font-semibold text-white">{activeLabel}</h1>
+            <span className="text-xs font-medium text-slate-500">Admin workspace</span>
           </div>
 
           <div className="flex items-center gap-4">

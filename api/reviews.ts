@@ -4,7 +4,7 @@ import { createAnonClient } from './_lib/supabase';
 
 export const config = { runtime: 'edge' };
 
-const CONTROL_CHARS = /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g;
+const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 async function getSummary(service: ReturnType<typeof createAnonClient>) {
   const { data, error } = await service.rpc('website_review_summary');

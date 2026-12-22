@@ -4,6 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../lib/auth/AuthProvider';
 import { trackCta } from '../lib/analytics';
 import { DOWNLOAD_PATH } from '../data/websiteData';
+import { DOWNLOAD_FILE_SIZE } from '../config';
 import { CURRENT_VERSION_LABEL } from '../config';
 import {
   Download,
@@ -98,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
           <div className="container-site flex h-9 items-center justify-center gap-3 text-[12.5px] font-medium">
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <p className="min-w-0 flex-1 truncate">
-              TypoDocs {CURRENT_VERSION_LABEL} is out — screenshot capture, faster Auto Save, and a 5.5 MB installer.
+              TypoDocs {CURRENT_VERSION_LABEL} is out — screenshot capture, faster Auto Save, and a {DOWNLOAD_FILE_SIZE} installer.
             </p>
             <a
               href="/download"
@@ -140,8 +141,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
               <span className="font-display text-[17px] font-bold tracking-tight text-ink dark:text-paper">
                 TypoDocs
               </span>
-              <span className="mt-0.5 hidden font-mono text-[9px] uppercase tracking-[0.18em] text-ink-mute sm:block dark:text-zinc-500">
-                by LinkDit
+              <span className="mt-0.5 hidden font-mono text-[9px] uppercase tracking-[0.18em] text-ink-mute sm:block dark:text-zinc-400">
+                BY LINKDIT
               </span>
             </span>
           </a>
@@ -181,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
                 onClick={onOpenSearch}
                 aria-label="Search website"
                 title="Search (Ctrl + K)"
-                className="icon-btn hidden h-9 w-9 min-[1280px]:flex"
+                className="icon-btn hidden h-9 w-9 min-[1280px]:flex dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
               >
                 <Search className="h-4 w-4" />
               </button>
@@ -192,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
               onClick={onOpenSearch}
               aria-label="Search website"
               title="Search (Ctrl + K)"
-              className="icon-btn hidden h-9 w-9 sm:max-[1279px]:block"
+              className="icon-btn hidden h-9 w-9 sm:max-[1279px]:block dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -201,7 +202,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
               onClick={toggleTheme}
               title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
               aria-label="Toggle theme"
-              className="icon-btn hidden h-9 w-9 sm:block"
+              className="icon-btn hidden h-9 w-9 sm:block dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
               {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
@@ -281,7 +282,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
               <button
                 onClick={onOpenSearch}
                 aria-label="Search website"
-                className="icon-btn sm:hidden"
+                className="icon-btn sm:hidden dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
               >
                 <Search className="h-4.5 w-4.5" />
               </button>
@@ -291,7 +292,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
                 aria-label="Toggle menu"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-menu"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-ink text-paper transition-colors dark:bg-paper dark:text-ink"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-ink text-paper shadow-xs transition-colors hover:bg-ink-soft dark:border-white/[0.14] dark:bg-white/[0.045] dark:text-zinc-200 dark:shadow-[0_4px_16px_rgba(0,0,0,0.18)] dark:hover:border-white/20 dark:hover:bg-white/[0.09]"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>

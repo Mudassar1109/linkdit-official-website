@@ -52,6 +52,7 @@ export type Permission =
   | 'approvals.review'
   | 'reviews.view'
   | 'reviews.moderate'
+  | 'reviews.delete'
   | 'users.view'
   | 'users.manage'
   | 'audit.view'
@@ -69,7 +70,7 @@ const P: Record<Role, Permission[]> = {
     'blog.view', 'blog.edit', 'blog.publish',
     'seo.view', 'seo.edit',
     'analytics.view', 'analytics.edit',
-    'approvals.view', 'approvals.review', 'reviews.view', 'reviews.moderate',
+    'approvals.view', 'approvals.review', 'reviews.view', 'reviews.moderate', 'reviews.delete',
     'users.view', 'users.manage',
     'audit.view',
     'settings.view', 'settings.edit', 'security.manage',
@@ -83,7 +84,7 @@ const P: Record<Role, Permission[]> = {
     'blog.view', 'blog.edit', 'blog.publish',
     'seo.view', 'seo.edit',
     'analytics.view',
-    'approvals.view', 'reviews.view', 'reviews.moderate',
+    'approvals.view', 'reviews.view', 'reviews.moderate', 'reviews.delete',
     'audit.view',
     'settings.view',
     'rollback.execute',

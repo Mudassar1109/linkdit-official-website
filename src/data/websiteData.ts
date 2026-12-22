@@ -159,7 +159,7 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
     iconName: 'Zap',
     features: [
       { name: 'Native Windows App', description: 'Built with Tauri — a small Rust core driving the WebView2-rendered interface.' },
-      { name: 'Small Installer', description: 'The Windows setup package is about 6 MB, so installs are quick on any connection.' },
+      { name: 'Small Installer', description: `The Windows setup package is ${DOWNLOAD_FILE_SIZE}, so installs are quick on any connection.` },
       { name: 'No Background Services', description: 'Nothing runs in the background and nothing phones home when you are not using it.' },
       { name: 'Works Offline', description: 'Launch, write, and save with no internet connection at all.' },
     ],
