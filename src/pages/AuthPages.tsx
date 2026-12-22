@@ -242,7 +242,7 @@ export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
-  const [oauthSubmitting, setOauthSubmitting] = useState<'google' | 'github' | null>(null);
+  const [oauthSubmitting, setOauthSubmitting] = useState<'google' | null>(null);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
