@@ -161,42 +161,42 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent"
         />
 
-        <div className="container-site relative grid items-center gap-9 pb-12 pt-10 sm:pt-12 lg:min-h-[min(690px,calc(100svh-9rem))] lg:grid-cols-[1.02fr_0.98fr] lg:gap-9 lg:py-8">
-          {/* Copy column */}
+        <div className="container-site relative grid items-center gap-12 pb-14 pt-12 sm:pt-16 lg:min-h-[min(720px,calc(100svh-8rem))] lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:py-14 xl:gap-14">
+          {/* Editorial copy column */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-5 lg:space-y-4"
+            className="relative z-10 max-w-2xl space-y-6 lg:space-y-7"
           >
-            {/* Latest release badge */}
-            <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1 pl-1.5 pr-3.5 text-xs font-medium text-zinc-300 backdrop-blur">
-              <span className="inline-flex items-center gap-1 rounded-full gradient-violet px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-violet-300/20 bg-white/[0.055] py-1.5 pl-1.5 pr-4 text-xs font-medium text-zinc-200 shadow-[0_8px_32px_rgba(0,0,0,0.16)] backdrop-blur-xl">
+              <span className="inline-flex items-center rounded-full gradient-violet px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-[0_0_22px_rgba(147,51,255,0.35)]">
                 Latest release
               </span>
-              <span>
-                v{CURRENT_VERSION}
-                <span className="hidden sm:inline"> — free for Windows 10 &amp; 11</span>
-              </span>
-            </span>
+              <span className="font-semibold text-white">v{CURRENT_VERSION}</span>
+              <span aria-hidden="true" className="h-1 w-1 rounded-full bg-violet-300" />
+              <span className="text-zinc-300">Free for Windows 10 &amp; 11</span>
+            </div>
 
-            <h1 className="text-[2.5rem] leading-[1.02] tracking-[-0.035em] text-white sm:text-6xl lg:text-[3.65rem] xl:text-[3.9rem]">
-              Write, Document &amp; Publish with{' '}
-              <span className="text-gradient-accent" style={{ WebkitTextFillColor: 'transparent' }}>
-                TypoDocs
-              </span>
-            </h1>
+            <div className="space-y-5">
+              <h1 className="max-w-[760px] text-[2.75rem] font-semibold leading-[0.99] tracking-[-0.055em] text-white sm:text-6xl lg:text-[3.55rem] xl:text-[4.15rem]">
+                Write, Document &amp;
+                <br className="hidden sm:block" /> Publish with{' '}
+                <span className="relative inline-block text-gradient-accent" style={{ WebkitTextFillColor: 'transparent' }}>
+                  TypoDocs
+                  <span aria-hidden="true" className="absolute -bottom-1 left-1 right-1 h-[3px] rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-blue-400 opacity-80" />
+                </span>
+              </h1>
+              <p className="max-w-[610px] text-[15px] leading-[1.85] text-zinc-300 sm:text-base lg:text-[16px]">
+                A fast, offline-first Markdown and rich-text editor. Multi-tab editing, live word counts, and every document stays a plain file on your own computer — with Urdu and right-to-left writing support.
+              </p>
+            </div>
 
-            <p className="max-w-lg text-[15px] leading-relaxed text-zinc-300/90 sm:text-base lg:text-[15px]">
-              {PRODUCT_NAME} is a fast, offline-first Markdown and rich-text editor. Multi-tab editing, live word
-              counts, and every document stays a plain file on your own computer.
-            </p>
-
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
               <a
                 href="/download"
                 onClick={() => trackCta('home_hero_download', 'home', 'Open latest download')}
-                className="btn-accent btn-lg"
+                className="btn-accent btn-lg min-h-14 justify-center px-7 shadow-[0_12px_35px_rgba(91,54,230,0.3)] transition-transform hover:-translate-y-0.5"
               >
                 <Download className="h-4 w-4" />
                 <span>Download latest version</span>
@@ -206,46 +206,44 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                   trackCta('home_hero_live_demo', 'home', 'Live Demo');
                   navigate('screenshots');
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-violet-400/30 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-zinc-200 transition-all hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-violet-300/25 bg-white/[0.045] px-7 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-violet-300/50 hover:bg-violet-500/10"
               >
                 Live Demo
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-0.5">
-              {[
-                'Free to use',
-                'Open formats',
-                'Regular updates',
-              ].map((t) => (
-                <span key={t} className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
-                  <Check className="h-3.5 w-3.5 text-violet-400" />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+              {['Free to use', 'Open formats', 'Regular updates'].map((t) => (
+                <span key={t} className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full border border-violet-400/30 bg-violet-400/10">
+                    <Check className="h-3 w-3 text-violet-300" />
+                  </span>
                   {t}
                 </span>
               ))}
             </div>
           </motion.div>
 
-          {/* Animated full-frame product preview */}
+          {/* Product stage: authentic Windows app screenshot with floating feature glass cards */}
           <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            initial={{ opacity: 0, y: 30, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="relative mx-auto w-full max-w-3xl lg:max-w-none"
           >
-            <div aria-hidden="true" className="aurora-ring pointer-events-none absolute -inset-8 -z-10 opacity-70" />
-            <div aria-hidden="true" className="pointer-events-none absolute -inset-3 -z-10 rounded-[2rem] bg-violet-600/15 blur-2xl" />
-            <motion.div
-              animate={{ y: [0, -8, 0], rotateZ: [0, 0.25, 0] }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-              className="mx-auto w-full overflow-hidden rounded-2xl border border-white/20 bg-[#0a0d24] p-1.5 shadow-[0_0_0_1px_rgba(147,51,255,0.12),0_18px_55px_-24px_rgba(147,51,255,0.55),0_28px_70px_-32px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.04]"
-            >
-              <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
-                <span className="font-mono text-[11px] text-zinc-400">TypoDocs — Editor Workspace</span>
-                <span className="flex items-center gap-3">
-                  <span className="rounded-md bg-accent/30 px-2 py-0.5 font-mono text-[10px] text-violet-200">Saved</span>
-                  <span className="flex items-center gap-2 text-zinc-300" aria-label="Windows window controls">
+            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[76%] w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-violet-400/25 shadow-[0_0_65px_rgba(139,62,255,0.18),inset_0_0_50px_rgba(139,62,255,0.08)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-8 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.24),transparent_68%)] blur-2xl" />
+
+            <div className="relative z-10 mx-auto w-[94%] overflow-hidden rounded-[1.35rem] border border-violet-200/25 bg-[#090d22] p-1.5 shadow-[0_0_0_1px_rgba(147,51,255,0.14),0_30px_90px_-28px_rgba(124,58,237,0.55),0_35px_80px_-38px_rgba(0,0,0,0.95)] ring-1 ring-white/[0.06] [transform:perspective(1400px)_rotateY(-3deg)_rotateX(1deg)]">
+              <div className="flex items-center justify-between gap-3 rounded-t-[0.95rem] border-b border-white/[0.09] bg-gradient-to-r from-white/[0.07] to-white/[0.025] px-4 py-3">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md gradient-violet text-[10px] font-bold text-white">T</span>
+                  <span className="truncate font-mono text-[11px] text-zinc-300">TypoDocs — Editor Workspace</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-3">
+                  <span className="rounded-md border border-emerald-300/15 bg-emerald-400/10 px-2 py-1 font-mono text-[10px] text-emerald-200">Saved</span>
+                  <span className="flex items-center gap-2.5 text-zinc-300" aria-label="Windows window controls">
                     <Minus className="h-3 w-3" aria-hidden="true" />
                     <Square className="h-2.5 w-2.5" aria-hidden="true" />
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -254,19 +252,43 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </div>
               <button
                 onClick={() => onOpenScreenshot('01-editor-workspace')}
-                className="block w-full cursor-zoom-in rounded-b-xl bg-[#eef2f8] p-1"
+                className="group block w-full cursor-zoom-in overflow-hidden rounded-b-[0.95rem] bg-[#eaf0f8] p-1"
                 aria-label="Open the full-size TypoDocs editor screenshot"
               >
                 <img
                   src="/images/software/01-editor-workspace.png"
-                  alt="Full TypoDocs editor workspace screenshot"
-                  className="block h-auto max-h-[52vh] w-full object-contain object-center"
+                  alt="Authentic TypoDocs Windows editor workspace with split-view document editing"
+                  className="block h-auto max-h-[54vh] w-full object-contain object-center transition-transform duration-700 group-hover:scale-[1.015]"
                   loading="eager"
                   decoding="async"
                 />
               </button>
-            </motion.div>
-            <p className="mt-3 text-center font-mono text-[10px] text-zinc-400">Click the preview to open the full-size view</p>
+            </div>
+
+            <div className="relative z-20 -mt-3 grid grid-cols-2 gap-2.5 sm:absolute sm:-left-5 sm:top-[18%] sm:mt-0 sm:w-[158px] sm:grid-cols-1">
+              <div className="flex items-center gap-2.5 rounded-xl border border-violet-300/25 bg-[#171332]/85 px-3 py-3 text-left shadow-[0_12px_35px_rgba(0,0,0,0.28)] backdrop-blur-xl">
+                <WifiOff className="h-5 w-5 shrink-0 text-violet-300" />
+                <span className="text-[11px] font-semibold leading-tight text-white">Offline<br />First</span>
+              </div>
+              <div className="flex items-center gap-2.5 rounded-xl border border-violet-300/25 bg-[#171332]/85 px-3 py-3 text-left shadow-[0_12px_35px_rgba(0,0,0,0.28)] backdrop-blur-xl">
+                <FileCode className="h-5 w-5 shrink-0 text-violet-300" />
+                <span className="text-[11px] font-semibold leading-tight text-white">Markdown<br />&amp; Rich Text</span>
+              </div>
+              <div className="flex items-center gap-2.5 rounded-xl border border-violet-300/25 bg-[#171332]/85 px-3 py-3 text-left shadow-[0_12px_35px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:hidden">
+                <Feather className="h-5 w-5 shrink-0 text-violet-300" />
+                <span className="text-[11px] font-semibold leading-tight text-white">Urdu &amp; RTL<br />Support</span>
+              </div>
+              <div className="flex items-center gap-2.5 rounded-xl border border-violet-300/25 bg-[#171332]/85 px-3 py-3 text-left shadow-[0_12px_35px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:hidden">
+                <Zap className="h-5 w-5 shrink-0 text-violet-300" />
+                <span className="text-[11px] font-semibold leading-tight text-white">Local Writing<br />Stats</span>
+              </div>
+            </div>
+
+            <div className="pointer-events-none absolute -bottom-7 right-[4%] z-20 hidden items-center gap-2 rounded-full border border-blue-300/20 bg-[#101a38]/90 px-4 py-2 text-[11px] font-medium text-blue-100 shadow-[0_10px_30px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:inline-flex">
+              <ShieldCheck className="h-4 w-4 text-blue-300" />
+              Your files stay on your PC
+            </div>
+            <p className="mt-5 text-center font-mono text-[10px] tracking-wide text-zinc-500">A real look at the TypoDocs Windows workspace</p>
           </motion.div>
         </div>
 
