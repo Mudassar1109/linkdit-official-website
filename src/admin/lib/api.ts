@@ -421,3 +421,14 @@ export async function moderateWebsiteReview(
   });
   if (error) throw new Error(error.message);
 }
+
+
+/** Permanently remove a website review after an audited admin action. */
+export async function deleteWebsiteReview(reviewId: string, reason: string): Promise<void> {
+  const sb = requireSupabase();
+  const { error } = await sb.rpc('admin_delete_website_review', {
+    p_review_id: reviewId,
+    p_reason: reason.trim(),
+  });
+  if (error) throw new Error(error.message);
+}
