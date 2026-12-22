@@ -303,7 +303,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   onCancel: () => void;
   /** Optional reason field (required for restricted/owner-direct ops). */
-  reason?: { required?: boolean; label?: string; value: string; onChange: (v: string) => void; hint?: string };
+  reason?: { required?: boolean; minLength?: number; label?: string; value: string; onChange: (v: string) => void; hint?: string };
 }
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
@@ -330,7 +330,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           variant={destructive ? 'danger' : 'primary'}
           onClick={onConfirm}
           loading={loading}
-          disabled={Boolean(reason?.required) && reason?.value.trim().length === 0}
+          disabled={Boolean(reason?.required) && reason!.value.trim().length < (reason?.minLength ?? 1)}
         >
           {confirmLabel}
         </Button>
@@ -340,7 +340,14 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     <p className="text-sm text-slate-300">{message}</p>
     {reason && (
       <div className="mt-4">
-        <Field label={reason.label ?? 'Reason'} required={reason.required} hint={reason.hint}>
+        <Field
+          label={reason.label ?? 'Reason'}
+          required={reason.required}
+          hint={reason.hint}
+          error={reason.minLength && reason.value.trim().length > 0 && reason.value.trim().length < reason.minLength
+            ? `Enter at least ${reason.minLength} characters.`
+            : undefined}
+        >
           <Textarea
             rows={3}
             value={reason.value}
