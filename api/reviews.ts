@@ -1,12 +1,12 @@
 import { ApiError, clientIp, handleError, json, readJsonObject, requireMethod } from './_lib/http';
 import { checkRateLimit } from './_lib/rate-limit';
-import { createAnonClient, createServiceClient } from './_lib/supabase';
+import { createAnonClient } from './_lib/supabase';
 
 export const config = { runtime: 'edge' };
 
 const CONTROL_CHARS = /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g;
 
-async function getSummary(service: ReturnType<typeof createServiceClient>) {
+async function getSummary(service: ReturnType<typeof createAnonClient>) {
   const { data, error } = await service.rpc('website_review_summary');
   if (error || !data) {
     throw new ApiError(503, 'REVIEWS_UNAVAILABLE', 'Reviews are temporarily unavailable.');
@@ -22,7 +22,6 @@ export default async function handler(request: Request): Promise<Response> {
     }
 
     requireMethod(request, 'POST');
-    const service = createServiceClient();
     const length = Number(request.headers.get('content-length') ?? '0');
     if (length > 5000) throw new ApiError(413, 'REVIEW_TOO_LARGE', 'Your review is too long.');
 
@@ -49,11 +48,12 @@ export default async function handler(request: Request): Promise<Response> {
       throw new ApiError(400, 'INVALID_RATING', 'Choose a rating from 1 to 5 stars.');
     }
 
-    const { error } = await service.from('website_reviews').insert({
-      display_name: name,
-      review_text: review,
-      rating,
-      status: 'pending',
+    // Use a narrowly-scoped database RPC instead of the service-role key.
+    // The RPC validates input again and hard-codes status='pending' server-side.
+    const { error } = await createAnonClient().rpc('submit_website_review', {
+      p_display_name: name,
+      p_review_text: review,
+      p_rating: rating as number,
     });
     if (error) {
       throw new ApiError(503, 'REVIEW_NOT_SAVED', 'Your review could not be saved. Please try again.');
