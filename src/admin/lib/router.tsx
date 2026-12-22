@@ -13,6 +13,7 @@ export type AdminSegment =
   | 'seo'
   | 'analytics'
   | 'approvals'
+  | 'reviews'
   | 'users'
   | 'audit-logs'
   | 'settings';
@@ -38,6 +39,7 @@ const KNOWN: AdminSegment[] = [
   'seo',
   'analytics',
   'approvals',
+  'reviews',
   'users',
   'audit-logs',
   'settings',

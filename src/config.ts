@@ -10,15 +10,15 @@ export const APP_NAME = 'LinkDit';
 export const PRODUCT_NAME = 'TypoDocs';
 export const TAGLINE = 'Write clearly. Write locally.';
 
-export const CURRENT_VERSION = '0.1.3';
+export const CURRENT_VERSION = '0.1.4';
 export const CURRENT_VERSION_LABEL = `v${CURRENT_VERSION}`;
-export const DOWNLOAD_FILENAME = `Typodocs_${CURRENT_VERSION}_x64-setup.exe`;
-export const DOWNLOAD_FILE_SIZE = '5.91 MB';
-export const DOWNLOAD_SHA256 = '8DCF329247B47C470ACDACC964E329FA2144260B1A7F096886B9D195BC66AB4D';
-export const DOWNLOAD_PATH = `/downloads/${DOWNLOAD_FILENAME}`;
+export const DOWNLOAD_FILENAME = `TypoDocs_${CURRENT_VERSION}_x64-setup.exe`;
+export const DOWNLOAD_FILE_SIZE = '4.80 MB';
+export const DOWNLOAD_SHA256 = '500B0199A2D3A250E85923CDEC760F43F4D0D04C2EE788A0117403541336316B';
+export const DOWNLOAD_PATH = `https://github.com/Mudassar1109/linkdit-pad/releases/download/v${CURRENT_VERSION}/${DOWNLOAD_FILENAME}`;
 
 export const BRAND_DESCRIPTION =
-  'TypoDocs is a fast, offline-first Markdown and rich-text editor for Windows 10 and 11. Multi-tab editing, live word counts, local files only. Free plan available; Pro coming soon.';
+  'TypoDocs is a fast, offline-first Markdown and rich-text editor for Windows 10 and 11. Multi-tab editing, live word counts, and local files. Free is available without an account; Pro is available through manual, administrator-verified payment.';
 
 export interface PageMeta {
   id: PageId;
@@ -55,13 +55,13 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/pricing',
     title: `Pricing — ${PRODUCT_NAME} Free & Pro Plans`,
     description:
-      'Compare the TypoDocs Free plan with the planned Pro plan. Free is available today; Pro adds advanced print/PDF, imported fonts, and image tools. Pro is coming soon.',
+      'Compare TypoDocs Free and Pro plans. Free is available without an account; Pro adds advanced print/PDF, imported fonts, and image tools through manual, administrator-verified payment.',
   },
   download: {
     id: 'download',
     path: '/download',
     title: `Download ${PRODUCT_NAME} for Windows (Setup .exe)`,
-    description: `Download the ${PRODUCT_NAME} Free plan — a ${DOWNLOAD_FILE_SIZE} Windows installer. No account or payment required. Pro is coming soon.`,
+    description: `Download the ${PRODUCT_NAME} Free plan — a ${DOWNLOAD_FILE_SIZE} Windows installer. No account or payment required. Pro is available separately through manual, administrator-verified payment.`,
   },
   screenshots: {
     id: 'screenshots',
@@ -77,6 +77,24 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     description:
       'Get started with TypoDocs: quick-start guide, Markdown and rich-text reference, themes, files, and privacy.',
   },
+  'markdown-editor': {
+    id: 'markdown-editor',
+    path: '/markdown-editor',
+    title: 'Markdown Editor for Windows — TypoDocs',
+    description: 'Explore a local-first Windows Markdown-style and rich-text editor. Compare formatted writing, plain text, offline access, and document ownership.',
+  },
+  'markdown-formatting-guide': {
+    id: 'markdown-formatting-guide',
+    path: '/markdown-formatting-guide',
+    title: 'Markdown Formatting Guide: Syntax and Examples — TypoDocs',
+    description: 'Learn Markdown headings, emphasis, lists, links, quotations, and code examples, plus how TypoDocs handles formatted document editing.',
+  },
+  'urdu-writing-guide': {
+    id: 'urdu-writing-guide',
+    path: '/urdu-writing-guide',
+    title: 'Urdu Writing on Windows with RTL Support — TypoDocs',
+    description: 'A practical Urdu writing guide for Windows: Urdu keyboard setup, RTL text, Nastaliq typography, and mixed Urdu-English documents in TypoDocs.',
+  },
   changelog: {
     id: 'changelog',
     path: '/changelog',
@@ -89,7 +107,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/release-notes',
     title: `Release Notes — ${PRODUCT_NAME} v${CURRENT_VERSION}`,
     description:
-      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: screenshot capture, improved Auto Save, multi-tab editing, Markdown and rich text, sidebar, and a fully offline, no-tracker design.`,
+      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: Windows validation, isolated paragraph and list formatting fixes, and the Focus Mode writing-width fix.`,
   },
   support: {
     id: 'support',
@@ -124,14 +142,14 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/license',
     title: `Software License — ${PRODUCT_NAME}`,
     description:
-      'The software license for TypoDocs: a free plan plus a planned Pro subscription, with restrictions on redistribution.',
+      'The TypoDocs software license for Free and Pro subscriptions, including local-use and redistribution terms.',
   },
   eula: {
     id: 'eula',
     path: '/eula',
     title: `End User License Agreement — ${PRODUCT_NAME}`,
     description:
-      'The end-user license agreement for TypoDocs for Windows installations, including Free and planned Pro plan terms.',
+      'The end-user license agreement for TypoDocs for Windows installations, including Free and Pro subscription terms.',
   },
   copyright: {
     id: 'copyright',
@@ -205,6 +223,9 @@ export const SITE_PAGES: PageMeta[] = [
   PAGE_META.download,
   PAGE_META.screenshots,
   PAGE_META.docs,
+  PAGE_META['markdown-editor'],
+  PAGE_META['markdown-formatting-guide'],
+  PAGE_META['urdu-writing-guide'],
   PAGE_META.changelog,
   PAGE_META['release-notes'],
   PAGE_META.support,

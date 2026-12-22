@@ -93,11 +93,11 @@ export const ReviewsSection: React.FC = () => {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result?.error?.message || 'Your review could not be submitted.');
-      if (result.summary) setSummary({ ...EMPTY_SUMMARY, ...result.summary });
+      // New submissions are pending moderation and are not part of the public summary yet.
       setName('');
       setReview('');
       setRating(0);
-      setSuccessMessage('Thanks for sharing your review.');
+      setSuccessMessage('Thanks for your feedback. Your review is pending moderation and will appear after approval.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Your review could not be submitted.');
     } finally {
@@ -196,7 +196,7 @@ export const ReviewsSection: React.FC = () => {
             <form onSubmit={submitReview} className="grid gap-x-8 gap-y-5 lg:grid-cols-2">
               <div className="lg:col-span-2">
                 <h3 className="text-xl font-bold text-ink dark:text-paper">Write a review</h3>
-                <p className="mt-1 text-sm text-ink-mute dark:text-zinc-500">Your name, rating, and review will appear with your feedback.</p>
+                <p className="mt-1 text-sm text-ink-mute dark:text-zinc-500">Your review will be checked before it appears publicly.</p>
               </div>
 
               <label className="block space-y-1.5">
@@ -316,7 +316,7 @@ export const ReviewsSection: React.FC = () => {
                 {loading ? 'Loading reviews…' : 'Be the first to share your experience'}
               </p>
               <p className="mt-1 text-sm text-ink-mute dark:text-zinc-500">
-                {loading ? 'Recent community feedback will show here.' : 'The latest reader reviews will appear here.'}
+                {loading ? 'Recent community feedback will show here.' : 'No published reviews yet. Be the first to share feedback; submissions are checked before publication.'}
               </p>
             </div>
           )}

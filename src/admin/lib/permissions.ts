@@ -50,6 +50,8 @@ export type Permission =
   | 'analytics.edit'
   | 'approvals.view'
   | 'approvals.review'
+  | 'reviews.view'
+  | 'reviews.moderate'
   | 'users.view'
   | 'users.manage'
   | 'audit.view'
@@ -67,7 +69,7 @@ const P: Record<Role, Permission[]> = {
     'blog.view', 'blog.edit', 'blog.publish',
     'seo.view', 'seo.edit',
     'analytics.view', 'analytics.edit',
-    'approvals.view', 'approvals.review',
+    'approvals.view', 'approvals.review', 'reviews.view', 'reviews.moderate',
     'users.view', 'users.manage',
     'audit.view',
     'settings.view', 'settings.edit', 'security.manage',
@@ -81,7 +83,7 @@ const P: Record<Role, Permission[]> = {
     'blog.view', 'blog.edit', 'blog.publish',
     'seo.view', 'seo.edit',
     'analytics.view',
-    'approvals.view',
+    'approvals.view', 'reviews.view', 'reviews.moderate',
     'audit.view',
     'settings.view',
     'rollback.execute',
@@ -108,7 +110,7 @@ const P: Record<Role, Permission[]> = {
     'downloads.view',
     'blog.view',
     'seo.view',
-    'approvals.view', 'approvals.review',
+    'approvals.view', 'approvals.review', 'reviews.view', 'reviews.moderate',
     'audit.view',
   ],
 };
@@ -132,7 +134,7 @@ export function permissionMatrix(): { permission: Permission; roles: Role[] }[] 
     'blog.view', 'blog.edit', 'blog.publish',
     'seo.view', 'seo.edit',
     'analytics.view', 'analytics.edit',
-    'approvals.view', 'approvals.review',
+    'approvals.view', 'approvals.review', 'reviews.view', 'reviews.moderate',
     'users.view', 'users.manage',
     'audit.view',
     'settings.view', 'settings.edit', 'security.manage',

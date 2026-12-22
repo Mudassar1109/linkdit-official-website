@@ -38,7 +38,7 @@ const marqueeItems = [
   'No account required',
   'Runs fully offline',
   'Files stay on your PC',
-  'Zero telemetry',
+  'No app telemetry',
   'Plain .md & .txt files',
   'Free plan forever',
 ];
@@ -46,7 +46,7 @@ const marqueeItems = [
 const stats = [
   { value: '0', label: 'accounts required', detail: 'The Free plan never asks you to sign in.' },
   { value: '100%', label: 'local files', detail: 'Plain .md and .txt on your own disk.' },
-  { value: '0', label: 'telemetry', detail: 'No analytics, trackers, or pings.' },
+  { value: '0', label: 'app telemetry', detail: 'The desktop app sends no usage analytics or telemetry.' },
   { value: DOWNLOAD_FILE_SIZE.replace(' MB', ''), label: 'MB installer', detail: 'A lean native Windows app.' },
 ];
 
@@ -516,7 +516,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 no usage data leaves your machine.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['No account', 'No cloud', 'No telemetry'].map((chip) => (
+                {['No account', 'No cloud', 'No app telemetry'].map((chip) => (
                   <span key={chip} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                     {chip}
                   </span>
@@ -552,14 +552,14 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 <Crown className="h-6 w-6" />
               </span>
               <h3 className="font-display text-2xl font-bold tracking-[-0.025em] sm:text-[1.75rem]">
-                Pro is coming — the Free plan is here now.
+                Pro tools for more demanding document workflows.
               </h3>
               <p className="max-w-md text-sm leading-relaxed text-white/80">
-                Advanced Print &amp; PDF tools, imported fonts, and image tools arrive with Pro at $5.99/month. Today,
-                download the Free plan with no account and no payment.
+                Pro adds advanced Print &amp; PDF tools, imported fonts, and image tools for $5.99/month or $47.99/year.
+                Payment is handled manually and access is enabled after administrator verification.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['$5.99/mo planned', 'Free plan stays', 'No checkout yet'].map((chip) => (
+                {['$5.99/mo · $47.99/yr', 'Manual payment', 'Admin verified'].map((chip) => (
                   <span key={chip} className="rounded-full border border-white/25 bg-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white/90">
                     {chip}
                   </span>

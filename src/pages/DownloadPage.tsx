@@ -34,7 +34,9 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
     size: number;
     source: string;
     format: 'EXE' | 'ZIP';
+    sha256: string;
   } | null>(null);
+  const [releaseAssets, setReleaseAssets] = useState<Array<{ name: string; url: string; size: number; sha256: string }>>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,11 +52,13 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             tag_name?: string;
             draft?: boolean;
             prerelease?: boolean;
-            assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+            assets?: Array<{ name?: string; browser_download_url?: string; size?: number; digest?: string }>;
           };
 
           if (!release.draft && !release.prerelease) {
-            const installer = release.assets?.find((asset) => /typodocs.*\.exe$/i.test(asset.name ?? ''));
+            const installers = (release.assets ?? []).filter((asset) => /typodocs.*\.(exe|msi)$/i.test(asset.name ?? '') && asset.browser_download_url);
+            const installer = installers.find((asset) => /\.exe$/i.test(asset.name ?? ''));
+            if (!cancelled) setReleaseAssets(installers.map((asset) => ({ name: asset.name ?? '', url: asset.browser_download_url ?? '', size: asset.size ?? 0, sha256: (asset.digest ?? '').replace(/^sha256:/i, '').toUpperCase() })));
             if (installer?.browser_download_url) {
               if (!cancelled) {
                 setLatestRelease({
@@ -64,6 +68,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   size: installer.size ?? 0,
                   source: 'GitHub Release',
                   format: 'EXE',
+                  sha256: (installer.digest ?? '').replace(/^sha256:/i, '').toUpperCase(),
                 });
               }
               return;
@@ -84,13 +89,16 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
   const current = DOWNLOAD_OPTIONS.find((o) => o.isCurrent) ?? DOWNLOAD_OPTIONS[0];
   const downloadVersion = latestRelease?.version ? `v${latestRelease.version}` : current.version;
   const downloadFilename = latestRelease?.filename ?? current.filename;
-  const downloadSize = latestRelease?.size
+  const downloadSize = latestRelease?.size && latestRelease.size > 0
     ? `${(latestRelease.size / (1024 * 1024)).toFixed(2)} MB`
-    : current.fileSize;
-  const downloadOption = latestRelease
-    ? { ...current, version: downloadVersion, filename: downloadFilename, fileSize: downloadSize, format: latestRelease.format === 'ZIP' ? '.zip' : current.format }
-    : current;
-  const platforms = DOWNLOAD_OPTIONS.filter((o) => !o.isCurrent);
+    : (current.fileSize || '4.80 MB');
+  const currentDownload = latestRelease ? { ...current, version: downloadVersion, filename: downloadFilename, downloadUrl: latestRelease.url, fileSize: downloadSize, sha256: latestRelease.sha256 } : current;
+  const downloadOption = currentDownload;
+  const hasVerifiedChecksum = /^[A-F0-9]{64}$/.test(currentDownload.sha256 ?? '');
+  const platforms = DOWNLOAD_OPTIONS.filter((o) => !o.isCurrent).map((option) => {
+    const asset = releaseAssets.find((item) => option.id === 'msi' ? /\.msi$/i.test(item.name) : false);
+    return asset ? { ...option, filename: asset.name, downloadUrl: asset.url, version: downloadVersion, fileSize: `${(asset.size / (1024 * 1024)).toFixed(2)} MB`, sha256: asset.sha256 } : option;
+  });
   const currentRelease = CHANGELOG_ITEMS.find((item) => item.status === 'current') ?? CHANGELOG_ITEMS[0];
   const installFaqs = FAQS.filter((f) => f.category === 'Installation').slice(0, 5);
 
@@ -119,7 +127,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
               <span className="text-gradient-accent">{PRODUCT_NAME}.</span>
             </h1>
             <p className="text-base leading-relaxed text-ink-soft sm:text-lg dark:text-zinc-400">
-              Download the Free plan with no account or payment required. Pro tools are coming soon.
+              Download the Free plan with no account or payment required. Pro is available through manual payment and administrator verification.
             </p>
             {latestRelease?.format === 'ZIP' && (
               <p className="text-xs leading-relaxed text-ink-mute dark:text-zinc-500">
@@ -155,7 +163,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 <Monitor className="h-3.5 w-3.5" /> {current.requirements}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" /> Signed NSIS installer
+                <ShieldCheck className="h-3.5 w-3.5" /> Windows installer
               </span>
             </div>
           </div>
@@ -175,12 +183,12 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   {downloadFilename}
                 </div>
                 <div className="font-mono text-[11px] text-ink-mute dark:text-zinc-500">
-                  {latestRelease ? `${latestRelease.source} · ${latestRelease.format}` : current.type} · {downloadSize} · {latestRelease ? 'Latest verified build' : current.releaseDate}
+                  {latestRelease ? `${latestRelease.source} · ${latestRelease.format}` : current.type} · {downloadSize} · {latestRelease ? 'Latest GitHub release asset' : current.releaseDate}
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-fg-positive dark:bg-success/15">
                 <BadgeCheck className="h-3.5 w-3.5" />
-                {latestRelease ? latestRelease.source : 'Verified'}
+                {hasVerifiedChecksum ? (latestRelease ? 'SHA-256 available' : 'Verified installer') : 'Checksum unavailable'}
               </span>
             </div>
             <dl className="divide-y divide-line dark:divide-line-dark">
@@ -202,10 +210,12 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                   SHA-256
                 </span>
                 <button
-                  onClick={() => handleCopySha(current.sha256)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-fg-accent hover:underline"
+                  type="button"
+                  disabled={!hasVerifiedChecksum}
+                  onClick={() => { if (hasVerifiedChecksum) handleCopySha(currentDownload.sha256); }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-fg-accent hover:underline disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {copiedSha === current.sha256 ? (
+                  {copiedSha === currentDownload.sha256 ? (
                     <>
                       <Check className="h-3.5 w-3.5" /> Copied
                     </>
@@ -217,7 +227,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 </button>
               </div>
               <code className="mt-2 block break-all font-mono text-[11px] leading-relaxed text-ink-soft dark:text-zinc-400">
-                {current.sha256}
+                {currentDownload.sha256 || 'Checksum will be published with the verified installer.'}
               </code>
             </div>
           </div>
@@ -345,9 +355,10 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
             </div>
             <ol className="relative space-y-5 border-l-2 border-dashed border-line-strong pl-7 dark:border-line-dark-strong">
               {[
-                'Download the setup (.exe) above.',
-                'Run it and follow the installer prompts — a UAC confirmation appears, which is normal for a per-machine install.',
-                'Open TypoDocs from the Start menu and start writing.',
+                `Download the official Windows setup (.exe) above. If you prefer a managed deployment, choose the MSI from All formats.`,
+                `Open your Downloads folder and run ${downloadFilename}. Windows may request administrator permission because the setup installs for all users; approve only when the file came from typodocs.online and its SHA-256 matches the value shown above.`,
+                `Follow the installer wizard, finish setup, then launch TypoDocs from the Windows Start menu.`,
+                `Create a document and use Save to choose a folder on your PC. The Free plan works without an account; your document files remain local.`,
               ].map((step, i) => (
                 <li key={i} className="relative">
                   <span className="absolute -left-[2.42rem] top-0 inline-flex h-8 w-8 items-center justify-center rounded-full gradient-violet font-mono text-xs font-bold text-white shadow-glow">
@@ -357,6 +368,9 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
                 </li>
               ))}
             </ol>
+            <p className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-ink-soft dark:text-zinc-300">
+              If Windows shows a publisher or security warning that you cannot verify, stop the installation and contact support. Do not ignore a checksum mismatch.
+            </p>
             <div className="card-base space-y-3 p-5">
               <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-ink-mute dark:text-zinc-500">
                 <Terminal className="h-3.5 w-3.5" />
