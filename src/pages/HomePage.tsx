@@ -158,13 +158,13 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent"
         />
 
-        <div className="container-site relative grid items-center gap-14 pb-20 pt-16 sm:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pb-24 lg:pt-24">
+        <div className="container-site relative grid items-center gap-9 pb-12 pt-10 sm:pt-12 lg:min-h-[min(690px,calc(100svh-9rem))] lg:grid-cols-[1.02fr_0.98fr] lg:gap-9 lg:py-8">
           {/* Copy column */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-7"
+            className="max-w-2xl space-y-5 lg:space-y-4"
           >
             {/* Latest release badge */}
             <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1 pl-1.5 pr-3.5 text-xs font-medium text-zinc-300 backdrop-blur">
@@ -177,19 +177,19 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </span>
             </span>
 
-            <h1 className="text-[2.7rem] leading-[1.0] tracking-[-0.035em] text-white sm:text-6xl lg:text-[4.2rem]">
+            <h1 className="text-[2.5rem] leading-[1.02] tracking-[-0.035em] text-white sm:text-6xl lg:text-[3.65rem] xl:text-[3.9rem]">
               Write, Document &amp; Publish with{' '}
               <span className="text-gradient-accent" style={{ WebkitTextFillColor: 'transparent' }}>
                 TypoDocs
               </span>
             </h1>
 
-            <p className="max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg">
+            <p className="max-w-lg text-[15px] leading-relaxed text-zinc-300/90 sm:text-base lg:text-[15px]">
               {PRODUCT_NAME} is a fast, offline-first Markdown and rich-text editor. Multi-tab editing, live word
               counts, and every document stays a plain file on your own computer.
             </p>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <a
                 href="/download"
                 onClick={() => trackCta('home_hero_download', 'home', 'Open latest download')}
@@ -210,7 +210,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-0.5">
               {[
                 'Free to use',
                 'Open formats',
@@ -229,14 +229,14 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             initial={{ opacity: 0, y: 28, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
+            className="relative mx-auto w-full max-w-3xl lg:max-w-none"
           >
-            <div aria-hidden="true" className="aurora-ring pointer-events-none absolute -inset-10 -z-10 opacity-80 sm:opacity-100" />
-            <div aria-hidden="true" className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-violet-600/20 blur-2xl" />
+            <div aria-hidden="true" className="aurora-ring pointer-events-none absolute -inset-8 -z-10 opacity-70" />
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-3 -z-10 rounded-[2rem] bg-violet-600/15 blur-2xl" />
             <motion.div
               animate={{ y: [0, -8, 0], rotateZ: [0, 0.25, 0] }}
               transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-              className="mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[#0a0d24] p-1.5 shadow-card-elevated"
+              className="mx-auto w-full overflow-hidden rounded-2xl border border-white/20 bg-[#0a0d24] p-1.5 shadow-[0_0_0_1px_rgba(147,51,255,0.12),0_18px_55px_-24px_rgba(147,51,255,0.55),0_28px_70px_-32px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.04]"
             >
               <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
                 <span className="flex items-center gap-1.5" aria-hidden="true">
@@ -255,13 +255,13 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 <img
                   src="/images/software/01-editor-workspace.png"
                   alt="Full TypoDocs editor workspace screenshot"
-                  className="block h-auto max-h-[68vh] w-full object-contain object-center"
+                  className="block h-auto max-h-[52vh] w-full object-contain object-center"
                   loading="eager"
                   decoding="async"
                 />
               </button>
             </motion.div>
-            <p className="mt-5 text-center font-mono text-[11px] text-zinc-500">Click the preview to open the full-size view</p>
+            <p className="mt-3 text-center font-mono text-[10px] text-zinc-400">Click the preview to open the full-size view</p>
           </motion.div>
         </div>
 
