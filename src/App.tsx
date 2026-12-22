@@ -13,6 +13,7 @@ import { PricingPage } from './pages/PricingPage';
 import { DownloadPage } from './pages/DownloadPage';
 import { ScreenshotsPage } from './pages/ScreenshotsPage';
 import { DocumentationPage } from './pages/DocumentationPage';
+import { SEOResourcePage } from './pages/SEOResourcePage';
 import { ChangelogPage } from './pages/ChangelogPage';
 import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
 import { SupportPage } from './pages/SupportPage';
@@ -39,6 +40,9 @@ const VALID_PAGES: PageId[] = [
   'download',
   'screenshots',
   'docs',
+  'markdown-editor',
+  'markdown-formatting-guide',
+  'urdu-writing-guide',
   'changelog',
   'release-notes',
   'support',
@@ -152,6 +156,10 @@ function PublicSite() {
             )}
 
             {currentPage === 'docs' && <DocumentationPage navigate={navigate} />}
+
+            {['markdown-editor', 'markdown-formatting-guide', 'urdu-writing-guide'].includes(currentPage) && (
+              <SEOResourcePage pageId={currentPage as 'markdown-editor' | 'markdown-formatting-guide' | 'urdu-writing-guide'} navigate={navigate} />
+            )}
 
             {currentPage === 'changelog' && <ChangelogPage navigate={navigate} />}
 
