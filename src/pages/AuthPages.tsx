@@ -168,7 +168,7 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
     >
       <div className="space-y-4">
         {error && <FormMessage tone="error">{error}</FormMessage>}
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2">
           <button type="button" disabled={oauthSubmitting !== null} onClick={handleGoogle} className="btn-secondary w-full">
             {oauthSubmitting === 'google' ? <Spinner /> : <GoogleIcon />}
             Continue with Google
@@ -319,7 +319,7 @@ export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
     >
       <div className="space-y-4">
         {error && <FormMessage tone="error">{error}</FormMessage>}
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2">
           <button type="button" disabled={oauthSubmitting !== null} onClick={handleGoogle} className="btn-secondary w-full">
             {oauthSubmitting === 'google' ? <Spinner /> : <GoogleIcon />}
             Sign up with Google
