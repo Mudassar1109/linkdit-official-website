@@ -1244,17 +1244,8 @@
     min-height: 2.9rem;
   }
 }
-@media (prefers-color-scheme: dark) {
-  #public-site .sticky.top-0 > header {
-    border-color: rgb(51 65 85 / 0.72);
-    background: rgb(8 11 32 / 0.88);
-  }
-  #public-site .card-base {
-    border-color: #293252;
-    background: rgb(17 22 51 / 0.88);
-    box-shadow: 0 14px 36px -28px rgb(0 0 0 / 0.8);
-  }
-}
+/* Theme is controlled explicitly by ThemeProvider (.dark), not the OS preference.
+   Do not let prefers-color-scheme override a user's selected light theme. */
 .dark #public-site {
   background:
     radial-gradient(ellipse at 50% -18rem, rgb(99 102 241 / 0.12), transparent 48rem),
