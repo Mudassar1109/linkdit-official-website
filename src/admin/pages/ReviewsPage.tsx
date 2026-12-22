@@ -43,6 +43,7 @@ const ReviewsPage: React.FC = () => {
 
   const moderate = async () => {
     if (!decision) return;
+    if (decision.status === 'rejected' && note.trim().length < 5) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -128,10 +129,10 @@ const ReviewsPage: React.FC = () => {
                 <Td className="text-right">
                   {canModerate && review.status === 'pending' ? (
                     <div className="flex justify-end gap-1.5">
-                      <Button size="sm" variant="primary" onClick={() => { setDecision({ review, status: 'approved' }); setNote(''); }}>
+                      <Button size="sm" variant="primary" onClick={() => { setMessage(null); setDecision({ review, status: 'approved' }); setNote(''); }}>
                         <Check className="h-3.5 w-3.5" /> Approve
                       </Button>
-                      <Button size="sm" variant="danger" onClick={() => { setDecision({ review, status: 'rejected' }); setNote(''); }}>
+                      <Button size="sm" variant="danger" onClick={() => { setMessage(null); setDecision({ review, status: 'rejected' }); setNote(''); }}>
                         <X className="h-3.5 w-3.5" /> Reject
                       </Button>
                     </div>
@@ -158,9 +159,11 @@ const ReviewsPage: React.FC = () => {
         loading={busy}
         reason={{
           required: decision?.status === 'rejected',
+          minLength: decision?.status === 'rejected' ? 5 : undefined,
           label: decision?.status === 'rejected' ? 'Rejection reason' : 'Moderation note (optional)',
           value: note,
           onChange: setNote,
+          hint: decision?.status === 'rejected' ? 'Enter at least 5 characters. This reason is saved in the audit log.' : 'Optional note for the audit log.',
         }}
         onCancel={() => { setDecision(null); setNote(''); }}
         onConfirm={moderate}
