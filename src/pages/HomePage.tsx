@@ -161,7 +161,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent"
         />
 
-        <div className="container-site relative grid items-center gap-12 pb-14 pt-12 sm:pt-16 lg:min-h-[min(720px,calc(100svh-8rem))] lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:py-14 xl:gap-14">
+        <div className="container-site relative mx-auto grid w-full items-center gap-12 pb-14 pt-12 sm:pt-16 lg:min-h-[min(720px,calc(100svh-8rem))] lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:py-14 xl:gap-14" style={{ maxWidth: "96rem" }}>
           {/* Editorial copy column */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
