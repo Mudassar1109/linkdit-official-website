@@ -37,6 +37,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const themeButtonRef = useRef<HTMLButtonElement>(null);
+  const [themeSwitching, setThemeSwitching] = useState(false);
+  const themeSwitchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -95,6 +97,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
 
   // Reveal the selected theme from the physical position of the switch.
   const handleThemeToggle = () => {
+    setThemeSwitching(true);
+    if (themeSwitchTimer.current) clearTimeout(themeSwitchTimer.current);
+    themeSwitchTimer.current = setTimeout(() => setThemeSwitching(false), 900);
     const rect = themeButtonRef.current?.getBoundingClientRect();
     const root = document.documentElement;
     root.style.setProperty('--theme-origin-x', `${rect ? rect.left + rect.width / 2 : window.innerWidth - 32}px`);
@@ -231,7 +236,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
               title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
               aria-pressed={theme === 'dark'}
-              className="theme-toggle-button icon-btn hidden h-9 w-9 sm:block dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className={`theme-toggle-button icon-btn hidden h-9 w-9 sm:block dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white ${themeSwitching ? "theme-switching" : ""}`}
             >
               {theme === 'light'
                 ? <Moon key="moon" className="theme-toggle-icon h-4 w-4" />
