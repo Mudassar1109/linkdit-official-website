@@ -61,7 +61,7 @@ export const SCREENSHOTS: ScreenshotItem[] = [
     imageSrc: '/images/software/04-pro-tools.png',
     title: 'Pro Workspace Tools',
     category: 'Tools',
-    description: 'Compare documents, start from premium templates, process batches, view analytics, and export.',
+    description: 'Compare documents, start from premium templates, process batches, review local writing stats, and export.',
     sceneTone: 'light',
     mockContent: { title: 'Pro Workspace Tools', subtext: 'Compare documents, start from premium templates, process batches, view analytics, and export.', details: [] },
   },
