@@ -9,6 +9,9 @@ import {
   Download,
   ArrowRight,
   Check,
+  Minus,
+  Square,
+  X,
   FileText,
   FileCode,
   Sparkles,
@@ -113,7 +116,7 @@ const showcaseCards = [
   {
     id: '04-pro-tools',
     title: 'Pro Workspace Tools',
-    desc: 'Compare documents, start from premium templates, process batches, view analytics, and export.',
+    desc: 'Compare documents, start from premium templates, process batches, review local writing stats, and export.',
     image: '/images/software/04-pro-tools.png',
     alt: 'Pro Workspace Tools in TypoDocs',
   },
@@ -177,7 +180,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </span>
             </span>
 
-            <h1 className="text-[2.7rem] leading-[1.0] tracking-[-0.035em] text-white sm:text-6xl lg:text-[4.2rem]">
+            <h1 className="font-display text-[2.7rem] leading-[1.0] tracking-[-0.035em] text-white sm:text-6xl lg:text-[4.2rem]">
               Write, Document &amp; Publish with{' '}
               <span className="text-gradient-accent" style={{ WebkitTextFillColor: 'transparent' }}>
                 TypoDocs
@@ -186,7 +189,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
 
             <p className="max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg">
               {PRODUCT_NAME} is a fast, offline-first Markdown and rich-text editor. Multi-tab editing, live word
-              counts, and every document stays a plain file on your own computer.
+              counts, and every document stays a plain file on your own computer — with Urdu and right-to-left (RTL)
+              writing support.
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -239,13 +243,15 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               className="mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[#0a0d24] p-1.5 shadow-card-elevated"
             >
               <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
-                <span className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-teal-400/80" />
+                <span className="min-w-0 truncate font-mono text-[11px] text-zinc-300">TypoDocs — Editor Workspace</span>
+                <span className="ml-auto flex shrink-0 items-center gap-3">
+                  <span className="rounded-md bg-accent/30 px-2 py-0.5 font-mono text-[10px] text-violet-200">Saved</span>
+                  <span className="flex items-center gap-2 text-zinc-400" aria-label="Windows window controls">
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Square className="h-3 w-3" aria-hidden="true" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
                 </span>
-                <span className="font-mono text-[11px] text-zinc-400">TypoDocs — Editor Workspace</span>
-                <span className="rounded-md bg-accent/30 px-2 py-0.5 font-mono text-[10px] text-violet-200">Saved</span>
               </div>
               <button
                 onClick={() => onOpenScreenshot('01-editor-workspace')}
