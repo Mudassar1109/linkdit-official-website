@@ -10,7 +10,7 @@ export const APP_NAME = 'TypoDocs';
 export const PRODUCT_NAME = 'TypoDocs';
 export const TAGLINE = 'Write clearly. Write locally.';
 
-export const CURRENT_VERSION = '0.1.4';
+export const CURRENT_VERSION = '0.1.5';
 export const CURRENT_VERSION_LABEL = `v${CURRENT_VERSION}`;
 export const DOWNLOAD_FILENAME = `TypoDocs_${CURRENT_VERSION}_x64-setup.exe`;
 export const DOWNLOAD_FILE_SIZE = '4.80 MB';
@@ -107,7 +107,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/release-notes',
     title: `Release Notes — ${PRODUCT_NAME} v${CURRENT_VERSION}`,
     description:
-      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: Windows validation, isolated paragraph and list formatting fixes, and the Focus Mode writing-width fix.`,
+      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: multilingual Voice Typing with English, Urdu script, Roman Urdu output options, plus editor stability improvements.`,
   },
   support: {
     id: 'support',
