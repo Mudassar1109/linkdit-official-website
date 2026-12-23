@@ -86,7 +86,7 @@
   --shadow-glow: 0 0 36px -8px var(--color-accent-glow);
 
   /* Reading measure — max content width keeps lines comfortable. */
-  --container-site: 68rem;
+  --container-site: 82rem;
   --container-narrow: 48rem;
 
   /* UI status colors + subtle hover surface. */
