@@ -367,10 +367,29 @@ export const CHANGELOG_ITEMS: ChangelogItem[] = [
     bugFixes: [],
   },
   {
+    version: '0.1.4',
+    date: 'December 2026',
+    title: 'Previous release',
+    summary: 'TypoDocs v0.1.4 focused on Windows validation, isolated paragraph and list formatting fixes, and the Focus Mode writing-width fix. It was superseded by v0.1.5.',
+    badge: 'Previous',
+    status: 'previous',
+    highlights: [
+      'Completed Windows validation for the v0.1.4 release',
+      'Fixed isolated paragraph alignment and list formatting',
+      'Fixed the Focus Mode writing width',
+    ],
+    featuresAdded: [],
+    improvements: ['Validated the Windows release build and installer assets'],
+    bugFixes: [
+      'Fixed paragraph alignment and list formatting so a formatting change stays scoped to the selected content',
+      'Fixed the writing width behavior in Focus Mode',
+    ],
+  },
+  {
     version: '0.1.3',
     date: 'December 2026',
     title: 'Previous release',
-    summary: 'TypoDocs v0.1.3 introduced screenshot capture, more dependable Auto Save, Urdu Nastaliq font support, and improved Print & PDF output. It was superseded by v0.1.4.',
+    summary: 'TypoDocs v0.1.3 introduced screenshot capture, more dependable Auto Save, Urdu Nastaliq font support, and improved Print & PDF output. It was superseded by v0.1.5.',
     badge: 'Previous',
     status: 'previous',
     highlights: [
