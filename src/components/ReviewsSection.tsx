@@ -110,7 +110,7 @@ export const ReviewsSection: React.FC = () => {
   const uniqueReviews = summary.reviews.filter((item, index, all) => {
     const key = (review: ReviewItem) => [
       review.name.trim().toLocaleLowerCase(),
-      review.review.trim().replace(/\\s+/g, ' ').toLocaleLowerCase(),
+      review.review.trim().replace(/\s+/g, ' ').toLocaleLowerCase(),
       review.rating,
     ].join('::');
     return all.findIndex((candidate) => key(candidate) === key(item)) === index;
