@@ -35,6 +35,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
   const [bannerVisible, setBannerVisible] = useState(true);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const themeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -89,6 +90,30 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
   const go = (page: PageId) => {
     navigate(page);
     setMobileMenuOpen(false);
+  };
+
+  // Reveal the selected theme from the physical position of the switch.
+  const handleThemeToggle = () => {
+    const rect = themeButtonRef.current?.getBoundingClientRect();
+    const root = document.documentElement;
+    root.style.setProperty('--theme-origin-x', `${rect ? rect.left + rect.width / 2 : window.innerWidth - 32}px`);
+    root.style.setProperty('--theme-origin-y', `${rect ? rect.top + rect.height / 2 : 32}px`);
+
+    const transitionDocument = document as Document & {
+      startViewTransition?: (update: () => void) => { finished: Promise<void> };
+    };
+
+    if (transitionDocument.startViewTransition) {
+      const transition = transitionDocument.startViewTransition(() => toggleTheme());
+      transition.finished.finally(() => {
+        root.style.removeProperty('--theme-origin-x');
+        root.style.removeProperty('--theme-origin-y');
+      });
+      return;
+    }
+
+    // Older browsers still get the animated switch icon and CSS color transitions.
+    toggleTheme();
   };
 
   return (
@@ -199,12 +224,16 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
             </button>
 
             <button
-              onClick={toggleTheme}
+              ref={themeButtonRef}
+              onClick={handleThemeToggle}
               title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-              aria-label="Toggle theme"
-              className="icon-btn hidden h-9 w-9 sm:block dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+              aria-pressed={theme === 'dark'}
+              className="theme-toggle-button icon-btn hidden h-9 w-9 sm:block dark:border-white/10 dark:bg-white/[0.035] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
-              {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              {theme === 'light'
+                ? <Moon key="moon" className="theme-toggle-icon h-4 w-4" />
+                : <Sun key="sun" className="theme-toggle-icon h-4 w-4" />}
             </button>
 
             {user ? (
