@@ -105,7 +105,17 @@ export const ReviewsSection: React.FC = () => {
     }
   }
 
-  const visibleReviews = showAllReviews ? summary.reviews : summary.reviews.slice(0, 4);
+  // Avoid showing the same published review twice when legacy records were duplicated.
+  // Normalize case and whitespace so harmless formatting differences do not bypass the check.
+  const uniqueReviews = summary.reviews.filter((item, index, all) => {
+    const key = (review: ReviewItem) => [
+      review.name.trim().toLocaleLowerCase(),
+      review.review.trim().replace(/\\s+/g, ' ').toLocaleLowerCase(),
+      review.rating,
+    ].join('::');
+    return all.findIndex((candidate) => key(candidate) === key(item)) === index;
+  });
+  const visibleReviews = showAllReviews ? uniqueReviews : uniqueReviews.slice(0, 4);
 
   const ratingRows = ([5, 4, 3, 2, 1] as const).map((stars) => {
     const count = summary.ratingBreakdown[stars] ?? 0;
