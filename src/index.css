@@ -1337,3 +1337,52 @@ html:not(.dark) #public-site .hero-mesh {
     radial-gradient(38rem 20rem at 85% 0%, rgb(192 38 211 / 0.045), transparent 60%),
     radial-gradient(30rem 16rem at 55% 18%, rgb(71 123 255 / 0.025), transparent 65%);
 }
+
+
+/* Light theme navbar contrast fix.
+   Do not let the operating system's dark preference override the user's
+   explicit light-theme selection. Dark mode remains controlled by .dark. */
+html:not(.dark) #public-site .sticky.top-0 > header {
+  background: rgb(255 255 255 / 0.96) !important;
+  color: #172033;
+  border-bottom-color: #e4e8f0 !important;
+  box-shadow: 0 8px 24px -22px rgb(15 23 42 / 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.dark) #public-site .sticky.top-0 > header {
+    background: rgb(255 255 255 / 0.96) !important;
+    color: #172033 !important;
+    border-bottom-color: #e4e8f0 !important;
+  }
+}
+
+html:not(.dark) #public-site .sticky.top-0 > header .font-display,
+html:not(.dark) #public-site .sticky.top-0 > header nav a,
+html:not(.dark) #public-site .sticky.top-0 > header .btn-ghost {
+  color: #344054 !important;
+}
+
+html:not(.dark) #public-site .sticky.top-0 > header nav a[aria-current="page"] {
+  color: #5b21b6 !important;
+  background: #f1eafe !important;
+}
+
+html:not(.dark) #public-site .sticky.top-0 > header .icon-btn {
+  color: #475467 !important;
+  background: transparent;
+}
+
+html:not(.dark) #public-site .sticky.top-0 > header .icon-btn:hover {
+  color: #4f46e5 !important;
+  background: #f3f4f8 !important;
+}
+
+html:not(.dark) #public-site .sticky.top-0 > header [aria-hidden="true"] {
+  opacity: 0.8;
+}
+
+html:not(.dark) #public-site .sticky.top-0 > header .btn-ghost:hover {
+  color: #4338ca !important;
+  background: #f3f0ff !important;
+}
