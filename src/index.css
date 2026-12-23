@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -62,10 +62,11 @@
   --color-line-dark: #232a52;
   --color-line-dark-strong: #3d4880;
 
-  /* Typography — Space Grotesk carries display headings; Inter carries
-     the interface; JetBrains Mono marks eyebrows, metadata and code. */
+  /* Typography — Bricolage Grotesque gives public display headings a distinctive
+     editorial-tech voice; Inter keeps body copy highly readable; JetBrains Mono
+     marks eyebrows, metadata and code. */
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
   --font-serif: "Space Grotesk", "Inter", system-ui, sans-serif;
 
@@ -251,19 +252,21 @@
   font-family: var(--font-serif);
 }
 
-/* Display headings — Space Grotesk with tight tracking gives every public
-   page a confident editorial masthead. Scoped to the public site root so the
-   admin console keeps its own type. */
-#public-site h1 {
+/* Display headings — Bricolage Grotesque adds a distinctive editorial-tech
+   character across public pages. Scoped to #public-site; admin typography stays
+   untouched. */
+#public-site :is(h1, h2, h3) {
   font-family: var(--font-display);
   font-weight: 700;
+  text-wrap: balance;
+}
+
+#public-site h1 {
   letter-spacing: -0.035em;
   line-height: 1.02;
 }
 
 #public-site h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
   letter-spacing: -0.025em;
 }
 
