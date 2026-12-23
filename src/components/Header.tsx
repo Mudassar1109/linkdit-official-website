@@ -140,9 +140,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
               <span className="font-display text-[17px] font-bold tracking-tight text-ink dark:text-paper">
                 TypoDocs
               </span>
-              <span className="mt-0.5 hidden font-mono text-[9px] uppercase tracking-[0.18em] text-ink-mute sm:block dark:text-zinc-500">
-                by LinkDit
-              </span>
             </span>
           </a>
 
