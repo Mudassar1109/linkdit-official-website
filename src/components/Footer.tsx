@@ -162,7 +162,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
       {/* Bottom bar */}
       <div className="border-t border-white/[0.06]">
         <div className="container-site flex flex-col items-center justify-between gap-2.5 py-6 text-xs text-zinc-500 sm:flex-row">
-          <span>© {new Date().getFullYear()} LinkDit. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} TypoDocs. All rights reserved.</span>
           <div className="flex items-center gap-5">
             <a href="/privacy" onClick={(e) => { e.preventDefault(); navigate('privacy'); }} className="transition-colors hover:text-zinc-300">
               Privacy
