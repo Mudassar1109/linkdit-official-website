@@ -5,7 +5,7 @@ export const SITE_URL = 'https://www.typodocs.online';
 
 
 // Company / publisher identity (legal entity). Kept separate from the product.
-export const APP_NAME = 'LinkDit';
+export const APP_NAME = 'TypoDocs';
 // Product name shown to visitors across the site.
 export const PRODUCT_NAME = 'TypoDocs';
 export const TAGLINE = 'Write clearly. Write locally.';
