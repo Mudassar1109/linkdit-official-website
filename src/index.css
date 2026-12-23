@@ -87,7 +87,7 @@
   --shadow-glow: 0 0 36px -8px var(--color-accent-glow);
 
   /* Reading measure — max content width keeps lines comfortable. */
-  --container-site: 68rem;
+  --container-site: 96rem;
   --container-narrow: 48rem;
 
   /* UI status colors + subtle hover surface. */
@@ -1271,35 +1271,4 @@
   background: linear-gradient(115deg, #a5b4fc 0%, #818cf8 48%, #38bdf8 100%);
   -webkit-background-clip: text;
   background-clip: text;
-}
-
-
-/* TypoDocs homepage reference restoration — preserve the wider, balanced hero composition. */
-#public-site main > div > section:first-child .container-site {
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  column-gap: clamp(2rem, 4vw, 4rem);
-  padding-top: clamp(4.5rem, 6vw, 5.5rem);
-  padding-bottom: clamp(4.5rem, 6vw, 5.5rem);
-}
-
-#public-site main > div > section:first-child h1 {
-  max-width: 13ch;
-  font-size: clamp(3.1rem, 4vw, 4rem);
-  line-height: 0.99;
-  letter-spacing: -0.04em;
-}
-
-#public-site main > div > section:first-child .container-site > :last-child {
-  min-width: 0;
-}
-
-@media (max-width: 1023px) {
-  #public-site main > div > section:first-child .container-site {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #public-site main > div > section:first-child h1 {
-    max-width: 14ch;
-    font-size: clamp(2.6rem, 7vw, 3.75rem);
-  }
 }
