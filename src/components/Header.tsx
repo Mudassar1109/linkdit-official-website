@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { PageId } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../lib/auth/AuthProvider';
@@ -104,11 +105,12 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
     };
 
     if (transitionDocument.startViewTransition) {
-      const transition = transitionDocument.startViewTransition(() => toggleTheme());
-      transition.finished.finally(() => {
+      const cleanup = () => {
         root.style.removeProperty('--theme-origin-x');
         root.style.removeProperty('--theme-origin-y');
-      });
+      };
+      const transition = transitionDocument.startViewTransition(() => flushSync(() => toggleTheme()));
+      transition.finished.then(cleanup, cleanup);
       return;
     }
 
