@@ -355,7 +355,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
             <div className="space-y-3">
               <p>© 2026 TypoDocs. All rights reserved.</p>
               <p>
-                "LinkDit", "{PRODUCT_NAME}", and the {PRODUCT_NAME} visual branding identify the
+                "TypoDocs", "{PRODUCT_NAME}", and the {PRODUCT_NAME} visual branding identify the
                 software and services offered by TypoDocs and are used on this website as its marks.
               </p>
               <p>
