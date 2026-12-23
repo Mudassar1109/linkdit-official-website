@@ -10,11 +10,11 @@ export const APP_NAME = 'TypoDocs';
 export const PRODUCT_NAME = 'TypoDocs';
 export const TAGLINE = 'Write clearly. Write locally.';
 
-export const CURRENT_VERSION = '0.1.4';
+export const CURRENT_VERSION = '0.1.5';
 export const CURRENT_VERSION_LABEL = `v${CURRENT_VERSION}`;
 export const DOWNLOAD_FILENAME = `TypoDocs_${CURRENT_VERSION}_x64-setup.exe`;
-export const DOWNLOAD_FILE_SIZE = '4.80 MB';
-export const DOWNLOAD_SHA256 = '500B0199A2D3A250E85923CDEC760F43F4D0D04C2EE788A0117403541336316B';
+export const DOWNLOAD_FILE_SIZE = '4.81 MB';
+export const DOWNLOAD_SHA256 = '352741C65DB50D0D47E91E79762C0AD467AB487E51CDD397BDB5ECF93A06F26E';
 export const DOWNLOAD_PATH = `https://github.com/Mudassar1109/linkdit-pad/releases/download/v${CURRENT_VERSION}/${DOWNLOAD_FILENAME}`;
 
 export const BRAND_DESCRIPTION =
