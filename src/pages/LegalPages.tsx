@@ -32,7 +32,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
           Legal
         </span>
         <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-ink dark:text-paper">
-          LinkDit legal documentation
+          TypoDocs legal documentation
         </h1>
         <p className="text-xs font-mono text-ink-mute dark:text-paper/45">
           Last updated: October 2026 · Official domain: https://{DOMAIN_NAME}
@@ -215,14 +215,14 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">7. Limitation of liability</h3>
               <p>
-                {PRODUCT_NAME} is provided "AS IS" without warranty of any kind. LinkDit shall not be
+                {PRODUCT_NAME} is provided "AS IS" without warranty of any kind. TypoDocs shall not be
                 liable for any data loss, filesystem corruption, or indirect damages resulting from
                 software operation. Users are encouraged to keep regular backups of critical documents.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">8. Changes to these terms</h3>
               <p>
-                LinkDit may revise these Terms of Service from time to time. The "Last updated" date at
+                TypoDocs may revise these Terms of Service from time to time. The "Last updated" date at
                 the top of this page indicates when the current version took effect. Continued use of
                 the website or the software after changes are posted constitutes acceptance of the
                 revised terms.
@@ -291,18 +291,18 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
             <div className="space-y-3">
               <p>
                 IMPORTANT — READ CAREFULLY: This End-User License Agreement ("EULA") is a legal
-                agreement between you (an individual or entity) and LinkDit for {PRODUCT_NAME}. By
+                agreement between you (an individual or entity) and TypoDocs for {PRODUCT_NAME}. By
                 downloading, installing, or using the software, you accept the terms of this EULA
                 and the Software License Agreement.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">1. License grant</h3>
               <p>
-                Subject to the terms of this EULA, LinkDit grants you a personal, non-exclusive,
+                Subject to the terms of this EULA, TypoDocs grants you a personal, non-exclusive,
                 non-transferable, revocable license to install and use the {PRODUCT_NAME} Free plan on
                 any number of personal or workstation computers you own or control, for personal,
                 academic, professional, or commercial purposes. This EULA does not grant you ownership
-                of the software; title and intellectual property rights remain with LinkDit.
+                of the software; title and intellectual property rights remain with TypoDocs.
               </p>
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">2. Free and Pro plans</h3>
@@ -334,7 +334,7 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
 
               <h3 className="text-base font-semibold text-ink dark:text-paper">5. Termination</h3>
               <p>
-                Without prejudice to any other rights, LinkDit may terminate this EULA if you fail to
+                Without prejudice to any other rights, TypoDocs may terminate this EULA if you fail to
                 comply with its terms. In such event, you must uninstall all copies of the software.
               </p>
 
@@ -348,15 +348,15 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
             <div className="border-b border-line dark:border-line-dark pb-4">
               <h2 className="text-2xl font-bold text-ink dark:text-paper">Copyright & Trademarks</h2>
               <p className="text-xs text-ink-mute dark:text-paper/45 mt-1">
-                Intellectual property details for LinkDit and {PRODUCT_NAME}.
+                Intellectual property details for TypoDocs and {PRODUCT_NAME}.
               </p>
             </div>
 
             <div className="space-y-3">
-              <p>© 2026 LinkDit. All rights reserved.</p>
+              <p>© 2026 TypoDocs. All rights reserved.</p>
               <p>
                 "LinkDit", "{PRODUCT_NAME}", and the {PRODUCT_NAME} visual branding identify the
-                software and services offered by LinkDit and are used on this website as its marks.
+                software and services offered by TypoDocs and are used on this website as its marks.
               </p>
               <p>
                 Microsoft and Windows are trademarks of Microsoft Corporation, whose products are
