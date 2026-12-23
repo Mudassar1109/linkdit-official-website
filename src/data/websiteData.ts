@@ -63,7 +63,7 @@ export const SCREENSHOTS: ScreenshotItem[] = [
     category: 'Tools',
     description: 'Compare documents, start from premium templates, process batches, review local writing stats, and export.',
     sceneTone: 'light',
-    mockContent: { title: 'Pro Workspace Tools', subtext: 'Compare documents, start from premium templates, process batches, view analytics, and export.', details: [] },
+    mockContent: { title: 'Pro Workspace Tools', subtext: 'Compare documents, start from premium templates, process batches, and review local writing stats.', details: [] },
   },
   {
     id: '05-plan-entitlements',
