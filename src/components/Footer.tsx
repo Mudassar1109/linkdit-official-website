@@ -65,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
         />
         <div className="container-site relative grid items-center gap-8 py-14 sm:py-16 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-3">
-            <p className="eyebrow text-zinc-500">{TAGLINE}</p>
+            <p className="eyebrow text-zinc-500">A writing space that stays yours.</p>
             <h2 className="max-w-xl text-3xl leading-[1.05] tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">
               Your words deserve a desk of their own.
             </h2>
