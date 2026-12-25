@@ -1269,3 +1269,27 @@
   -webkit-background-clip: text;
   background-clip: text;
 }
+
+
+/* Homepage composition: use the available desktop canvas instead of leaving
+   oversized side gutters; keep the same responsive page gutters. */
+#public-site .typodocs-home .container-site {
+  max-width: 84rem;
+}
+
+#public-site .typodocs-home .aurora-ring {
+  transform: scale(1.12);
+}
+
+@media (min-width: 1024px) {
+  #public-site .typodocs-home > section:first-child .container-site {
+    column-gap: clamp(2rem, 3.5vw, 4rem);
+  }
+}
+
+@media (max-width: 640px) {
+  #public-site .typodocs-home .container-site {
+    padding-left: 1.125rem;
+    padding-right: 1.125rem;
+  }
+}
