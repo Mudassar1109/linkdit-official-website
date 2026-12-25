@@ -137,7 +137,7 @@ const showcaseCards = [
 
 export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }) => {
   return (
-    <div className="font-sans">
+    <div className="font-sans typodocs-home">
       {/* ============================ HERO ============================ */}
       {/* Full-bleed deep-navy aurora band with purple + blue ambient light */}
       <section className="relative overflow-hidden bg-ink-950 text-white">
@@ -158,13 +158,13 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent"
         />
 
-        <div className="container-site relative grid items-center gap-14 pb-20 pt-16 sm:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pb-24 lg:pt-24">
+        <div className="container-site relative grid items-center gap-14 pb-20 pt-16 sm:pt-20 lg:grid-cols-[0.88fr_1.12fr] lg:gap-10 lg:pb-24 lg:pt-24">
           {/* Copy column */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-7"
+            className="max-w-2xl space-y-7 text-left"
           >
             {/* Latest release badge */}
             <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] py-1 pl-1.5 pr-3.5 text-xs font-medium text-zinc-300 backdrop-blur">
@@ -177,10 +177,10 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </span>
             </span>
 
-            <h1 className="text-[2.7rem] leading-[1.0] tracking-[-0.035em] text-white sm:text-6xl lg:text-[4.2rem]">
-              Write, Document &amp; Publish with{' '}
-              <span className="text-gradient-accent" style={{ WebkitTextFillColor: 'transparent' }}>
-                TypoDocs
+            <h1 className="text-[2.7rem] leading-[1.0] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.2rem]">
+              <span className="lg:block">Write, Document &amp;</span>
+              <span className="lg:block">Publish with{' '}
+                <span className="text-gradient-accent" style={{ WebkitTextFillColor: 'transparent' }}>TypoDocs</span>
               </span>
             </h1>
 
@@ -236,7 +236,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             <motion.div
               animate={{ y: [0, -8, 0], rotateZ: [0, 0.25, 0] }}
               transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-              className="mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[#0a0d24] p-1.5 shadow-card-elevated"
+              className="mx-auto w-full max-w-none overflow-hidden rounded-2xl border border-white/15 bg-[#0a0d24] p-1.5 shadow-card-elevated"
             >
               <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
                 <span className="flex items-center gap-1.5" aria-hidden="true">
@@ -255,7 +255,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 <img
                   src="/images/software/01-editor-workspace.png"
                   alt="Full TypoDocs editor workspace screenshot"
-                  className="block h-auto max-h-[68vh] w-full object-contain object-center"
+                  className="block h-auto max-h-[78vh] w-full object-contain object-center"
                   loading="eager"
                   decoding="async"
                 />
