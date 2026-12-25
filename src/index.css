@@ -1273,7 +1273,7 @@
 
 /* Homepage composition: use the available desktop canvas instead of leaving
    oversized side gutters; keep the same responsive page gutters. */
-#public-site .typodocs-home .container-site {
+#public-site:has(.typodocs-home) .container-site {
   max-width: 84rem;
 }
 
