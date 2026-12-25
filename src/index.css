@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -1291,5 +1291,19 @@
   #public-site .typodocs-home .container-site {
     padding-left: 1.125rem;
     padding-right: 1.125rem;
+  }
+}
+
+
+/* TypoDocs homepage hero typography — selected Baloo 2 display face. */
+#public-site .typodocs-home h1 {
+  font-family: "Baloo 2", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 1280px) {
+  #public-site .typodocs-home .hero-headline-line {
+    white-space: nowrap;
   }
 }
