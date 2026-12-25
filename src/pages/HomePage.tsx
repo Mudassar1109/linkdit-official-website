@@ -158,7 +158,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-950 to-transparent"
         />
 
-        <div className="container-site relative grid items-center gap-14 pb-20 pt-16 sm:pt-20 lg:grid-cols-[0.88fr_1.12fr] lg:gap-10 lg:pb-24 lg:pt-24">
+        <div className="container-site relative grid items-center gap-14 pb-20 pt-16 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-24 lg:pt-24">
           {/* Copy column */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -177,9 +177,9 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </span>
             </span>
 
-            <h1 className="text-[2.7rem] leading-[1.0] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.2rem]">
-              <span className="lg:block">Write, Document &amp;</span>
-              <span className="lg:block">Publish with{' '}
+            <h1 className="text-[2.7rem] leading-[1.0] tracking-[-0.025em] text-white sm:text-6xl lg:text-[3.25rem] xl:text-[4.2rem]">
+              <span className="hero-headline-line lg:block">Write, Document &amp;</span>{' '}
+              <span className="hero-headline-line lg:block">Publish with{' '}
                 <span className="text-gradient-accent" style={{ WebkitTextFillColor: 'transparent' }}>TypoDocs</span>
               </span>
             </h1>
