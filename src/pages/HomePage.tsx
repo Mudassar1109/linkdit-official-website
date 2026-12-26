@@ -266,11 +266,11 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
         </div>
 
         {/* Marquee trust strip */}
-        <div className="relative border-t border-white/[0.07] bg-white/[0.02]">
+        <div className="relative border-t border-line bg-paper-2/90 dark:border-white/[0.07] dark:bg-white/[0.02]">
           <div className="flex overflow-hidden py-4 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
             <div className="animate-kd-marquee flex shrink-0 items-center gap-10 pr-10">
               {[...marqueeItems, ...marqueeItems].map((item, i) => (
-                <span key={i} className="inline-flex shrink-0 items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+                <span key={i} className="inline-flex shrink-0 items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft dark:text-zinc-400">
                   <span className="h-1 w-1 rounded-full bg-violet-400" />
                   {item}
                 </span>
