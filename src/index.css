@@ -1307,3 +1307,71 @@
     white-space: nowrap;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Public-site light theme contrast guard
+   Keep the existing Aurora dark palette intact. These rules only apply when
+   the ThemeProvider has removed .dark from <html>.
+   -------------------------------------------------------------------------- */
+html:not(.dark) {
+  --color-paper: #f8fafc;
+  --color-paper-2: #f1f5f9;
+  --color-paper-3: #e2e8f0;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-ink: #111827;
+  --color-ink-soft: #374151;
+  /* Muted metadata must remain readable on white/light-gray surfaces. */
+  --color-ink-mute: #626b78;
+  --color-fg: #111827;
+  --color-fg-muted: #374151;
+  --color-fg-subtle: #626b78;
+  --color-surface-strong: #e5e7eb;
+  --color-muted: #626b78;
+  --color-line: #e5e7eb;
+  --color-line-strong: #cbd5e1;
+  --color-fg-accent: #6d28d9;
+}
+
+html:not(.dark) #public-site > .sticky > header {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: #e5e7eb;
+  color: #111827;
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  backdrop-filter: blur(8px) saturate(160%);
+}
+
+html:not(.dark) #public-site > .sticky > header nav a:not([aria-current="page"]) {
+  color: #374151;
+}
+
+html:not(.dark) #public-site > .sticky > header .icon-btn {
+  color: #374151;
+}
+
+html:not(.dark) #public-site > .sticky > header .btn-ghost {
+  color: #374151;
+}
+
+html:not(.dark) #public-site .card-base {
+  background-color: #ffffff;
+  border-color: #e5e7eb;
+  color: #111827;
+  box-shadow: 0 1px 2px rgb(17 24 39 / 0.04), 0 8px 24px -16px rgb(17 24 39 / 0.16);
+}
+
+/* Catch legacy unscoped navy surface utilities inside public content cards. */
+html:not(.dark) #public-site .card-base [class*="bg-ink-"] {
+  background-color: #f8fafc;
+  color: #111827;
+}
+
+html:not(.dark) #public-site .card-base [class*="text-zinc-500"],
+html:not(.dark) #public-site .card-base [class*="text-ink-mute"] {
+  color: #626b78;
+}
+
+html:not(.dark) #public-site .card-base [class*="border-line-dark"] {
+  border-color: #e5e7eb;
+}
