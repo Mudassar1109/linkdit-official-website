@@ -97,7 +97,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const [transactionReference, setTransactionReference] = useState('');
   const [showMessageConfirmation, setShowMessageConfirmation] = useState(false);
   const [usdToPkr, setUsdToPkr] = useState<number>(276.75);
-  const [fxUpdatedAt, setFxUpdatedAt] = useState<string>('4 Dec 2026');
   const [proMonthlyUsd, setProMonthlyUsd] = useState(5.99);
   const [proYearlyUsd, setProYearlyUsd] = useState(47.99);
   const [freePlanName, setFreePlanName] = useState('Free');
@@ -141,7 +140,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
         const rate = data.rates?.PKR;
         if (alive && data.result === 'success' && typeof rate === 'number' && Number.isFinite(rate) && rate > 0) {
           setUsdToPkr(rate);
-          setFxUpdatedAt(data.time_last_update_utc ? new Date(data.time_last_update_utc).toLocaleDateString() : 'recently');
         }
       })
       .catch(() => {
@@ -159,9 +157,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
       window.setTimeout(() => document.getElementById('manual-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
     }
   }, []);
-
-  const formatPkr = (usd: number) =>
-    new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 }).format(usd * usdToPkr);
 
   const paymentMethods = {
     jazzcash: { label: 'JazzCash', recipient: 'Hamza Saeed', qr: 'data:image/png;base64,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' },
@@ -304,13 +299,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                     Free plan
                   </span>
 
-                </div>
-
-                <p className="mt-2 text-xs text-ink-mute dark:text-zinc-500">
-                  {freePlanDescription || 'No payment required. No account required.'}
-                </p>
-
-              </div>
+                </div></div>
 
               <ul className="space-y-2.5 border-t border-line pt-5 text-sm dark:border-line-dark">
 
@@ -360,15 +349,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
               <div className="space-y-2">
 
-                <div className="flex items-center justify-between gap-3">
-
-                  <span className="badge-neutral">Pro</span>
-
-                  <span className="badge-neutral">
-                    Manual payment
-                  </span>
-
-                </div>
+                
 
                 <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-paper">
                   {proPlanName} Monthly
@@ -392,19 +373,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                     USD / month
                   </span>
 
-                </div>
-
-                <p className="mt-2 text-sm font-semibold text-ink-soft dark:text-zinc-300">
-                  ≈ {formatPkr(proMonthlyUsd)} / month
-                </p>
-                <p className="mt-1 text-[11px] text-ink-mute dark:text-zinc-500">
-                  Estimated PKR equivalent · FX reference updated {fxUpdatedAt}
-                </p>
-                <p className="mt-2 text-xs text-ink-mute dark:text-zinc-500">
-                  Billed monthly in USD.
-                </p>
-
-              </div>
+                </div></div>
 
               <ul className="space-y-2.5 border-t border-line pt-5 text-sm dark:border-line-dark">
 
@@ -433,13 +402,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                 >
                   <CreditCard className="w-4 h-4" />
                   {monthlyActive ? `Get ${proPlanName} Monthly` : 'Monthly plan unavailable'}
-                </button>
-
-                <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-paper/45">
-                  Manual payment · Admin verified
-                </p>
-
-              </div>
+                </button></div>
 
             </article>
 
@@ -459,15 +422,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
                 <div className="space-y-2">
 
-                  <div className="flex items-center justify-between gap-3">
-
-                    <span className="badge-accent">Pro</span>
-
-                    <span className="badge-neutral">
-                      Manual payment
-                    </span>
-
-                  </div>
+                  
 
                   <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-paper">
                     {proPlanName} Yearly
@@ -491,23 +446,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                       USD / year
                     </span>
 
-                  </div>
-
-                  <p className="mt-2 text-sm font-semibold text-ink-soft dark:text-zinc-300">
-                    ≈ {formatPkr(proYearlyUsd)} / year
-                  </p>
-                  <p className="mt-1 text-[11px] text-ink-mute dark:text-zinc-500">
-                    Estimated PKR equivalent · FX reference updated {fxUpdatedAt}
-                  </p>
-                  <p className="mt-2 text-xs font-semibold text-fg-accent">
+                  </div><p className="mt-2 text-xs font-semibold text-fg-accent">
                     Save ${yearlySavings.toFixed(2)}/year — about {yearlySavingsPercent}% compared with monthly.
-                  </p>
-
-                  <p className="mt-1 text-xs text-ink-mute dark:text-zinc-500">
-                    Approximately ${(proYearlyUsd / 12).toFixed(2)}/month equivalent. Billed annually.
-                  </p>
-
-                </div>
+                  </p></div>
 
                 <ul className="space-y-2.5 border-t border-line pt-5 text-sm dark:border-line-dark">
 
@@ -536,13 +477,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                   >
                     <CreditCard className="w-4 h-4" />
                     {yearlyActive ? `Get ${proPlanName} Yearly` : 'Yearly plan unavailable'}
-                  </button>
-
-                  <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-zinc-500">
-                    Manual payment · Admin verified
-                  </p>
-
-                </div>
+                  </button></div>
 
               </article>
             </article>
