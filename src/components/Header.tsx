@@ -119,8 +119,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
         </div>
       )}
 
-      {/* Main bar — deep-navy chrome with separated search section */}
-      <header className="border-b border-line bg-paper/90 backdrop-blur-xl dark:border-line-dark dark:bg-ink-950/85">
+      {/* Main bar — theme-aware navigation chrome */}
+      <header className="border-b border-line bg-white/90 backdrop-blur-xl dark:border-line-dark dark:bg-ink-950/85">
         <div className="container-site flex h-16 items-center gap-4">
           {/* Brand */}
           <a
