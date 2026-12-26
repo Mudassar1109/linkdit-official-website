@@ -66,7 +66,7 @@ export const FeaturesPage: React.FC<FeaturesPageProps> = ({ navigate }) => {
               className="w-full rounded-full border border-line dark:border-line-dark bg-surface dark:bg-ink-900 pl-10 pr-4 py-2.5 text-sm text-ink dark:text-paper placeholder:text-ink-mute focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+          <div className="flex w-full min-w-0 max-w-full items-center gap-1.5 overflow-x-auto px-1 pb-1 -mx-1 scrollbar-none">
             <button
               onClick={() => setSelectedCategory('all')}
               className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
