@@ -189,20 +189,23 @@ export default function AdminApp() {
 
   if (session && accessState === 'allowed' && profile) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#08090d] p-6 text-white">
-        <section className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#121318] p-8 shadow-2xl">
-          <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-400"><CheckCircle2 size={25} /></div>
-          <p className="text-xs font-semibold uppercase tracking-[.2em] text-sky-300">TypoDocs Admin</p>
-          <h1 className="mt-3 text-2xl font-bold">You’re signed in</h1>
-          <p className="mt-2 text-sm text-slate-400">Administrator access verified for this account.</p>
-          <div className="mt-6 rounded-xl border border-white/10 bg-white/[.03] p-4">
-            <p className="text-sm font-medium text-white">{profile.display_name || session.user.user_metadata?.full_name || 'Administrator'}</p>
-            <p className="mt-1 text-sm text-slate-400">{profile.email || session.user.email}</p>
-            <p className="mt-3 inline-flex rounded-full bg-sky-400/10 px-3 py-1 text-xs font-semibold capitalize text-sky-300">{profile.role}</p>
+      <main className="min-h-screen bg-[#08090d] text-white">
+        <header className="flex h-16 items-center justify-between border-b border-white/10 bg-[#101116] px-5 sm:px-8">
+          <div className="flex items-center gap-3">
+            <img src="/icon-128.png?v=20261025" alt="" className="h-9 w-9 rounded-lg object-contain" />
+            <div>
+              <p className="text-sm font-extrabold tracking-[.14em]">TYPODOCS</p>
+              <p className="text-[11px] text-slate-400">Admin panel</p>
+            </div>
           </div>
-          <button onClick={signOut} disabled={busy} className="mt-6 w-full rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-50">{busy ? 'Signing out…' : 'Sign out'}</button>
-          <p className="mt-4 text-center text-xs text-slate-500">The admin workspace will appear here after authentication is complete.</p>
-        </section>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm text-slate-400 sm:inline">{profile.email || session.user.email}</span>
+            <button onClick={signOut} disabled={busy} className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10 disabled:opacity-50">
+              {busy ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
+        </header>
+        <section aria-label="Admin panel workspace" className="min-h-[calc(100vh-4rem)]" />
       </main>
     );
   }
