@@ -152,7 +152,9 @@ export default function AdminApp() {
     const { error: oauthError } = await adminSupabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/admin`,
+        // The dedicated admin hostname serves the console at /. The hostname itself
+        // selects AdminApp in src/App.tsx, so keep the OAuth callback on this exact origin.
+        redirectTo: new URL('/', window.location.origin).toString(),
         queryParams: { prompt: 'select_account' },
       },
     });
