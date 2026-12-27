@@ -54,6 +54,73 @@ function Breakdown({ title, rows, total }: { title: string; rows: [string, numbe
   </section>
 }
 
+
+type Ga4Report = {
+  configured?: boolean;
+  message?: string;
+  error?: string;
+  summary?: { sessions: number; users: number; page_views: number; events: number; downloads: number; cta_clicks: number };
+  top_pages?: { label: string; value: number }[];
+  sources?: { label: string; value: number }[];
+  devices?: { label: string; value: number }[];
+  generated_at?: string;
+};
+
+function Ga4History({ days }: { days: number }) {
+  const [report, setReport] = useState<Ga4Report | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const load = async () => {
+    if (!adminSupabase) return;
+    setBusy(true);
+    setError('');
+    try {
+      const { data, error: invokeError } = await adminSupabase.functions.invoke('ga4-report', { body: { days } });
+      if (invokeError) throw invokeError;
+      const result = data as Ga4Report;
+      if (result?.error) throw new Error(result.error);
+      setReport(result);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to load GA4 history.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sections = [
+    { title: 'GA4 top pages', rows: report?.top_pages || [] },
+    { title: 'GA4 traffic sources', rows: report?.sources || [] },
+    { title: 'GA4 devices', rows: report?.devices || [] },
+  ];
+
+  return <section className="rounded-2xl border border-white/[.08] bg-[#101725]">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.07] px-5 py-4">
+      <div><h3 className="text-sm font-semibold text-white">Google Analytics 4 · Historical reports</h3><p className="mt-1 text-xs text-slate-500">GA4 property data, separate from first-party live session tracking.</p></div>
+      <button onClick={() => void load()} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-400 disabled:opacity-50"><RefreshCw size={14} className={busy ? 'animate-spin' : ''}/>{busy ? 'Loading GA4…' : 'Load GA4 history'}</button>
+    </div>
+    {error ? <p role="alert" className="px-5 py-4 text-xs text-rose-300">{error}</p> : null}
+    {report?.configured === false ? <div className="space-y-2 px-5 py-4 text-xs text-amber-200"><p>{report.message}</p><p className="text-slate-500">Historical GA4 data will appear here after the service account is configured. No credentials are stored in the browser.</p></div> : null}
+    {report?.configured && report.summary ? <>
+      <div className="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-3">
+        {[
+          ['GA4 sessions', report.summary.sessions],
+          ['GA4 users', report.summary.users],
+          ['GA4 page views', report.summary.page_views],
+          ['GA4 downloads', report.summary.downloads],
+          ['GA4 CTA clicks', report.summary.cta_clicks],
+          ['GA4 total events', report.summary.events],
+        ].map(([label, value]) => <div key={String(label)} className="rounded-xl border border-white/[.06] bg-white/[.025] p-4"><p className="text-xs text-slate-400">{label}</p><p className="mt-2 text-2xl font-bold text-white">{number(Number(value))}</p></div>)}
+      </div>
+      <div className="grid gap-4 px-5 pb-5 md:grid-cols-2">
+        {sections.map(section => <div key={section.title} className="rounded-xl border border-white/[.06] p-4"><h4 className="mb-3 text-xs font-semibold text-slate-200">{section.title}</h4>{section.rows.length ? section.rows.slice(0,8).map(row=><div key={row.label} className="flex justify-between gap-3 border-b border-white/[.04] py-2 text-xs last:border-0"><span className="truncate text-slate-400">{row.label}</span><span className="tabular-nums text-slate-200">{number(row.value)}</span></div>) : <p className="text-xs text-slate-500">No GA4 data in this range.</p>}</div>)}
+      </div>
+      <p className="px-5 pb-4 text-[10px] text-slate-600">GA4 report generated {report.generated_at ? new Date(report.generated_at).toLocaleString() : 'just now'} · {days} day range.</p>
+    </> : null}
+    {!report && !error ? <p className="px-5 py-4 text-xs text-slate-500">Load the GA4 report to view historical sessions, users, page views, downloads and acquisition breakdowns.</p> : null}
+  </section>;
+}
+
 export default function AnalyticsPage() {
   const [range, setRange] = useState<RangeKey>('24h')
   const [data, setData] = useState<AnalyticsData>(empty)
@@ -99,6 +166,7 @@ export default function AnalyticsPage() {
   const maxViews = Math.max(1, ...data.timeline.map(point => point.views))
 
   return <div className="space-y-6">
+    <Ga4History days={range === '24h' ? 1 : range === '7d' ? 7 : 30} />
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-sm text-slate-400">Anonymous, first-party website usage analytics.</p><p className="mt-1 text-xs text-slate-600">Updated {lastUpdated || 'when data loads'} · active sessions use a rolling 5-minute window.</p></div>
       <div className="flex flex-wrap items-center gap-2">
