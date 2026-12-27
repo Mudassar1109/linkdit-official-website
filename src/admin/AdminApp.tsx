@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { ArrowUpRight, CheckCircle2, FileCode2, FileText, FolderOpen, LockKeyhole, ShieldCheck, WifiOff } from 'lucide-react';
 import { adminSupabase, isAdminAuthConfigured } from './lib/supabase';
+import AdminWorkspace from './AdminWorkspace';
 
 type AdminProfile = {
   user_id: string;
@@ -205,7 +206,7 @@ export default function AdminApp() {
             </button>
           </div>
         </header>
-        <section aria-label="Admin panel workspace" className="min-h-[calc(100vh-4rem)]" />
+        <AdminWorkspace session={session} profile={profile} onSignOut={() => void signOut()} />
       </main>
     );
   }
