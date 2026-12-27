@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { ArrowUpRight, BarChart3, Bot, CheckCircle2, LockKeyhole, ShieldCheck, Users } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, FileCode2, FileText, FolderOpen, LockKeyhole, ShieldCheck, WifiOff } from 'lucide-react';
 import { adminSupabase, isAdminAuthConfigured } from './lib/supabase';
 
 type AdminProfile = {
@@ -235,13 +235,13 @@ export default function AdminApp() {
 
         <div className="relative my-auto max-w-[620px] py-16 lg:py-10">
           <p className="mb-4 text-xs font-bold uppercase tracking-[.22em] text-cyan-200">Private workspace</p>
-          <h1 className="max-w-[570px] text-4xl font-extrabold leading-[1.12] tracking-[-.04em] sm:text-5xl">Run TypoDocs with confidence.</h1>
-          <p className="mt-6 text-lg text-blue-50/90">The whole product in one calm place.</p>
+          <h1 className="max-w-[570px] text-4xl font-extrabold leading-[1.12] tracking-[-.04em] sm:text-5xl">Write, Document & Publish with TypoDocs.</h1>
+          <p className="mt-6 text-lg text-blue-50/90">An offline-first Markdown and rich-text editor for focused writing.</p>
           <div className="mt-12 space-y-5">
-            <Feature icon={BarChart3}>Users, subscriptions, website and product health at a glance.</Feature>
-            <Feature icon={Users}>Review account access and administrator activity securely.</Feature>
-            <Feature icon={Bot}>Keep product operations and automated systems under control.</Feature>
-            <Feature icon={ShieldCheck}>Administrator access is verified against the server-side role policy.</Feature>
+            <Feature icon={FileText}>Write in Markdown, rich text or plain text with live word counts.</Feature>
+            <Feature icon={FolderOpen}>Organize documents with multi-tab editing, split view, bookmarks and outlines.</Feature>
+            <Feature icon={WifiOff}>Work offline. Your .md and .txt files stay on your own computer.</Feature>
+            <Feature icon={FileCode2}>Built for Windows 10/11 with a lean Tauri + Rust core.</Feature>
           </div>
         </div>
 
