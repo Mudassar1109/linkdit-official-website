@@ -99,6 +99,7 @@ export default function AdminApp() {
       if (!alive) return;
       if (sessionError) setError('Could not restore your admin session. Please sign in again.');
       setSession(data.session);
+      if (data.session) sessionStorage.removeItem('typodocs-admin-oauth-pending');
       await checkAdminAccess(data.session?.user ?? null);
       if (alive) setInitializing(false);
     });
@@ -145,6 +146,8 @@ export default function AdminApp() {
     if (!adminSupabase) return;
     setBusy(true);
     setError(null);
+    // Preserve the intended auth client if the provider returns to the Supabase Site URL.
+    sessionStorage.setItem('typodocs-admin-oauth-pending', '1');
     const { error: oauthError } = await adminSupabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -153,6 +156,7 @@ export default function AdminApp() {
       },
     });
     if (oauthError) {
+      sessionStorage.removeItem('typodocs-admin-oauth-pending');
       setError(safeAuthMessage(oauthError.message));
       setBusy(false);
       return;
