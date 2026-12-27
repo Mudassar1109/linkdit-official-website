@@ -99,7 +99,8 @@ export default function AdminApp() {
       if (!alive) return;
       if (sessionError) setError('Could not restore your admin session. Please sign in again.');
       setSession(data.session);
-      if (data.session) sessionStorage.removeItem('typodocs-admin-oauth-pending');
+      // The callback URL has now been consumed by the admin Supabase client.
+      sessionStorage.removeItem('typodocs-admin-oauth-pending');
       await checkAdminAccess(data.session?.user ?? null);
       if (alive) setInitializing(false);
     });
