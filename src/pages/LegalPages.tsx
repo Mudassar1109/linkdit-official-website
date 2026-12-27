@@ -115,8 +115,16 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 the site, it uses Google Analytics 4 web analytics. In aggregate this records page
                 views, visited pages, installer downloads, browser and device type, approximate
                 country/region, and the traffic source that brought you to the site. This is
-                aggregate, privacy-conscious analytics only: the website never reads, and analytics
-                never transmit, document contents, filenames, passwords, or any data stored by the{' '}
+                aggregate, privacy-conscious analytics only. In addition to Google Analytics 4,
+                the site sends first-party events to its Supabase analytics database: page views,
+                selected CTA clicks, and installer-download clicks, together with the page path,
+                device category (mobile/tablet/desktop), browser family, operating system, and the
+                referring website's hostname. A random identifier is held in sessionStorage for the
+                current browser tab/session so activity can be grouped into an anonymous session; it
+                is not used as a persistent cross-visit identifier. The first-party analytics table
+                does not store visitor email addresses, account IDs, IP addresses, exact location,
+                raw browser user-agent strings, query-string values, filenames, passwords, or
+                document contents. The website never reads document contents or data stored by the{' '}
                 {PRODUCT_NAME} application. When you switch between the site's light and dark themes,
                 your choice is kept in your browser's local storage (the "linkdit-theme" key) so the
                 preference is remembered on return visits; this data never leaves your browser. To
@@ -140,11 +148,11 @@ export const LegalPages: React.FC<LegalProps> = ({ initialTab = 'privacy', navig
                 5. Third-party services
               </h3>
               <p>
-                The third-party services used by this website are Google Analytics 4 (aggregate web
-                analytics as described above), Google AdSense (advertising), and Google Fonts
-                (typeface delivery). {PRODUCT_NAME} itself makes no network calls. Website analytics
-                and advertising are specific to the website and are never applied to, bundled with, or
-                triggered by the desktop application, which remains analytics- and telemetry-free.
+                The website uses Google Analytics 4, its first-party Supabase analytics database,
+                Google AdSense (advertising), and Google Fonts (typeface delivery). {PRODUCT_NAME}
+                desktop documents remain local and the desktop application does not send analytics
+                events. Website analytics and advertising are specific to the website and are never
+                bundled with or triggered by the desktop application, which remains telemetry-free.
               </p>
 
               
