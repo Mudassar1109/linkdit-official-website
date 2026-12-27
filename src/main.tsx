@@ -10,7 +10,7 @@ const callbackUrl = new URL(window.location.href);
 if (
   callbackUrl.searchParams.has('code') &&
   sessionStorage.getItem(ADMIN_OAUTH_MARKER) === '1' &&
-  !/^\\/admin(?:\\/|$)/.test(callbackUrl.pathname)
+  !callbackUrl.pathname.startsWith('/admin')
 ) {
   window.history.replaceState(
     window.history.state,
