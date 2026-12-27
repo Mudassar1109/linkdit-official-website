@@ -8,12 +8,14 @@ import {
 } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { adminSupabase } from './lib/supabase';
+import AnalyticsPage from './AnalyticsPage';
 
 type Profile = { user_id: string; email: string; role: string; display_name: string | null; is_active: boolean };
 type Row = Record<string, any>;
-type Section = 'overview'|'content'|'releases'|'subscriptions'|'customers'|'blog'|'media'|'reviews'|'approvals'|'settings'|'admins'|'audit';
+type Section = 'overview'|'analytics'|'content'|'releases'|'subscriptions'|'customers'|'blog'|'media'|'reviews'|'approvals'|'settings'|'admins'|'audit';
 const nav: { id: Section; label: string; group: string; icon: React.ElementType; hint: string }[] = [
   { id:'overview', label:'Overview', group:'Workspace', icon:LayoutDashboard, hint:'Product and website health' },
+  { id:'analytics', label:'Analytics', group:'Website', icon:BarChart3, hint:'Live website traffic, devices and engagement' },
   { id:'content', label:'Website content', group:'Website', icon:Globe2, hint:'Edit published website copy' },
   { id:'blog', label:'Blog & articles', group:'Website', icon:BookOpen, hint:'Manage articles and SEO metadata' },
   { id:'media', label:'Media library', group:'Website', icon:Image, hint:'Manage website assets' },
@@ -140,6 +142,7 @@ export default function AdminWorkspace({session,profile,onSignOut}:{session:Sess
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm text-slate-400">{current.hint}</p><p className="mt-1 text-xs text-slate-600">Signed in as {profile.email||session.user.email}</p></div>{section!=='overview'&&<div className="flex items-center gap-2"><div className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input className={cx(inputClass,'w-56 pl-9')} placeholder="Search this page…" value={search} onChange={e=>setSearch(e.target.value)}/></div>{headingAction}</div>}</div>
           {loading?<div className="flex items-center justify-center gap-3 py-24 text-sm text-slate-500"><Loader2 className="animate-spin" size={18}/> Loading live data…</div>:null}
           {!loading&&section==='overview'&&<Overview stats={stats} onNavigate={setSection}/>}
+          {!loading&&section==='analytics'&&<AnalyticsPage/>}
           {!loading&&section==='content'&&<ContentPage rows={filtered} onEdit={r=>open('content',r)}/>}
           {!loading&&section==='blog'&&<BlogPage rows={filtered} onEdit={r=>open('blog',r)} onPublish={r=>run(()=>rpc('admin_set_post_published',{p_post_id:r.id,p_publish:r.status!=='published',p_reason:'Admin console'}),'Article status updated.')}/>}
           {!loading&&section==='media'&&<MediaPage rows={filtered} onEdit={r=>open('media',r)} onStatus={r=>run(()=>rpc('admin_set_media_status',{p_id:r.id,p_status:r.status==='published'?'archived':'published'}),'Media status updated.')}/>}
