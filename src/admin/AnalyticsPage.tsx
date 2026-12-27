@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Activity, ArrowDownToLine, Eye, Globe2, Monitor, RefreshCw, Smartphone, Tablet, Users } from 'lucide-react'
+import { Activity, ArrowDownToLine, Eye, Globe2, Monitor, RefreshCw, Smartphone, Tablet, Users, type LucideIcon } from 'lucide-react'
 import { adminSupabase } from './lib/supabase'
 
 type RangeKey = '24h' | '7d' | '30d'
@@ -33,7 +33,7 @@ const ranges: { key: RangeKey; label: string; ms: number }[] = [
 const number = (value: unknown) => (Number(value) || 0).toLocaleString()
 const shortTime = (value: string) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
-function Metric({ label, value, detail, icon: Icon }: { label: string; value: number; detail: string; icon: typeof Eye }) {
+function Metric({ label, value, detail, icon: Icon }: { label: string; value: number; detail: string; icon: LucideIcon }) {
   return <div className="rounded-2xl border border-white/[.08] bg-[#101725] p-5">
     <div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-400">{label}</span><span className="rounded-xl bg-sky-400/10 p-2.5 text-sky-300"><Icon size={18}/></span></div>
     <div className="mt-4 text-3xl font-bold tracking-tight text-white">{number(value)}</div>
