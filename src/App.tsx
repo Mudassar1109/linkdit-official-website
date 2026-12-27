@@ -64,7 +64,9 @@ const VALID_PAGES: PageId[] = [
 const AdminApp = React.lazy(() => import('./admin/AdminApp'));
 
 function isAdminPath(): boolean {
-  return /^\/admin(\/|$)/.test(window.location.pathname);
+  // The dedicated admin hostname serves the private console at its root.
+  // Keep /admin available on the main website for backwards compatibility.
+  return window.location.hostname === 'admin.typodocs.online' || /^\/admin(\/|$)/.test(window.location.pathname);
 }
 
 function PublicSite() {
