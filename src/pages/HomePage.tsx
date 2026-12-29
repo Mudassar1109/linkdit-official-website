@@ -1,6 +1,6 @@
 import React from 'react';
 import { ReviewsSection } from '../components/ReviewsSection';
-import { motion } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import { PageId } from '../types';
 import { DOWNLOAD_FILE_SIZE, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
 import { CURRENT_VERSION } from '../config';
@@ -137,7 +137,8 @@ const showcaseCards = [
 
 export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }) => {
   return (
-    <div className="font-sans typodocs-home">
+    <MotionConfig reducedMotion="user">
+      <div className="font-sans typodocs-home">
       {/* ============================ HERO ============================ */}
       {/* Full-bleed deep-navy aurora band with purple + blue ambient light */}
       <section className="relative overflow-hidden bg-ink-950 text-white">
@@ -631,6 +632,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           </div>
         </motion.div>
       </section>
-    </div>
+      </div>
+    </MotionConfig>
   );
 };
