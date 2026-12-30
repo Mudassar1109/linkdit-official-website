@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { SEOHead } from './components/SEOHead';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { AuthHeader, AuthFooter } from './components/AuthChrome';
 import { SearchModal } from './components/SearchModal';
 
 import { HomePage } from './pages/HomePage';
@@ -61,6 +62,7 @@ function PublicSite() {
   const [selectedScreenshotId, setSelectedScreenshotId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('view'));
   const [selectedDocId, setSelectedDocId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('article'));
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const authPage = ['sign-in', 'sign-up', 'forgot-password', 'reset-password', 'verify-email'].includes(currentPage);
 
   // Global keyboard shortcut listener for Ctrl + K / Cmd + K
   useEffect(() => {
@@ -126,14 +128,14 @@ function PublicSite() {
           <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[120] focus:bg-surface focus:text-fg focus:p-3 focus:rounded-lg">Skip to main content</a>
 
           {/* Sticky Global Navigation Bar */}
-          <Header
+          {authPage ? <AuthHeader /> : <Header
             currentPage={currentPage}
             navigate={navigate}
             onOpenSearch={() => setSearchModalOpen(true)}
-          />
+          />}
 
           {/* Main Route Content Viewport */}
-          <main id="main-content" tabIndex={-1} key={currentPage} className="flex-1 min-w-0">
+          <main id="main-content" tabIndex={-1} key={currentPage} className={authPage ? "flex-1 min-w-0 flex flex-col" : "flex-1 min-w-0"}>
             <RouteErrorBoundary><Suspense fallback={<div role="status" className="container-narrow py-20">Loading page…</div>}>
             {currentPage === 'home' && (
               <HomePage navigate={navigate} onOpenScreenshot={handleOpenScreenshot} />
@@ -193,7 +195,7 @@ function PublicSite() {
           </main>
 
           {/* Global Footer */}
-          <Footer navigate={navigate} currentPage={currentPage} />
+          {authPage ? <AuthFooter /> : <Footer navigate={navigate} currentPage={currentPage} />}
 
           {/* Search Modal */}
           <SearchModal

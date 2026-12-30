@@ -74,3 +74,15 @@ test('responsive screenshot variants are present in the production output', () =
     }
   }
 });
+
+test('public account forms keep Google/email sign-in without GitHub OAuth', () => {
+  const authPages = readFileSync('src/pages/AuthPages.tsx', 'utf8');
+  const provider = readFileSync('src/lib/auth/AuthProvider.tsx', 'utf8');
+  assert.doesNotMatch(authPages, /GitHub|signInWithGithub/i);
+  assert.doesNotMatch(provider, /signInWithGithub|provider:\s*['"]github['"]/i);
+  assert.match(provider, /provider:\s*['"]google['"]/);
+  assert.match(provider, /signInWithPassword/);
+  assert.match(authPages, /autoComplete="current-password"/);
+  assert.match(authPages, /aria-label=\{visible \? 'Hide password' : 'Show password'\}/);
+  assert.match(authPages, /navigate\('forgot-password'\)/);
+});

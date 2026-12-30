@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { PageId } from '../types';
-import { PRODUCT_NAME } from '../data/websiteData';
 import { useAuth } from '../lib/auth/AuthProvider';
 import {
-  AlertCircle,
   ArrowRight,
-  CheckCircle2,
-  Github,
+  CreditCard,
+  Eye,
+  EyeOff,
+  ShieldCheck,
   Loader2,
   Lock,
   Mail,
@@ -18,9 +18,9 @@ interface AuthPageProps {
 }
 
 const inputClass =
-  'w-full input-base input-focus input-with-icon';
+  'w-full input-base input-focus input-with-icon auth-input';
 
-const labelClass = 'label-base';
+const labelClass = 'auth-label';
 
 const GoogleIcon = () => (
   <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -50,33 +50,42 @@ const AuthShell: React.FC<{
   children: React.ReactNode;
   footer?: React.ReactNode;
 }> = ({ eyebrow, title, subtitle, children, footer }) => (
-  <div className="font-sans">
-    <div className="relative mx-auto flex max-w-md flex-col px-4 py-14 sm:py-20">
-      {/* Quiet violet glow behind the auth card */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-8 -z-10 h-72 w-[36rem] max-w-none -translate-x-1/2 rounded-full bg-violet-500/15 blur-3xl"
-      />
-      <div className="card-base card-elevated relative overflow-hidden p-6 sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1.5 gradient-violet"
-        />
-        <div className="mb-6 space-y-2">
-          <span className="eyebrow text-fg-accent">
-            {eyebrow}
-          </span>
-          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink dark:text-paper">{title}</h1>
-          <p className="text-sm leading-relaxed text-ink-soft dark:text-paper/65">{subtitle}</p>
+  <div className="auth-layout">
+    <div className="auth-frame">
+      <aside className="auth-aside" aria-label="About your TypoDocs account">
+        <div className="auth-aside-content">
+          <img src="/images/software/optimized/icon-96.webp" width="52" height="52" alt="" className="auth-aside-logo" />
+          <h2>Your writing.<br />Your account.</h2>
+          <p>Manage your TypoDocs subscription in one place, while keeping your documents on your own device.</p>
+          <div className="auth-benefits">
+            <div className="auth-benefit">
+              <span className="auth-benefit-icon"><CreditCard aria-hidden="true" size={20} /></span>
+              <div><strong>Subscription & billing</strong><span>Manage your Pro plan and account details.</span></div>
+            </div>
+            <div className="auth-benefit">
+              <span className="auth-benefit-icon"><ShieldCheck aria-hidden="true" size={20} /></span>
+              <div><strong>Local-first by design</strong><span>Your desktop documents stay on your computer.</span></div>
+            </div>
+          </div>
         </div>
-        {children}
-      </div>
-      {footer && <div className="mt-5 text-center text-xs text-ink-soft dark:text-paper/60">{footer}</div>}
-      <p className="mt-6 text-center text-[11px] leading-relaxed text-ink-mute dark:text-paper/45">
-        Free plan needs no account. Signing in is only required for Pro subscription and billing
-        management. {PRODUCT_NAME} never stores your documents in the cloud.
-      </p>
+        <div className="auth-aside-bottom">
+          <p>Only here to write? No account is needed for the Free plan.</p>
+          <a href="/download">Download TypoDocs <ArrowRight size={16} aria-hidden="true" /></a>
+        </div>
+      </aside>
+      <section className="auth-form-panel" aria-labelledby="auth-title">
+        <div className="auth-form-inner">
+          <div className="auth-form-intro">
+            <span className="auth-eyebrow">{eyebrow}</span>
+            <h1 id="auth-title">{title}</h1>
+            <p>{subtitle}</p>
+          </div>
+          {children}
+          {footer && <div className="auth-switch">{footer}</div>}
+        </div>
+      </section>
     </div>
+    <p className="auth-mobile-note">The Free plan needs no account. <a href="/download">Download TypoDocs</a></p>
   </div>
 );
 
@@ -95,19 +104,52 @@ const FormMessage: React.FC<{ tone: 'error' | 'success' | 'info'; children: Reac
   return <div role="status" className="form-message-info">{children}</div>;
 };
 
-const Spinner: React.FC = () => <Loader2 className="h-4 w-4 animate-spin" />;
+const Spinner: React.FC = () => <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />;
+
+function GoogleSignIn({ disabled, pending, onClick, label }: {
+  disabled: boolean; pending: boolean; onClick: () => void; label: string;
+}) {
+  return (
+    <>
+      <button type="button" disabled={disabled} onClick={onClick} className="auth-google">
+        {pending ? <Spinner /> : <GoogleIcon />}
+        {pending ? 'Connecting to Google…' : label}
+      </button>
+      <div className="auth-divider"><span>or use email</span></div>
+    </>
+  );
+}
+
+function PasswordInput({ id, value, onChange, autoComplete, describedBy }: {
+  id: string; value: string; onChange: (value: string) => void;
+  autoComplete: 'current-password' | 'new-password'; describedBy?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="auth-password-wrap">
+      <Lock aria-hidden="true" className="auth-field-icon" size={18} />
+      <input id={id} type={visible ? 'text' : 'password'} autoComplete={autoComplete} value={value}
+        onChange={(event) => onChange(event.target.value)} className={inputClass + ' auth-password'}
+        aria-describedby={describedBy} required />
+      <button type="button" className="auth-password-toggle" onClick={() => setVisible(!visible)}
+        aria-label={visible ? 'Hide password' : 'Show password'} aria-controls={id}>
+        {visible ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
 
 function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
 export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
-  const { configured, user, signIn, signInWithGoogle, signInWithGithub } = useAuth();
+  const { configured, initializing, user, signIn, signInWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [oauthSubmitting, setOauthSubmitting] = useState<'google' | 'github' | null>(null);
+  const [oauthSubmitting, setOauthSubmitting] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -123,17 +165,9 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
 
   const handleGoogle = async () => {
     setError(null);
-    setOauthSubmitting('google');
+    setOauthSubmitting(true);
     const result = await signInWithGoogle();
-    setOauthSubmitting(null);
-    if (result.error) setError(result.error);
-  };
-
-  const handleGithub = async () => {
-    setError(null);
-    setOauthSubmitting('github');
-    const result = await signInWithGithub();
-    setOauthSubmitting(null);
+    setOauthSubmitting(false);
     if (result.error) setError(result.error);
   };
 
@@ -141,6 +175,14 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
     return (
       <AuthShell eyebrow="Account" title="Sign in" subtitle="Access your TypoDocs subscription and billing.">
         <NotConfiguredNotice />
+      </AuthShell>
+    );
+  }
+
+  if (initializing) {
+    return (
+      <AuthShell eyebrow="Account" title="Welcome back" subtitle="Checking your account session…">
+        <div role="status" className="flex items-center gap-2 text-sm"><Spinner /> Loading account…</div>
       </AuthShell>
     );
   }
@@ -163,12 +205,12 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
   return (
     <AuthShell
       eyebrow="Account"
-      title="Sign in"
-      subtitle="Access your TypoDocs subscription and billing."
+      title="Welcome back"
+      subtitle="Sign in to manage your TypoDocs account and subscription."
       footer={
         <>
-          New here?{' '}
-          <button type="button" onClick={() => navigate('sign-up')} className="font-semibold text-fg-accent hover:underline">
+          New to TypoDocs?{' '}
+          <button type="button" onClick={() => navigate('sign-up')} className="auth-link">
             Create an account
           </button>
         </>
@@ -176,24 +218,7 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
     >
       <div className="space-y-4">
         {error && <FormMessage tone="error">{error}</FormMessage>}
-        <div className="grid gap-2 sm:grid-cols-2">
-          <button type="button" disabled={oauthSubmitting !== null} onClick={handleGoogle} className="btn-secondary w-full">
-            {oauthSubmitting === 'google' ? <Spinner /> : <GoogleIcon />}
-            Continue with Google
-          </button>
-          <button type="button" disabled={oauthSubmitting !== null} onClick={handleGithub} className="btn-secondary w-full">
-            {oauthSubmitting === 'github' ? <Spinner /> : <Github className="h-4 w-4" />}
-            Continue with GitHub
-          </button>
-        </div>
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full divider" />
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="bg-surface px-2 text-ink-mute dark:bg-ink-850 dark:text-paper/50">or</span>
-          </div>
-        </div>
+        <GoogleSignIn disabled={submitting || oauthSubmitting} pending={oauthSubmitting} onClick={handleGoogle} label="Continue with Google" />
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
             <label htmlFor="signin-email" className={labelClass}>Email</label>
@@ -217,27 +242,16 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
               <button
                 type="button"
                 onClick={() => navigate('forgot-password')}
-                className="text-[11px] font-semibold text-fg-accent hover:underline"
+                className="auth-link text-sm"
               >
                 Forgot password?
               </button>
             </div>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-mute dark:text-paper/40" />
-              <input
-                id="signin-password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={inputClass}
-                required
-              />
-            </div>
+            <PasswordInput id="signin-password" value={password} onChange={setPassword} autoComplete="current-password" />
           </div>
-          <button type="submit" disabled={submitting || oauthSubmitting !== null} className="btn-primary btn-lg">
+          <button type="submit" disabled={submitting || oauthSubmitting} className="auth-submit">
             {submitting ? <Spinner /> : null}
-            {submitting ? 'Signing in…' : 'Sign in with email'}
+            {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
       </div>
@@ -246,7 +260,7 @@ export const SignInPage: React.FC<AuthPageProps> = ({ navigate }) => {
 };
 
 export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
-  const { configured, signUp, signInWithGoogle, signInWithGithub } = useAuth();
+  const { configured, signUp, signInWithGoogle } = useAuth();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -254,7 +268,7 @@ export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
-  const [oauthSubmitting, setOauthSubmitting] = useState<'google' | 'github' | null>(null);
+  const [oauthSubmitting, setOauthSubmitting] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -278,17 +292,9 @@ export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
 
   const handleGoogle = async () => {
     setError(null);
-    setOauthSubmitting('google');
+    setOauthSubmitting(true);
     const result = await signInWithGoogle();
-    setOauthSubmitting(null);
-    if (result.error) setError(result.error);
-  };
-
-  const handleGithub = async () => {
-    setError(null);
-    setOauthSubmitting('github');
-    const result = await signInWithGithub();
-    setOauthSubmitting(null);
+    setOauthSubmitting(false);
     if (result.error) setError(result.error);
   };
 
@@ -326,12 +332,12 @@ export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
   return (
     <AuthShell
       eyebrow="Account"
-      title="Create an account"
-      subtitle="An account is only needed for Pro subscription and billing."
+      title="Create your account"
+      subtitle="Get access to your TypoDocs account and Pro subscription settings."
       footer={
         <>
           Already have an account?{' '}
-          <button type="button" onClick={() => navigate('sign-in')} className="font-semibold text-fg-accent hover:underline">
+          <button type="button" onClick={() => navigate('sign-in')} className="auth-link">
             Sign in
           </button>
         </>
@@ -339,24 +345,7 @@ export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
     >
       <div className="space-y-4">
         {error && <FormMessage tone="error">{error}</FormMessage>}
-        <div className="grid gap-2 sm:grid-cols-2">
-          <button type="button" disabled={oauthSubmitting !== null} onClick={handleGoogle} className="btn-secondary w-full">
-            {oauthSubmitting === 'google' ? <Spinner /> : <GoogleIcon />}
-            Sign up with Google
-          </button>
-          <button type="button" disabled={oauthSubmitting !== null} onClick={handleGithub} className="btn-secondary w-full">
-            {oauthSubmitting === 'github' ? <Spinner /> : <Github className="h-4 w-4" />}
-            Sign up with GitHub
-          </button>
-        </div>
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full divider" />
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="bg-surface px-2 text-ink-mute dark:bg-ink-850 dark:text-paper/50">or</span>
-          </div>
-        </div>
+        <GoogleSignIn disabled={submitting || oauthSubmitting} pending={oauthSubmitting} onClick={handleGoogle} label="Sign up with Google" />
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
             <label htmlFor="signup-name" className={labelClass}>Display name (optional)</label>
@@ -392,32 +381,16 @@ export const SignUpPage: React.FC<AuthPageProps> = ({ navigate }) => {
           </div>
           <div className="space-y-1.5">
             <label htmlFor="signup-password" className={labelClass}>Password</label>
-            <input
-              id="signup-password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={inputClass.replace('input-with-icon', '')}
-              required
-            />
-            <p className="text-[11px] text-ink-mute dark:text-paper/45">
+            <PasswordInput id="signup-password" value={password} onChange={setPassword} autoComplete="new-password" describedBy="signup-password-hint" />
+            <p id="signup-password-hint" className="auth-hint">
               At least 12 characters with upper-case, lower-case letters and a number.
             </p>
           </div>
           <div className="space-y-1.5">
             <label htmlFor="signup-confirm" className={labelClass}>Confirm password</label>
-            <input
-              id="signup-confirm"
-              type="password"
-              autoComplete="new-password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              className={inputClass.replace('input-with-icon', '')}
-              required
-            />
+            <PasswordInput id="signup-confirm" value={confirm} onChange={setConfirm} autoComplete="new-password" />
           </div>
-          <button type="submit" disabled={submitting || oauthSubmitting !== null} className="btn-primary btn-lg">
+          <button type="submit" disabled={submitting || oauthSubmitting} className="auth-submit">
             {submitting ? <Spinner /> : null}
             {submitting ? 'Creating account…' : 'Create account with email'}
           </button>
@@ -459,7 +432,7 @@ export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ navigate }) => {
       title="Reset password"
       subtitle="If an account exists for that address, we will send a secure reset link."
       footer={
-        <button type="button" onClick={() => navigate('sign-in')} className="font-semibold text-fg-accent hover:underline">
+        <button type="button" onClick={() => navigate('sign-in')} className="auth-link">
           Back to sign in
         </button>
       }
@@ -488,7 +461,7 @@ export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ navigate }) => {
               />
             </div>
           </div>
-          <button type="submit" disabled={submitting} className="btn-primary btn-lg">
+          <button type="submit" disabled={submitting} className="auth-submit">
             {submitting ? <Spinner /> : null}
             {submitting ? 'Sending…' : 'Send reset link'}
           </button>
@@ -574,30 +547,14 @@ export const ResetPasswordPage: React.FC<AuthPageProps> = ({ navigate }) => {
         {error && <FormMessage tone="error">{error}</FormMessage>}
         <div className="space-y-1.5">
           <label htmlFor="reset-password" className={labelClass}>New password</label>
-          <input
-            id="reset-password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className={inputClass.replace('input-with-icon', '')}
-            required
-          />
-          <p className="text-[11px] text-ink-mute dark:text-paper/45">At least 12 characters.</p>
+          <PasswordInput id="reset-password" value={password} onChange={setPassword} autoComplete="new-password" describedBy="reset-password-hint" />
+          <p id="reset-password-hint" className="auth-hint">At least 12 characters.</p>
         </div>
         <div className="space-y-1.5">
           <label htmlFor="reset-confirm" className={labelClass}>Confirm new password</label>
-          <input
-            id="reset-confirm"
-            type="password"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            className={inputClass.replace('input-with-icon', '')}
-            required
-          />
+          <PasswordInput id="reset-confirm" value={confirm} onChange={setConfirm} autoComplete="new-password" />
         </div>
-        <button type="submit" disabled={submitting} className="btn-primary btn-lg">
+        <button type="submit" disabled={submitting} className="auth-submit">
           {submitting ? <Spinner /> : null}
           {submitting ? 'Updating…' : 'Update password'}
         </button>
@@ -637,7 +594,7 @@ export const VerifyEmailPage: React.FC<AuthPageProps> = ({ navigate }) => {
           : 'Email verification is required before you can sign in.'
       }
       footer={
-        <button type="button" onClick={() => navigate('sign-in')} className="font-semibold text-fg-accent hover:underline">
+        <button type="button" onClick={() => navigate('sign-in')} className="auth-link">
           Back to sign in
         </button>
       }
@@ -675,7 +632,7 @@ export const VerifyEmailPage: React.FC<AuthPageProps> = ({ navigate }) => {
               required
             />
           </div>
-          <button type="submit" disabled={submitting} className="btn-primary btn-lg">
+          <button type="submit" disabled={submitting} className="auth-submit">
             {submitting ? <Spinner /> : null}
             {submitting ? 'Sending…' : 'Resend verification email'}
           </button>
