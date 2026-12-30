@@ -66,7 +66,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
         />
         <div className="container-site relative grid items-center gap-8 py-14 sm:py-16 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-3">
-            <p className="eyebrow text-zinc-500">{TAGLINE}</p>
+            <p className="eyebrow text-zinc-400">{TAGLINE}</p>
             <h2 className="max-w-xl text-3xl leading-[1.05] tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">
               Your words deserve a desk of their own.
             </h2>
@@ -94,13 +94,13 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
         <div className="col-span-2 space-y-5">
           <div className="flex items-center gap-3">
             <img
-              src="/icon-128.png?v=20261025"
+              src="/images/software/optimized/icon-96.webp" width={96} height={96}
               alt=""
               className="h-10 w-10 rounded-xl object-contain shadow-sm ring-1 ring-white/15"
             />
             <div>
               <div className="font-display text-[16px] font-bold tracking-tight text-white">{PRODUCT_NAME}</div>
-              <div className="font-mono text-[10px] text-zinc-500">{CURRENT_VERSION_LABEL} · Windows 10/11</div>
+              <div className="font-mono text-[10px] text-zinc-400">{CURRENT_VERSION_LABEL} · Windows 10/11</div>
             </div>
           </div>
           <p className="max-w-xs text-[13px] leading-relaxed text-zinc-400">
@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
 
         {columns.map((col) => (
           <div key={col.title} className="space-y-4">
-            <h4 className="eyebrow text-zinc-500">{col.title}</h4>
+            <h3 className="eyebrow text-zinc-400">{col.title}</h3>
             <ul className="space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.id}>
@@ -162,7 +162,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
 
       {/* Bottom bar */}
       <div className="border-t border-white/[0.06]">
-        <div className="container-site flex flex-col items-center justify-between gap-2.5 py-6 text-xs text-zinc-500 sm:flex-row">
+        <div className="container-site flex flex-col items-center justify-between gap-2.5 py-6 text-xs text-zinc-400 sm:flex-row">
           <span>© {new Date().getFullYear()} TypoDocs. All rights reserved.</span>
           <div className="flex items-center gap-5">
             <a href="/privacy" onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('privacy'); } }} className="transition-colors hover:text-zinc-300">

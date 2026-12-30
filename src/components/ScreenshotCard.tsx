@@ -1,3 +1,4 @@
+import { ResponsiveScreenshot } from './ResponsiveScreenshot';
 import React from 'react';
 import { ScreenshotItem } from '../types';
 import { Maximize2, FileText } from 'lucide-react';
@@ -31,7 +32,7 @@ export const ScreenshotCard: React.FC<ScreenshotCardProps> = ({ screenshot, onCl
 
       {/* Product screenshot */}
       <div className="bg-surface-scene overflow-hidden p-2">
-        <img src={screenshot.imageSrc} alt={screenshot.title} loading="lazy" decoding="async" className="h-auto max-h-72 w-full object-contain object-center" />
+        <ResponsiveScreenshot src={screenshot.imageSrc} alt={screenshot.title} loading="lazy" decoding="async" className="h-auto max-h-72 w-full object-contain object-center" />
       </div>
 
       {/* Footer */}

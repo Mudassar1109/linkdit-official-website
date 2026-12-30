@@ -39,15 +39,36 @@ function startPublicTags(): void {
     page_location: window.location.origin + window.location.pathname,
     page_referrer: safeReferrer(),
   });
-  const ga = document.createElement('script');
-  ga.async = true;
-  ga.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-  document.head.appendChild(ga);
-  const ads = document.createElement('script');
-  ads.async = true;
-  ads.crossOrigin = 'anonymous';
-  ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1263200630770723';
-  document.head.appendChild(ads);
+  // Keep analytics events queued immediately, but load the remote script
+  // only after initial rendering. First-party analytics remains independent.
+  const loadAnalytics = () => {
+    if (!canTrack() || isIsolatedPage(pageFromPath(window.location.pathname))) return;
+    const ga = document.createElement('script');
+    ga.async = true;
+    ga.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+    document.head.appendChild(ga);
+  };
+  const afterPaint = () => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(loadAnalytics, { timeout: 2500 });
+    else setTimeout(loadAnalytics, 1000);
+  };
+  if (document.readyState === 'complete') afterPaint();
+  else window.addEventListener('load', afterPaint, { once: true });
+
+  // Auto ads are non-essential for reading the first viewport. Load when
+  // the visitor first engages with a public page rather than competing
+  // with the initial render (or a password/billing flow).
+  const interactions = ['pointerdown', 'keydown', 'scroll'] as const;
+  const loadAds = () => {
+    for (const event of interactions) window.removeEventListener(event, loadAds);
+    if (!canTrack() || isIsolatedPage(pageFromPath(window.location.pathname))) return;
+    const ads = document.createElement('script');
+    ads.async = true;
+    ads.crossOrigin = 'anonymous';
+    ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1263200630770723';
+    document.head.appendChild(ads);
+  };
+  for (const event of interactions) window.addEventListener(event, loadAds, { passive: true, once: true });
 }
 
 type AnalyticsEvent = 'page_view' | 'cta_click' | 'download_installer'

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ReviewsSection } from '../components/ReviewsSection';
-import { motion, useReducedMotion } from 'motion/react';
+import { ResponsiveScreenshot } from '../components/ResponsiveScreenshot';
 import { PageId } from '../types';
 import { DOWNLOAD_FILE_SIZE, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
 import { CURRENT_VERSION } from '../config';
@@ -136,7 +136,6 @@ const showcaseCards = [
 /* ------------------------------------------------------------------ */
 
 export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }) => {
-  const reducedMotion = useReducedMotion();
   return (
     <div className="font-sans typodocs-home">
       {/* ============================ HERO ============================ */}
@@ -161,10 +160,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
 
         <div className="container-site relative grid items-center gap-14 pb-20 pt-16 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-24 lg:pt-24">
           {/* Copy column */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          <div
             className="max-w-2xl space-y-7 text-left"
           >
             {/* Latest release badge */}
@@ -223,20 +219,15 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 </span>
               ))}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Animated full-frame product preview */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 28, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          {/* Full-frame product preview */}
+          <div
             className="relative"
           >
             <div aria-hidden="true" className="aurora-ring pointer-events-none absolute -inset-10 -z-10 opacity-80 sm:opacity-100" />
             <div aria-hidden="true" className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-violet-600/20 blur-2xl" />
-            <motion.div
-              animate={reducedMotion ? { y: 0, rotateZ: 0 } : { y: [0, -8, 0], rotateZ: [0, 0.25, 0] }}
-              transition={{ duration: 7, repeat: reducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
+            <div
               className="mx-auto w-full max-w-none overflow-hidden rounded-2xl border border-white/15 bg-[#0a0d24] p-1.5 shadow-card-elevated"
             >
               <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
@@ -253,7 +244,9 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 className="block w-full cursor-zoom-in rounded-b-xl bg-[#eef2f8] p-1"
                 aria-label="Open the full-size TypoDocs editor screenshot"
               >
-                <img
+                <ResponsiveScreenshot
+                  sizes="(max-width: 1023px) 90vw, 48vw"
+                  fetchPriority="high"
                   src="/images/software/01-editor-workspace.png"
                   alt="Full TypoDocs editor workspace screenshot"
                   className="block h-auto max-h-[78vh] w-full object-contain object-center"
@@ -261,9 +254,9 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                   decoding="async"
                 />
               </button>
-            </motion.div>
+            </div>
             <p className="mt-5 text-center font-mono text-[11px] text-zinc-500">Click the preview to open the full-size view</p>
-          </motion.div>
+          </div>
         </div>
 
         {/* Marquee trust strip */}
@@ -288,13 +281,9 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             Built on technologies you already trust
           </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {trustTechnologies.map((t, i) => (
-              <motion.div
+            {trustTechnologies.map((t) => (
+              <div
                 key={t.name}
-                initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.05, duration: 0.45 }}
                 className="group flex min-w-0 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-3 transition-all hover:border-accent/40 hover:shadow-card-hover dark:border-line-dark dark:bg-ink-850/60"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl gradient-violet text-white shadow-glow opacity-90 transition-opacity group-hover:opacity-100">
@@ -304,7 +293,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                   <span className="block truncate text-[12px] font-semibold text-ink dark:text-paper">{t.name}</span>
                   <span className="block truncate text-[10.5px] text-ink-mute dark:text-zinc-500">{t.detail}</span>
                 </span>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -313,13 +302,9 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
       {/* ========================= STAT BAND ========================== */}
       <section className="border-b border-line dark:border-line-dark">
         <div className="container-site grid grid-cols-2 gap-x-6 gap-y-8 py-12 lg:grid-cols-4 sm:py-14">
-          {stats.map((s, i) => (
-            <motion.div
+          {stats.map((s) => (
+            <div
               key={s.label}
-              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.06, duration: 0.5 }}
               className="min-w-0 space-y-1.5 border-l-2 border-line pl-5 dark:border-line-dark"
             >
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -329,7 +314,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 <span className="font-mono text-[11px] uppercase tracking-wider text-ink-mute dark:text-zinc-500">{s.label}</span>
               </div>
               <p className="max-w-[220px] text-xs leading-relaxed text-ink-soft dark:text-zinc-400">{s.detail}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
@@ -361,13 +346,9 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {featureCards.map((card, i) => (
-              <motion.article
+            {featureCards.map((card) => (
+              <article
                 key={card.title}
-                initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.07, duration: 0.5 }}
                 className="card-base card-hover group relative flex flex-col space-y-3.5 overflow-hidden p-6"
               >
                 <div
@@ -379,7 +360,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 </span>
                 <h3 className="relative text-[15px] font-bold tracking-tight text-ink dark:text-paper">{card.title}</h3>
                 <p className="relative text-[13px] leading-relaxed text-ink-soft dark:text-zinc-400">{card.desc}</p>
-              </motion.article>
+              </article>
             ))}
           </div>
         </div>
@@ -399,11 +380,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           </div>
 
           {/* Large product preview */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          <div
             className="group relative"
           >
             <div
@@ -421,7 +398,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                   {showcaseFeatures[0].kicker} — readme.md
                 </span>
               </div>
-              <img
+              <ResponsiveScreenshot
+                sizes="(max-width: 1023px) 90vw, 85vw"
                 src={showcaseFeatures[0].image}
                 alt={showcaseFeatures[0].alt}
                 loading="lazy"
@@ -430,17 +408,13 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 className="h-auto w-full cursor-zoom-in bg-[#eef2f8] object-contain object-center"
               />
             </div>
-          </motion.div>
+          </div>
 
           {/* Feature descriptions with real thumbnails */}
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {showcaseCards.map((card, i) => (
-              <motion.article
+              <article
                 key={card.title}
-                initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08, duration: 0.5 }}
                 className="card-base card-hover group overflow-hidden"
               >
                 <button
@@ -448,7 +422,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                   className="relative block w-full cursor-zoom-in border-b border-line dark:border-line-dark"
                   aria-label={`Open ${card.title} screenshot`}
                 >
-                  <img
+                  <ResponsiveScreenshot
                     src={card.image}
                     alt={card.alt}
                     loading="lazy"
@@ -465,7 +439,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                   </h3>
                   <p className="text-[13px] leading-relaxed text-ink-soft dark:text-zinc-400">{card.desc}</p>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
 
@@ -494,11 +468,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
       <section className="border-b border-line dark:border-line-dark">
         <div className="container-site grid gap-4 py-16 sm:py-20 lg:grid-cols-2">
           {/* Privacy — dark glass card */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55 }}
+          <div
             className="relative overflow-hidden rounded-3xl border border-white/10 bg-ink-950 p-8 shadow-card-elevated sm:p-10"
           >
             <div
@@ -534,14 +504,10 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 Get the free editor
               </button>
             </div>
-          </motion.div>
+          </div>
 
           {/* Pro — gradient card */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, delay: 0.08 }}
+          <div
             className="gradient-violet relative overflow-hidden rounded-3xl p-8 shadow-card-elevated sm:p-10"
           >
             <div
@@ -577,17 +543,13 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ========================= FINAL CTA =========================== */}
       <section className="container-site py-16 sm:py-24">
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+        <div
           className="relative overflow-hidden rounded-[2rem] border border-line bg-paper-2/60 px-6 py-16 text-center sm:px-12 sm:py-24 dark:border-line-dark dark:bg-ink-900/60"
         >
           <div aria-hidden="true" className="hero-mesh pointer-events-none absolute inset-0" />
@@ -630,7 +592,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </section>
     </div>
   );

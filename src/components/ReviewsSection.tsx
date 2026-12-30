@@ -1,6 +1,5 @@
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { ArrowDown, LoaderCircle, MessageSquareText, PenLine, Send, Star, X } from 'lucide-react';
-import { motion } from 'motion/react';
 
 interface ReviewItem {
   id: string;
@@ -28,7 +27,7 @@ const EMPTY_SUMMARY: ReviewSummary = {
 
 function Stars({ value, label }: { value: number; label?: string }) {
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={label ?? `${value} out of 5 stars`}>
+    <span role="img" className="inline-flex items-center gap-0.5" aria-label={label ?? `${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((star) => (
         <Star
           key={star}
@@ -278,13 +277,9 @@ export const ReviewsSection: React.FC = () => {
           {summary.reviews.length > 0 ? (
             <>
             <div id="customer-review-list" className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface dark:divide-line-dark dark:border-line-dark dark:bg-ink-850/60">
-              {visibleReviews.map((item, index) => (
-                <motion.article
+              {visibleReviews.map((item) => (
+                <article
                   key={item.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.04, duration: 0.3 }}
                   className="p-5 sm:p-7 lg:p-8"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4">
@@ -292,7 +287,7 @@ export const ReviewsSection: React.FC = () => {
                     <Stars value={item.rating} />
                   </div>
                   <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft sm:text-base dark:text-zinc-300">{item.review}</p>
-                </motion.article>
+                </article>
               ))}
             </div>
             {!showAllReviews && summary.reviews.length > 4 && (

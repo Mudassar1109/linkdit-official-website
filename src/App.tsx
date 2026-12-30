@@ -133,7 +133,7 @@ function PublicSite() {
           />
 
           {/* Main Route Content Viewport */}
-          <main id="main-content" tabIndex={-1} key={currentPage} className="flex-1 min-w-0 animate-kd-fade-in">
+          <main id="main-content" tabIndex={-1} key={currentPage} className="flex-1 min-w-0">
             <RouteErrorBoundary><Suspense fallback={<div role="status" className="container-narrow py-20">Loading page…</div>}>
             {currentPage === 'home' && (
               <HomePage navigate={navigate} onOpenScreenshot={handleOpenScreenshot} />

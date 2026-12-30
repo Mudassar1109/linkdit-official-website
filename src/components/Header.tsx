@@ -96,10 +96,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
       {/* Announcement strip */}
       {bannerVisible && (
         <div className="gradient-violet text-white">
-          <div className="container-site relative flex h-9 items-center justify-center gap-3 pr-10 text-[12.5px] font-medium">
+          <div className="container-site relative flex h-9 items-center justify-center gap-3 pr-12 text-[12.5px] font-medium">
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <p className="min-w-0 flex-1 truncate">
-              TypoDocs {CURRENT_VERSION_LABEL} is out — now available — {DOWNLOAD_FILE_SIZE} Windows installer.
+              TypoDocs {CURRENT_VERSION_LABEL} is now available — {DOWNLOAD_FILE_SIZE} Windows installer.
             </p>
             <a
               href="/release-notes"
@@ -112,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
             <button
               onClick={() => setBannerVisible(false)}
               aria-label="Dismiss announcement"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 transition-colors hover:bg-white/20"
+              className="absolute right-2 inset-y-0 flex w-9 items-center justify-center rounded-full transition-colors hover:bg-white/20"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -132,7 +132,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
           >
             <span className="relative">
               <img
-                src="/icon-128.png?v=20261025"
+                src="/images/software/optimized/icon-96.webp" width={96} height={96}
                 alt=""
                 className="h-9 w-9 rounded-xl object-contain shadow-sm ring-1 ring-line transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105 dark:ring-line-dark"
               />
@@ -313,7 +313,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
             {/* Drawer header */}
             <div className="flex items-center justify-between border-b border-line px-6 py-5 dark:border-line-dark">
               <div className="flex items-center gap-2.5">
-                <img src="/icon-128.png?v=20261025" alt="" className="h-8 w-8 rounded-xl object-contain ring-1 ring-line dark:ring-line-dark" />
+                <img src="/images/software/optimized/icon-96.webp" width={96} height={96} alt="" className="h-8 w-8 rounded-xl object-contain ring-1 ring-line dark:ring-line-dark" />
                 <span className="font-display text-[16px] font-bold tracking-tight text-ink dark:text-paper">TypoDocs</span>
               </div>
               <button

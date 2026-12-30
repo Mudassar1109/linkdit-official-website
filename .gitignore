@@ -9,3 +9,5 @@ coverage/
 
 .vercel
 
+# Generated from original screenshots at build time.
+public/images/software/optimized/

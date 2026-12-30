@@ -64,3 +64,13 @@ test('rate limiter denies repeated calls and resets for tests', () => {
   assert.throws(()=>checkRateLimit('test',1,60000), e=>e.status===429);
   resetRateLimits();
 });
+
+test('responsive screenshot variants are present in the production output', () => {
+  for (const name of ['01-editor-workspace','02-vip-themes','03-page-setup','04-pro-tools','05-plan-entitlements','06-document-templates']) {
+    for (const width of [480, 960, 1440]) {
+      const file = readFileSync(`dist/images/software/optimized/${name}-${width}.webp`);
+      assert.equal(file.subarray(8, 12).toString(), 'WEBP');
+      assert.ok(file.length < readFileSync(`dist/images/software/${name}.png`).length);
+    }
+  }
+});
