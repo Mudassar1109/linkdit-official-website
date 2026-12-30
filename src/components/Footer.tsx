@@ -11,6 +11,7 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
+  const compact = currentPage === 'pricing';
   const productLinks: { id: PageId; label: string }[] = [
     { id: 'products', label: 'Product' },
     { id: 'features', label: 'Features' },
@@ -55,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
   return (
     <footer className="mt-auto bg-ink-950 text-zinc-300">
       {/* CTA band */}
-      <div className="relative overflow-hidden border-b border-white/[0.06]">
+      {!compact && <div className="relative overflow-hidden border-b border-white/[0.06]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_120%_at_50%_0%,rgba(147,51,255,0.28),transparent_70%)]"
@@ -87,10 +88,10 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
             
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Link grid */}
-      <div className="container-site grid grid-cols-2 gap-x-8 gap-y-10 py-12 md:grid-cols-6 sm:py-14">
+      <div className={`container-site grid grid-cols-2 gap-x-8 md:grid-cols-6 ${compact ? "gap-y-6 py-9" : "gap-y-10 py-12 sm:py-14"}`}>
         <div className="col-span-2 space-y-5">
           <div className="flex items-center gap-3">
             <img
@@ -107,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
             A fast, offline-first Markdown and rich-text editor for Windows. The Free plan needs no account, and your
             files stay on your computer.
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          {!compact && <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] text-zinc-400">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
               Zero telemetry
@@ -124,7 +125,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
               <Globe className="h-3 w-3" />
               typodocs.online
             </a>
-          </div>
+          </div>}
         </div>
 
         {columns.map((col) => (
@@ -153,12 +154,12 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
       </div>
 
       {/* Ghost wordmark */}
-      <div className="relative overflow-hidden" aria-hidden="true">
+      {!compact && <div className="relative overflow-hidden" aria-hidden="true">
         <p className="select-none whitespace-nowrap text-center font-display text-[16.5vw] font-bold leading-[0.78] tracking-[-0.04em] text-white/[0.045]">
           TYPODOCS
         </p>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink-950 to-transparent" />
-      </div>
+      </div>}
 
       {/* Bottom bar */}
       <div className="border-t border-white/[0.06]">

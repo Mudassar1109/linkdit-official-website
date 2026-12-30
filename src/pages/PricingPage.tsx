@@ -3,7 +3,6 @@ import { PageId } from '../types';
 import {
   DOWNLOAD_FILE_SIZE,
   DOWNLOAD_PATH,
-  PRODUCT_NAME,
 } from '../data/websiteData';
 import { trackCta } from '../lib/analytics';
 import { useAuth } from '../lib/auth/AuthProvider';
@@ -13,16 +12,13 @@ import {
 } from '../lib/billing/api';
 import {
   AlertCircle,
-  ArrowRight,
   Check,
-  Clock,
-  CreditCard,
+  ChevronDown,
   Download,
-  Monitor,
   ShieldCheck,
-  Sparkles,
   X,
 } from 'lucide-react';
+import '../styles/pricing.css';
 
 interface PricingPageProps {
   navigate: (page: PageId) => void;
@@ -56,38 +52,29 @@ const PRO_FEATURES = [
   'Pro feature updates released while your subscription is active',
 ];
 
-const PRICING_FAQS = [
-  {
-    question: 'Is the Free plan really free?',
-    answer:
-      'Yes. The Free plan downloads and runs without payment or an account. It includes the core local writing workspace.',
-  },
-  {
-    question: 'Can I buy Pro now?',
-    answer:
-      'Yes. Sign in, choose Pro Monthly or Pro Yearly, scan one of the listed payment QR codes, then send the transaction reference and payment screenshot through WhatsApp. Pro access is enabled only after an administrator verifies the transfer.',
-  },
-  {
-    question: 'What does Pro include?',
-    answer:
-      'Pro adds the advanced Print & PDF pack, an imported font library, advanced image tools, and Pro feature updates while the subscription is active. Payment is manual and access is not automatic.',
-  },
-  {
-    question: 'Does Pro require an account?',
-    answer:
-      'Yes. Pro payment requests require an account. The Free plan does not require an account.',
-  },
-  {
-    question: 'Does Pro upload my documents?',
-    answer:
-      'No. Pro is a local-first upgrade. Cloud sync, AI features, collaboration and storage are not part of the offer. Accounts are used for payment-request identification and entitlement verification.',
-  },
-  {
-    question: 'How does yearly billing compare with monthly?',
-    answer:
-      'Pro Monthly is $5.99 USD per month. Pro Yearly is $47.99 USD per year, which saves $23.89 compared with 12 monthly payments — about 33%. There is no Lifetime plan.',
-  },
+const FREE_HIGHLIGHTS = [
+  'Rich text, Markdown & plain text',
+  'Tabs, split view & local autosave',
+  'Multilingual writing with RTL support',
+  'Basic export, printing & PDF',
 ];
+
+const PRO_HIGHLIGHTS = [
+  'Everything in Free',
+  'Advanced printing and PDF tools',
+  'Custom fonts and image editing',
+  'Pro updates while subscribed',
+];
+
+function FeatureList({ features }: { features: string[] }) {
+  return (
+    <ul className="pricing-feature-list">
+      {features.map((feature) => (
+        <li key={feature}><Check aria-hidden="true" size={17} /><span>{feature}</span></li>
+      ))}
+    </ul>
+  );
+}
 
 export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const { configured, initializing, session } = useAuth();
@@ -107,6 +94,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const [freePlanDescription, setFreePlanDescription] = useState('Core local writing workspace. No payment or account required.');
   const [freePublic, setFreePublic] = useState(true);
   const [catalogAvailable, setCatalogAvailable] = useState(false);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [monthlyActive, setMonthlyActive] = useState(false);
   const [yearlyActive, setYearlyActive] = useState(false);
   const [proPlanName, setProPlanName] = useState('Pro');
@@ -132,7 +120,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
         if (data.plans.pro?.description) setProPlanDescription(data.plans.pro.description);
         if (typeof data.plans.pro?.is_public === 'boolean') setProPublic(data.plans.pro.is_public);
       })
-      .catch(() => { /* Keep the last known public defaults if settings cannot be loaded. */ });
+      .catch(() => { /* Keep the last known public defaults if settings cannot be loaded. */ })
+      .finally(() => { if (alive) setCatalogLoading(false); });
     return () => { alive = false; };
   }, []);
 
@@ -158,15 +147,19 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
 
   useEffect(() => {
-    if (initializing || !session) return;
+    if (initializing || !session || catalogLoading) return;
     try {
       const pendingPlan = sessionStorage.getItem('typodocs-pending-plan');
       if (pendingPlan === 'month' || pendingPlan === 'year') {
         sessionStorage.removeItem('typodocs-pending-plan');
-        setSelectedPlan(pendingPlan);
+        if (catalogAvailable && proPublic && (pendingPlan === 'month' ? monthlyActive : yearlyActive)) {
+          setSelectedPlan(pendingPlan);
+        } else {
+          setCheckoutError('Your selected plan is currently unavailable. Please choose an available plan.');
+        }
       }
     } catch { /* user can select a plan manually */ }
-  }, [initializing, session]);
+  }, [initializing, session, catalogLoading, catalogAvailable, proPublic, monthlyActive, yearlyActive]);
   useEffect(() => {
     if (!selectedPlan) return;
     const timer = window.setTimeout(() => document.getElementById('manual-payment')?.scrollIntoView({ block: 'start' }), 100);
@@ -184,6 +177,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
   const startManualPayment = (interval: BillingInterval) => {
     setCheckoutError(null);
+    if (initializing) return;
     if (!catalogAvailable || !proPublic || (interval === 'month' ? !monthlyActive : !yearlyActive)) {
       setCheckoutError('This Pro billing option is currently unavailable.');
       return;
@@ -208,15 +202,39 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const yearlySavings = Math.max(0, proMonthlyUsd * 12 - proYearlyUsd);
   const yearlySavingsPercent = proMonthlyUsd > 0 ? Math.round((yearlySavings / (proMonthlyUsd * 12)) * 100) : 0;
   const planPkr = Math.round(planUsd * usdToPkr);
-  const faqs = PRICING_FAQS.map((faq) => {
-    if (faq.question === 'Can I buy Pro now?') return { ...faq, answer: 'Yes. Sign in, choose a Pro plan, pay using one of the listed QR methods, then send your transaction reference and payment screenshot through WhatsApp. Pro access is enabled only after manual verification.' };
-    if (faq.question === 'How does yearly billing compare with monthly?') return { ...faq, answer: `${proPlanName} Monthly is ${proMonthlyUsd.toFixed(2)} USD per month. ${proPlanName} Yearly is ${proYearlyUsd.toFixed(2)} USD per year, saving ${yearlySavings.toFixed(2)} compared with 12 monthly payments.` };
-    return faq;
-  });
+  const monthlyAvailable = catalogAvailable && proPublic && monthlyActive;
+  const yearlyAvailable = catalogAvailable && proPublic && yearlyActive;
+  const hasSavings = monthlyAvailable && yearlyAvailable && yearlySavings > 0;
+  const faqs = [
+    {
+      question: 'Do I need an account to use Free?',
+      answer: 'No. Install TypoDocs on Windows and start writing without an account or payment. An account is needed only to manage a Pro subscription.',
+    },
+    {
+      question: 'How do I purchase Pro?',
+      answer: monthlyAvailable || yearlyAvailable
+        ? 'Choose an available Pro plan and sign in. Pay using a listed bank or wallet QR code, then send your transaction reference and receipt through WhatsApp. Your subscription is activated only after manual verification.'
+        : 'Pro purchase options are currently unavailable. You can still use the Free plan if it is available. Try again later or contact support.',
+    },
+    {
+      question: 'What is the difference between monthly and yearly?',
+      answer: monthlyAvailable && yearlyAvailable
+        ? `Both plans include the same Pro features. Monthly costs $${proMonthlyUsd.toFixed(2)} USD for one month; yearly costs $${proYearlyUsd.toFixed(2)} USD for one year.${hasSavings ? ` Yearly saves $${yearlySavings.toFixed(2)} over 12 monthly payments.` : ''} No lifetime plan is offered.`
+        : 'Both billing intervals include the same Pro features when available. Only active, verified catalogue prices can be purchased. No lifetime plan is offered.',
+    },
+    {
+      question: 'Are my documents stored online?',
+      answer: 'No. Your documents stay on your computer with Free and Pro. TypoDocs accounts are used for subscription management and entitlement verification, not cloud storage, AI processing or collaboration.',
+    },
+  ];
 
-  const paymentMessage = selectedPlan && session?.user.email && transactionReference.trim().length >= 3 && proPublic && (selectedPlan === 'month' ? monthlyActive : yearlyActive)
+  const paymentMessage = selectedPlan && catalogAvailable && session?.user.email && transactionReference.trim().length >= 3 && proPublic && (selectedPlan === 'month' ? monthlyActive : yearlyActive)
     ? `Hi, I paid for ${proPlanName} ${selectedPlan === 'month' ? 'Monthly' : 'Yearly'} ($${planUsd.toFixed(2)} USD).\nRef: ${transactionReference.trim()}\nAccount: ${session.user.email}\nReceipt attached—please verify and activate Pro.`
     : '';
+
+  useEffect(() => {
+    if (showMessageConfirmation && !paymentMessage) setShowMessageConfirmation(false);
+  }, [showMessageConfirmation, paymentMessage]);
 
   const sendPaymentProof = () => {
     if (!paymentMessage) return;
@@ -225,362 +243,117 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   };
 
   return (
-    <div className="font-sans">
+    <div className="pricing-page font-sans">
+      <section className="pricing-main" aria-labelledby="pricing-title">
+        <div className="pricing-container">
+          <header className="pricing-intro">
+            <h1 id="pricing-title">Start free. <span>Upgrade to Pro.</span></h1>
+            <p>A local writing workspace for Windows. Unlock advanced document tools when you need them.</p>
+          </header>
 
-      {/* Pricing Hero */}
-      <header className="relative overflow-hidden border-b border-line dark:border-line-dark">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(56rem_24rem_at_50%_-30%,rgba(124,58,237,0.1),transparent_70%)] dark:bg-[radial-gradient(56rem_24rem_at_50%_-30%,rgba(124,58,237,0.16),transparent_70%)]"
-        />
+          <div className="pricing-grid">
+            {freePublic && (
+              <article className="pricing-card">
+                <div className="pricing-card-heading">
+                  <h2>{freePlanName}</h2>
+                  <p>No account or payment required.</p>
+                </div>
+                <div className="pricing-price-block">
+                  <p className="pricing-price"><strong>$0</strong><span> USD</span></p>
+                  <p className="pricing-price-note">Free to use</p>
+                </div>
+                <a href={DOWNLOAD_PATH} download onClick={() => trackCta('pricing_free_download', 'pricing', 'Download Free for Windows')} className="pricing-action pricing-secondary">
+                  <Download aria-hidden="true" size={18} /> Download Free
+                </a>
+                <div className="pricing-card-features">
+                  <p className="pricing-feature-heading">Included in Free</p>
+                  <FeatureList features={FREE_HIGHLIGHTS} />
+                </div>
+                <p className="pricing-card-footnote">Windows 10/11 (64-bit) · {DOWNLOAD_FILE_SIZE}</p>
+              </article>
+            )}
 
-        <div className="container-site relative pt-16 sm:pt-20 pb-14 text-center space-y-5">
+            {proPublic && (
+              <article className="pricing-card">
+                <div className="pricing-card-heading">
+                  <h2>{proPlanName} Monthly</h2>
+                  <p>Advanced tools, one month at a time.</p>
+                </div>
+                <div className="pricing-price-block">
+                  <p className="pricing-price"><strong>${proMonthlyUsd.toFixed(2)}</strong><span> USD / month</span></p>
+                  <p className="pricing-price-note">≈ {formatPkr(proMonthlyUsd)} / month</p>
+                </div>
+                <button type="button" onClick={() => startManualPayment('month')} className="pricing-action pricing-secondary" disabled={!monthlyAvailable || initializing}>
+                  {catalogLoading || initializing ? 'Checking availability…' : monthlyAvailable ? `Choose ${proPlanName} Monthly` : 'Monthly plan unavailable'}
+                </button>
+                <div className="pricing-card-features">
+                  <p className="pricing-feature-heading">Included in Pro</p>
+                  <FeatureList features={PRO_HIGHLIGHTS} />
+                </div>
+              </article>
+            )}
 
-          <span className="inline-flex items-center justify-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-accent">
-            <span aria-hidden="true" className="h-px w-6 gradient-violet" />
-            Pricing
-            <span aria-hidden="true" className="h-px w-6 gradient-violet" />
-          </span>
-
-          <h1 className="mx-auto max-w-3xl text-4xl leading-[1.02] tracking-[-0.035em] text-ink sm:text-6xl dark:text-paper">
-            Start free.{' '}
-            <span className="text-gradient-accent">
-              Upgrade to Pro anytime.
-            </span>
-          </h1>
-
-          <p className="mx-auto max-w-2xl text-sm sm:text-base text-ink-soft dark:text-zinc-400 leading-relaxed">
-            Download {PRODUCT_NAME} today with the Free plan. Pro adds advanced print, typography and
-            image tools.
-          </p>
-
-          <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-card border border-accent/30 bg-accent-soft/70 p-4 text-left dark:bg-accent/10">
-
-            <Clock className="w-5 h-5 shrink-0 text-fg-accent mt-0.5" />
-
-            <div className="space-y-1">
-
-              <p className="text-sm font-semibold text-ink dark:text-paper">
-                Pro plans are available through manual bank and wallet payment.
-              </p>
-
-              <p className="text-xs text-ink-soft dark:text-paper/65 leading-relaxed">
-                Sign in, scan a supported QR code, then send your transaction reference and payment screenshot through WhatsApp. Pro access is enabled only after manual verification.
-              </p>
-
-            </div>
+            {proPublic && (
+              <article className={`pricing-card ${hasSavings ? 'pricing-featured' : ''}`}>
+                <div className="pricing-card-heading">
+                  <div className="pricing-card-title">
+                    <h2>{proPlanName} Yearly</h2>
+                    {hasSavings && <span className="pricing-savings">Save {yearlySavingsPercent > 0 ? `${yearlySavingsPercent}%` : `$${yearlySavings.toFixed(2)}`}</span>}
+                  </div>
+                  <p>A full year of advanced tools.</p>
+                </div>
+                <div className="pricing-price-block">
+                  <p className="pricing-price"><strong>${proYearlyUsd.toFixed(2)}</strong><span> USD / year</span></p>
+                  <p className="pricing-price-note">≈ {formatPkr(proYearlyUsd)} / year</p>
+                </div>
+                <button type="button" onClick={() => startManualPayment('year')} className="pricing-action pricing-primary" disabled={!yearlyAvailable || initializing}>
+                  {catalogLoading || initializing ? 'Checking availability…' : yearlyAvailable ? `Choose ${proPlanName} Yearly` : 'Yearly plan unavailable'}
+                </button>
+                <div className="pricing-card-features">
+                  <p className="pricing-feature-heading">Included in yearly</p>
+                  <FeatureList features={['All Pro Monthly features', 'One payment for a full year', `$${(proYearlyUsd / 12).toFixed(2)} / month equivalent`, ...(hasSavings ? [`Save $${yearlySavings.toFixed(2)} vs. monthly`] : [])]} />
+                </div>
+              </article>
+            )}
           </div>
 
-          {!catalogAvailable && <p role="status" className="text-sm text-ink-soft dark:text-paper/65">Showing reference prices. Payment options are available after the live plan catalogue is verified.</p>}
+          <div className="pricing-payment-note">
+            <ShieldCheck aria-hidden="true" size={20} />
+            <div>
+              <p><strong>Pro activation:</strong> payments are verified manually before access is enabled.</p>
+              <p>USD prices are authoritative. PKR amounts are estimates (FX reference: {fxUpdatedAt}); confirm the final amount before paying.</p>
+            </div>
+          </div>
+          {!catalogLoading && !catalogAvailable && <p role="status" className="pricing-status">Reference prices shown. Pro payments are unavailable until the live catalogue is verified.</p>}
           {checkoutError && (
-            <div className="mx-auto flex max-w-2xl items-start gap-2 callout-danger p-3 text-left text-xs">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{checkoutError}</span>
+            <div role="alert" className="pricing-status pricing-error">
+              <AlertCircle aria-hidden="true" size={18} /><span>{checkoutError}</span>
             </div>
           )}
-
-        </div>
-      </header>
-
-      {/* Pricing Cards */}
-      <section className="border-b border-line dark:border-line-dark">
-
-        <div className="container-site py-14 sm:py-16">
-
-          <div className="grid gap-5 lg:grid-cols-3 lg:items-stretch">
-
-            {/* Free Plan */}
-            <article className={"flex flex-col card-base card-hover p-7 " + (freePublic ? "" : "hidden")}>
-
-              <div className="space-y-2">
-
-                <span className="badge-neutral">{freePlanName}</span>
-
-                <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-paper">
-                  TypoDocs {freePlanName}
-                </h2>
-
-                <p className="text-sm text-ink-soft dark:text-paper/65 leading-relaxed">
-                  {freePlanDescription || "A complete local writing workspace for Windows."}
-                </p>
-
+          {(freePublic || proPublic) && (
+            <details className="pricing-comparison">
+              <summary><span>Compare all features</span><ChevronDown size={20} aria-hidden="true" /></summary>
+              <div className="pricing-comparison-grid">
+                {freePublic && <div><h3>{freePlanName}</h3><p>{freePlanDescription}</p><FeatureList features={FREE_FEATURES} /></div>}
+                {proPublic && <div><h3>{proPlanName} (Monthly & Yearly)</h3><p>{proPlanDescription}</p><FeatureList features={PRO_FEATURES} /></div>}
               </div>
-
-              <div className="py-6">
-
-                <div className="flex items-end gap-2">
-
-                  <span className="font-display text-5xl font-bold tracking-tight text-ink dark:text-paper">
-                    $0
-                  </span>
-
-                  <span className="pb-1.5 text-xs text-ink-mute dark:text-zinc-500">
-                    Free plan
-                  </span>
-
-                </div>
-
-                <p className="mt-2 text-xs text-ink-mute dark:text-zinc-500">
-                  {freePlanDescription || 'No payment required. No account required.'}
-                </p>
-
-              </div>
-
-              <ul className="space-y-2.5 border-t border-line pt-5 text-sm dark:border-line-dark">
-
-                {FREE_FEATURES.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex gap-2.5 text-ink-soft dark:text-zinc-300"
-                  >
-                    <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-accent/10 text-fg-accent dark:bg-accent/20">
-                      <Check className="w-3 h-3" />
-                    </span>
-
-                    <span>{feature}</span>
-                  </li>
-                ))}
-
-              </ul>
-
-              <div className="mt-auto pt-6">
-
-                <a
-                  href={DOWNLOAD_PATH}
-                  download
-                  onClick={() =>
-                    trackCta(
-                      'pricing_free_download',
-                      'pricing',
-                      'Download Free for Windows'
-                    )
-                  }
-                  className="btn-primary btn-lg w-full"
-                >
-                  <Download className="w-4 h-4" />
-                  Download Free for Windows
-                </a>
-
-                <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-zinc-500">
-                  {DOWNLOAD_FILE_SIZE} installer · Windows 10/11 (64-bit)
-                </p>
-
-              </div>
-
-            </article>
-
-            {/* Pro Monthly */}
-            <article className={"flex flex-col card-base card-hover p-7 " + (proPublic ? "" : "hidden")}>
-
-              <div className="space-y-2">
-
-                <div className="flex items-center justify-between gap-3">
-
-                  <span className="badge-neutral">Pro</span>
-
-                  <span className="badge-neutral">
-                    Manual payment
-                  </span>
-
-                </div>
-
-                <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-paper">
-                  {proPlanName} Monthly
-                </h2>
-
-                <p className="text-sm text-ink-soft dark:text-paper/65 leading-relaxed">
-                  {proPlanDescription || 'Advanced document tools for professional writing.'}
-                </p>
-
-              </div>
-
-              <div className="py-6">
-
-                <div className="flex items-end gap-1">
-
-                  <span className="font-display text-5xl font-bold tracking-tight text-ink dark:text-paper">
-                    ${proMonthlyUsd.toFixed(2)}
-                  </span>
-
-                  <span className="pb-1.5 text-xs text-ink-mute dark:text-zinc-500">
-                    USD / month
-                  </span>
-
-                </div>
-
-                <p className="mt-2 text-sm font-semibold text-ink-soft dark:text-zinc-300">
-                  ≈ {formatPkr(proMonthlyUsd)} / month
-                </p>
-                <p className="mt-1 text-[11px] text-ink-mute dark:text-zinc-500">
-                  Estimated PKR equivalent · FX reference updated {fxUpdatedAt}
-                </p>
-                <p className="mt-2 text-xs text-ink-mute dark:text-zinc-500">
-                  Billed monthly in USD.
-                </p>
-
-              </div>
-
-              <ul className="space-y-2.5 border-t border-line pt-5 text-sm dark:border-line-dark">
-
-                {PRO_FEATURES.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex gap-2.5 text-ink-soft dark:text-zinc-300"
-                  >
-                    <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-accent/10 text-fg-accent dark:bg-accent/20">
-                      <Check className="w-3 h-3" />
-                    </span>
-
-                    <span>{feature}</span>
-                  </li>
-                ))}
-
-              </ul>
-
-              <div className="mt-auto pt-6">
-
-                <button
-                  type="button"
-                  onClick={() => startManualPayment('month')}
-                  className="btn-secondary w-full"
-                  disabled={!monthlyActive}
-                >
-                  <CreditCard className="w-4 h-4" />
-                  {monthlyActive ? `Get ${proPlanName} Monthly` : 'Monthly plan unavailable'}
-                </button>
-
-                <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-paper/45">
-                  Manual payment · Admin verified
-                </p>
-
-              </div>
-
-            </article>
-
-            {/* Pro Yearly */}
-            <article className={`relative flex flex-col rounded-card p-[1.5px] gradient-violet shadow-card-elevated lg:scale-[1.03] ${proPublic ? '' : 'hidden'}`}>
-
-              <div className="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2">
-
-                <span className="inline-flex items-center gap-1.5 rounded-full gradient-violet px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-glow">
-                  <Sparkles className="h-3 w-3" />
-                  Best Value
-                </span>
-
-              </div>
-
-              <article className="flex h-full flex-col rounded-[calc(var(--radius-card)-1.5px)] bg-surface p-7 dark:bg-ink-850">
-
-                <div className="space-y-2">
-
-                  <div className="flex items-center justify-between gap-3">
-
-                    <span className="badge-accent">Pro</span>
-
-                    <span className="badge-neutral">
-                      Manual payment
-                    </span>
-
-                  </div>
-
-                  <h2 className="font-display text-2xl font-bold tracking-tight text-ink dark:text-paper">
-                    {proPlanName} Yearly
-                  </h2>
-
-                  <p className="text-sm text-ink-soft dark:text-zinc-400 leading-relaxed">
-                    The same Pro tools, billed once a year for the best value.
-                  </p>
-
-                </div>
-
-                <div className="py-6">
-
-                  <div className="flex items-end gap-1">
-
-                    <span className="font-display text-5xl font-bold tracking-tight text-ink dark:text-paper">
-                      ${proYearlyUsd.toFixed(2)}
-                    </span>
-
-                    <span className="pb-1.5 text-xs text-ink-mute dark:text-zinc-500">
-                      USD / year
-                    </span>
-
-                  </div>
-
-                  <p className="mt-2 text-sm font-semibold text-ink-soft dark:text-zinc-300">
-                    ≈ {formatPkr(proYearlyUsd)} / year
-                  </p>
-                  <p className="mt-1 text-[11px] text-ink-mute dark:text-zinc-500">
-                    Estimated PKR equivalent · FX reference updated {fxUpdatedAt}
-                  </p>
-                  <p className="mt-2 text-xs font-semibold text-fg-accent">
-                    Save ${yearlySavings.toFixed(2)}/year — about {yearlySavingsPercent}% compared with monthly.
-                  </p>
-
-                  <p className="mt-1 text-xs text-ink-mute dark:text-zinc-500">
-                    Approximately ${(proYearlyUsd / 12).toFixed(2)}/month equivalent. Billed annually.
-                  </p>
-
-                </div>
-
-                <ul className="space-y-2.5 border-t border-line pt-5 text-sm dark:border-line-dark">
-
-                  {PRO_FEATURES.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex gap-2.5 text-ink-soft dark:text-zinc-300"
-                    >
-                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-accent/10 text-fg-accent dark:bg-accent/20">
-                        <Check className="w-3 h-3" />
-                      </span>
-
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-
-                </ul>
-
-                <div className="mt-auto pt-6">
-
-                  <button
-                    type="button"
-                    onClick={() => startManualPayment('year')}
-                    className="btn-accent w-full"
-                    disabled={!yearlyActive}
-                  >
-                    <CreditCard className="w-4 h-4" />
-                    {yearlyActive ? `Get ${proPlanName} Yearly` : 'Yearly plan unavailable'}
-                  </button>
-
-                  <p className="mt-2 text-center text-[11px] font-mono text-ink-mute dark:text-zinc-500">
-                    Manual payment · Admin verified
-                  </p>
-
-                </div>
-
-              </article>
-            </article>
-
-          </div>
-
-          <p className="mt-6 text-center text-xs text-ink-mute dark:text-paper/50">
-            USD prices are fixed and authoritative. PKR amounts are indicative conversions; confirm the final amount in your banking app before paying.
-          </p>
-          {selectedPlan && session && proPublic && (selectedPlan === 'month' ? monthlyActive : yearlyActive) && (
+            </details>
+          )}
+          {selectedPlan && catalogAvailable && session && proPublic && (selectedPlan === 'month' ? monthlyActive : yearlyActive) && (
             <section id="manual-payment" className="mt-10 scroll-mt-24 rounded-2xl border border-accent/30 bg-surface p-6 shadow-card dark:bg-ink-850 sm:p-8">
               <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="eyebrow text-fg-accent">Manual payment · Step 1 of 3</p>
-                  <h2 className="mt-2 text-2xl font-bold text-ink dark:text-paper">Complete your TypoDocs Pro payment</h2>
+                  <p className="eyebrow text-fg-accent">Step 1 of 3 · Review plan</p>
+                  <h2 className="mt-2 text-2xl font-bold text-ink dark:text-paper">Review your Pro payment</h2>
                   <p className="mt-1 text-sm text-ink-soft dark:text-zinc-400">Your account: {session?.user.email}</p>
                 </div>
-                <button type="button" onClick={() => setSelectedPlan(null)} className="text-sm text-ink-mute hover:text-ink dark:hover:text-paper">Close</button>
+                <button type="button" onClick={() => { setSelectedPlan(null); setShowMessageConfirmation(false); }} className="text-sm text-ink-mute hover:text-ink dark:hover:text-paper">Close</button>
               </div>
               <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
                 <div className="space-y-4">
                   <div className="rounded-xl border border-line p-4 dark:border-line-dark">
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-mute">Selected plan</p>
-                    <p className="mt-2 text-xl font-bold text-ink dark:text-paper">Pro {selectedPlan === 'month' ? 'Monthly' : 'Yearly'}</p>
+                    <p className="mt-2 text-xl font-bold text-ink dark:text-paper">{proPlanName} {selectedPlan === 'month' ? 'Monthly' : 'Yearly'}</p>
                     <p className="mt-1 text-3xl font-bold text-ink dark:text-paper">${planUsd.toFixed(2)} <span className="text-sm font-medium">USD</span></p>
                     <p className="mt-1 text-sm font-semibold text-fg-accent">≈ PKR {planPkr.toLocaleString('en-PK')}</p>
                     <p className="mt-1 text-xs text-ink-mute">Estimated only. Final PKR amount may vary by bank exchange rate.</p>
@@ -589,7 +362,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-mute">Step 2 · Select payment method</p>
                     <div className="grid gap-2">
                       {(Object.keys(paymentMethods) as Array<keyof typeof paymentMethods>).map((key) => (
-                        <button key={key} type="button" onClick={() => setSelectedMethod(key)} className={`flex items-center justify-between rounded-xl border p-3 text-left transition-colors ${selectedMethod === key ? 'border-accent bg-accent-soft/50 dark:bg-accent/10' : 'border-line hover:border-accent/50 dark:border-line-dark'}`}>
+                        <button key={key} type="button" aria-pressed={selectedMethod === key} onClick={() => setSelectedMethod(key)} className={`flex items-center justify-between rounded-xl border p-3 text-left transition-colors ${selectedMethod === key ? 'border-accent bg-accent-soft/50 dark:bg-accent/10' : 'border-line hover:border-accent/50 dark:border-line-dark'}`}>
                           <span><span className="block text-sm font-semibold text-ink dark:text-paper">{paymentMethods[key].label}</span><span className="text-xs text-ink-mute">{paymentMethods[key].recipient}</span></span>
                           <span className={`h-4 w-4 rounded-full border ${selectedMethod === key ? 'border-accent bg-accent ring-2 ring-accent/20' : 'border-ink-mute'}`} />
                         </button>
@@ -611,10 +384,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
                 </div>
               </div>
               <div className="mt-6 rounded-xl border border-line p-4 dark:border-line-dark">
-                <p className="text-xs font-semibold uppercase tracking-wider text-ink-mute">Step 3 · Submit payment proof</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-mute">Step 3 · Send payment proof</p>
                 <label className="mt-3 block text-sm font-medium text-ink dark:text-paper" htmlFor="transaction-reference">Transaction ID / reference number</label>
                 <input id="transaction-reference" maxLength={120} value={transactionReference} onChange={(e) => setTransactionReference(e.target.value)} placeholder="Enter your bank transaction reference" className="mt-2 w-full rounded-lg border border-line bg-paper px-3 py-3 text-sm text-ink outline-none focus:border-accent dark:border-line-dark dark:bg-ink-900 dark:text-paper" />
-                <button type="button" disabled={!transactionReference.trim()} onClick={() => setShowMessageConfirmation(true)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" disabled={!paymentMessage} onClick={() => setShowMessageConfirmation(true)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
                   <WhatsAppMark className="h-5 w-5" /> Review message on WhatsApp
                 </button>
                 <p className="mt-2 text-center text-xs text-ink-mute">Review the prefilled message first. Attach your payment screenshot in WhatsApp before sending.</p>
@@ -627,169 +400,20 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
         </div>
       </section>
 
-      {/* Local-first Section */}
-      <section className="border-b border-line dark:border-line-dark bg-paper-2/50 dark:bg-ink-900/40">
-
-        <div className="container-site py-14 sm:py-16">
-
-          <div className="grid gap-6 md:grid-cols-3">
-
-            <div className="space-y-2">
-
-              <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-success-soft text-fg-positive dark:bg-success/15">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-
-              <h2 className="text-sm font-semibold text-ink dark:text-paper">
-                Local-first by design
-              </h2>
-
-              <p className="text-xs text-ink-soft dark:text-paper/65 leading-relaxed">
-                Your documents stay on your computer. Pro does not add cloud storage, AI processing or
-                collaboration.
-              </p>
-
-            </div>
-
-            <div className="space-y-2">
-
-              <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft dark:bg-accent/15 text-fg-accent">
-                <Monitor className="w-5 h-5" />
-              </div>
-
-              <h2 className="text-sm font-semibold text-ink dark:text-paper">
-                Windows desktop app
-              </h2>
-
-              <p className="text-xs text-ink-soft dark:text-paper/65 leading-relaxed">
-                Built with Tauri for Windows 10 and 11 (64-bit), with a local installer and no background
-                services.
-              </p>
-
-            </div>
-
-            <div className="space-y-2">
-
-              <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-warning-soft text-fg-warning dark:bg-warning/10">
-                <Clock className="w-5 h-5" />
-              </div>
-
-              <h2 className="text-sm font-semibold text-ink dark:text-paper">
-                Clear launch process
-              </h2>
-
-              <p className="text-xs text-ink-soft dark:text-paper/65 leading-relaxed">
-                Payments are reviewed manually before Pro access is activated. A QR scan or WhatsApp message
-                alone does not confirm payment.
-              </p>
-
-            </div>
-
+      <section className="pricing-faq" aria-labelledby="pricing-faq-title">
+        <div className="pricing-container">
+          <div className="pricing-faq-header">
+            <h2 id="pricing-faq-title">Frequently asked questions</h2>
+            <p>Need something else? <a href="/support" onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate('support'); } }}>Contact support</a>.</p>
           </div>
-
-        </div>
-      </section>
-
-      {/* Pricing FAQ */}
-      <section className="border-b border-line dark:border-line-dark">
-
-        <div className="container-narrow py-14 sm:py-16 space-y-8">
-
-          <div className="text-center space-y-2">
-
-            <p className="eyebrow text-fg-accent">
-              Pricing FAQ
-            </p>
-
-            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink sm:text-3xl dark:text-paper">
-              Common questions
-            </h2>
-
-          </div>
-
-          <div className="space-y-3">
-
+          <div className="pricing-faq-grid">
             {faqs.map((faq) => (
-              <details key={faq.question} className="group card-base">
-
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-sm font-bold text-ink dark:text-paper">
-                  {faq.question}
-
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-ink-mute transition-transform group-open:rotate-45 group-open:border-accent group-open:text-fg-accent dark:border-line-dark dark:text-paper/45">
-                    +
-                  </span>
-                </summary>
-
-                <p className="border-t border-line px-5 pb-5 pt-3 text-sm text-ink-soft dark:border-line-dark dark:text-paper/65 leading-relaxed">
-                  {faq.answer}
-                </p>
-
+              <details key={faq.question} className="pricing-question">
+                <summary><span>{faq.question}</span><ChevronDown aria-hidden="true" size={18} /></summary>
+                <p>{faq.answer}</p>
               </details>
             ))}
-
           </div>
-
-        </div>
-      </section>
-
-      {/* Final Download CTA */}
-      <section className="container-site py-16 sm:py-20">
-
-        <div className="gradient-violet relative overflow-hidden rounded-3xl px-6 py-14 shadow-card-elevated sm:px-12 sm:py-16">
-
-          <div
-            aria-hidden="true"
-            className="bg-grid-dots pointer-events-none absolute inset-0 opacity-25 [mask-image:radial-gradient(70%_80%_at_50%_0%,black,transparent)]"
-          />
-
-          <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 text-white">
-
-            <div className="space-y-2">
-
-              <p className="eyebrow text-white/70">
-                Available today
-              </p>
-
-              <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">
-                Download the Free plan.
-              </h2>
-
-              <p className="text-sm text-white/80 leading-relaxed">
-                The {DOWNLOAD_FILE_SIZE} Windows installer is ready. No account or payment required.
-              </p>
-
-            </div>
-
-            <div className="flex flex-col gap-3 shrink-0 sm:flex-row">
-
-              <a
-                href={DOWNLOAD_PATH}
-                download
-                onClick={() =>
-                  trackCta(
-                    'pricing_final_download',
-                    'pricing',
-                    'Download Free for Windows'
-                  )
-                }
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-violet-700 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-violet-50"
-              >
-                <Download className="w-4 h-4" />
-                Download Free for Windows
-              </a>
-
-              <button
-                onClick={() => navigate('features')}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/35 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/70"
-              >
-                Explore features
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-            </div>
-
-          </div>
-
         </div>
       </section>
 
