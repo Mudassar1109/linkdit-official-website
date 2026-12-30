@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build && tsx scripts/prerender.ts",
+    "build": "vite build && node --import tsx scripts/prerender.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:backend": "node scripts/test-backend.mjs"
+    "test:backend": "node scripts/test-backend.mjs",
+    "test:website": "node --import tsx --test scripts/test-website.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -29,6 +30,8 @@
     "@electric-sql/pglite": "^0.5.10",
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "sharp": "^0.35.3",

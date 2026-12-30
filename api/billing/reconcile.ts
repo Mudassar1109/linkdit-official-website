@@ -28,6 +28,9 @@ export default async function handler(request: Request): Promise<Response> {
     }
 
     const provider = getPaymentProvider();
+    if (subscription.provider !== provider.key) {
+        throw new ApiError(409, 'BILLING_PROVIDER_MISMATCH', 'This subscription requires support from its original payment provider.');
+      }
     if (!provider.isConfigured()) {
       throw new ApiError(503, 'PAYMENTS_NOT_CONFIGURED', 'The billing provider is not configured.');
     }
@@ -48,13 +51,16 @@ export default async function handler(request: Request): Promise<Response> {
       );
     }
 
+    if (remote.user_id && remote.user_id !== user.id) {
+      throw new ApiError(409, 'BILLING_ACCOUNT_MISMATCH', 'The remote subscription did not match your account.');
+    }
     await applyNormalizedEvent(service, {
       eventType: 'subscription.reconciled',
       subscription: {
         ...remote,
         provider: provider.key,
         provider_subscription_id: subscription.provider_subscription_id,
-        user_id: remote.user_id ?? user.id,
+        user_id: user.id,
         event_type: 'subscription.reconciled',
         source: 'reconcile',
         occurred_at: new Date().toISOString(),

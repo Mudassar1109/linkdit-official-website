@@ -7,9 +7,11 @@ import './index.css';
 // explicitly initiated by the admin sign-in screen; never hijack customer auth.
 const ADMIN_OAUTH_MARKER = 'typodocs-admin-oauth-pending';
 const callbackUrl = new URL(window.location.href);
+let pendingAdminOAuth = false;
+try { pendingAdminOAuth = sessionStorage.getItem(ADMIN_OAUTH_MARKER) === '1'; } catch { /* storage unavailable */ }
 if (
   callbackUrl.searchParams.has('code') &&
-  sessionStorage.getItem(ADMIN_OAUTH_MARKER) === '1' &&
+  pendingAdminOAuth &&
   !callbackUrl.pathname.startsWith('/admin')
 ) {
   window.history.replaceState(
@@ -27,4 +29,12 @@ import('./App.tsx').then(({ default: App }) => {
       <App />
     </StrictMode>,
   );
+}).catch(() => {
+  const root = document.getElementById('root');
+  if (root) {
+    const message = document.createElement('p');
+    message.setAttribute('role', 'alert');
+    message.textContent = 'TypoDocs could not load. Please refresh the page and try again.';
+    root.replaceChildren(message);
+  }
 });

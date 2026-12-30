@@ -82,8 +82,7 @@ const AuthShell: React.FC<{
 
 const NotConfiguredNotice: React.FC = () => (
   <div className="callout-warning mb-4">
-    Accounts are not configured on this deployment yet. Set the Supabase public environment
-    variables. No sign-in, payment, or subscription can occur until then.
+    Account services are unavailable on this deployment. You can still download and use the Free plan; please try signing in later.
   </div>
 );
 
@@ -91,9 +90,9 @@ const FormMessage: React.FC<{ tone: 'error' | 'success' | 'info'; children: Reac
   tone,
   children,
 }) => {
-  if (tone === 'error') return <div className="form-message-error">{children}</div>;
-  if (tone === 'success') return <div className="form-message-success">{children}</div>;
-  return <div className="form-message-info">{children}</div>;
+  if (tone === 'error') return <div role="alert" className="form-message-error">{children}</div>;
+  if (tone === 'success') return <div role="status" className="form-message-success">{children}</div>;
+  return <div role="status" className="form-message-info">{children}</div>;
 };
 
 const Spinner: React.FC = () => <Loader2 className="h-4 w-4 animate-spin" />;
@@ -500,7 +499,7 @@ export const ForgotPasswordPage: React.FC<AuthPageProps> = ({ navigate }) => {
 };
 
 export const ResetPasswordPage: React.FC<AuthPageProps> = ({ navigate }) => {
-  const { configured, initializing, user, updatePassword, signOut } = useAuth();
+  const { configured, initializing, user, recoverySession, updatePassword, signOut } = useAuth();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -554,7 +553,7 @@ export const ResetPasswordPage: React.FC<AuthPageProps> = ({ navigate }) => {
     );
   }
 
-  if (!user) {
+  if (!user || !recoverySession) {
     return (
       <AuthShell eyebrow="Account" title="Reset link expired" subtitle="This link is invalid or has expired.">
         <div className="space-y-3">

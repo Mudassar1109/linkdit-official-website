@@ -12,8 +12,10 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('linkdit-theme') as Theme;
-    if (saved === 'light' || saved === 'dark') return saved;
+    try {
+      const saved = localStorage.getItem('linkdit-theme') as Theme;
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch { /* storage can be unavailable in private browsing */ }
     return 'dark'; // Aurora navy is the primary identity
   });
 
@@ -26,7 +28,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
     }
-    localStorage.setItem('linkdit-theme', theme);
+    try { localStorage.setItem('linkdit-theme', theme); } catch { /* keep the in-memory preference */ }
   }, [theme]);
 
   const toggleTheme = () => {

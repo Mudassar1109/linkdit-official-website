@@ -4,7 +4,7 @@ import { createAnonClient } from './_lib/supabase';
 
 export const config = { runtime: 'edge' };
 
-const CONTROL_CHARS = /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g;
+const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 async function getSummary(service: ReturnType<typeof createAnonClient>) {
   const { data, error } = await service.rpc('website_review_summary');
@@ -25,7 +25,7 @@ export default async function handler(request: Request): Promise<Response> {
     const length = Number(request.headers.get('content-length') ?? '0');
     if (length > 5000) throw new ApiError(413, 'REVIEW_TOO_LARGE', 'Your review is too long.');
 
-    const body = await readJsonObject(request);
+    const body = await readJsonObject(request, 5000);
     // Honeypot: silently accept bot submissions without publishing them.
     if (typeof body.company_website === 'string' && body.company_website.trim()) {
       return json({ ok: true }, 202);

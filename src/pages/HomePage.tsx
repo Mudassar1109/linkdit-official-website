@@ -1,6 +1,6 @@
 import React from 'react';
 import { ReviewsSection } from '../components/ReviewsSection';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PageId } from '../types';
 import { DOWNLOAD_FILE_SIZE, PRODUCT_NAME, TAGLINE } from '../data/websiteData';
 import { CURRENT_VERSION } from '../config';
@@ -136,6 +136,7 @@ const showcaseCards = [
 /* ------------------------------------------------------------------ */
 
 export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }) => {
+  const reducedMotion = useReducedMotion();
   return (
     <div className="font-sans typodocs-home">
       {/* ============================ HERO ============================ */}
@@ -161,7 +162,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
         <div className="container-site relative grid items-center gap-14 pb-20 pt-16 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-24 lg:pt-24">
           {/* Copy column */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-2xl space-y-7 text-left"
@@ -200,12 +201,12 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
               </a>
               <button
                 onClick={() => {
-                  trackCta('home_hero_live_demo', 'home', 'Live Demo');
+                  trackCta('home_hero_live_demo', 'home', 'Interface gallery');
                   navigate('screenshots');
                 }}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-violet-400/30 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-zinc-200 transition-all hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white"
               >
-                Live Demo
+                View interface gallery
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
@@ -226,7 +227,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
 
           {/* Animated full-frame product preview */}
           <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 28, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
@@ -234,8 +235,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             <div aria-hidden="true" className="aurora-ring pointer-events-none absolute -inset-10 -z-10 opacity-80 sm:opacity-100" />
             <div aria-hidden="true" className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-violet-600/20 blur-2xl" />
             <motion.div
-              animate={{ y: [0, -8, 0], rotateZ: [0, 0.25, 0] }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+              animate={reducedMotion ? { y: 0, rotateZ: 0 } : { y: [0, -8, 0], rotateZ: [0, 0.25, 0] }}
+              transition={{ duration: 7, repeat: reducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
               className="mx-auto w-full max-w-none overflow-hidden rounded-2xl border border-white/15 bg-[#0a0d24] p-1.5 shadow-card-elevated"
             >
               <div className="flex items-center justify-between gap-3 rounded-t-xl border-b border-white/[0.08] bg-white/[0.04] px-4 py-2.5">
@@ -290,7 +291,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             {trustTechnologies.map((t, i) => (
               <motion.div
                 key={t.name}
-                initial={{ opacity: 0, y: 14 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05, duration: 0.45 }}
@@ -315,7 +316,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
           {stats.map((s, i) => (
             <motion.div
               key={s.label}
-              initial={{ opacity: 0, y: 16 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.06, duration: 0.5 }}
@@ -363,7 +364,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             {featureCards.map((card, i) => (
               <motion.article
                 key={card.title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.07, duration: 0.5 }}
@@ -399,7 +400,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
 
           {/* Large product preview */}
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -436,7 +437,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
             {showcaseCards.map((card, i) => (
               <motion.article
                 key={card.title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08, duration: 0.5 }}
@@ -494,7 +495,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
         <div className="container-site grid gap-4 py-16 sm:py-20 lg:grid-cols-2">
           {/* Privacy — dark glass card */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55 }}
@@ -537,7 +538,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
 
           {/* Pro — gradient card */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, delay: 0.08 }}
@@ -583,7 +584,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onOpenScreenshot }
       {/* ========================= FINAL CTA =========================== */}
       <section className="container-site py-16 sm:py-24">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}

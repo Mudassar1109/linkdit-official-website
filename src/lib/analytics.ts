@@ -1,4 +1,4 @@
-import { PRODUCT_NAME } from '../config'
+import { PRODUCT_NAME, SITE_URL, PAGE_META, pageFromPath, isIsolatedPage } from '../config'
 import type { DownloadOption } from '../types'
 import { supabase } from './supabase'
 
@@ -8,15 +8,53 @@ export const GA_MEASUREMENT_ID = 'G-R2R4E9QFLM'
 
 declare global {
   interface Window {
-    dataLayer?: unknown[][]
+    dataLayer?: unknown[]
     gtag?: (...args: unknown[]) => void
   }
+}
+
+let tagsStarted = false;
+let lastTrackedPath: string | null = null;
+
+function canTrack(): boolean {
+  return typeof window !== 'undefined'
+    && window.location.origin === SITE_URL
+    && !PAGE_META[pageFromPath(window.location.pathname)].noindex
+    && !new URLSearchParams(window.location.search).has('code')
+    && !new URLSearchParams(window.location.search).has('error');
+}
+
+function safeReferrer(): string {
+  try { return document.referrer ? new URL(document.referrer).origin : ''; } catch { return ''; }
+}
+
+function startPublicTags(): void {
+  if (!canTrack() || tagsStarted || isIsolatedPage(pageFromPath(window.location.pathname))) return;
+  tagsStarted = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer!.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', GA_MEASUREMENT_ID, {
+    send_page_view: false,
+    page_location: window.location.origin + window.location.pathname,
+    page_referrer: safeReferrer(),
+  });
+  const ga = document.createElement('script');
+  ga.async = true;
+  ga.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  document.head.appendChild(ga);
+  const ads = document.createElement('script');
+  ads.async = true;
+  ads.crossOrigin = 'anonymous';
+  ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1263200630770723';
+  document.head.appendChild(ads);
 }
 
 type AnalyticsEvent = 'page_view' | 'cta_click' | 'download_installer'
 
 function gtag(...args: unknown[]): void {
-  if (typeof window === 'undefined') return
+  if (!canTrack() || isIsolatedPage(pageFromPath(window.location.pathname))) return
+  startPublicTags()
   if (typeof window.gtag === 'function') {
     window.gtag(...args)
   } else {
@@ -70,7 +108,7 @@ function deviceDetails() {
 }
 
 function recordFirstPartyEvent(event_type: AnalyticsEvent, event_label = ''): void {
-  if (typeof window === 'undefined' || !supabase) return
+  if (!canTrack() || !supabase) return
   const sid = sessionId()
   if (!sid) return
   const { device_type, browser, operating_system, referrer_host } = deviceDetails()
@@ -93,8 +131,13 @@ function recordFirstPartyEvent(event_type: AnalyticsEvent, event_label = ''): vo
 
 /** Standard page_view. Called on initial load and on every SPA navigation. */
 export function trackPageView(): void {
+  if (!canTrack()) return
+  const path = window.location.pathname
+  if (lastTrackedPath === path) return
+  lastTrackedPath = path
   gtag('event', 'page_view', {
-    page_path: window.location.pathname,
+    page_path: path,
+    page_location: window.location.origin + path,
     page_title: document.title,
   })
   recordFirstPartyEvent('page_view')

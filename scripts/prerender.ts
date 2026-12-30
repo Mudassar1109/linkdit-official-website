@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { CURRENT_VERSION, PAGE_META, SITE_PAGES, SITE_URL } from '../src/config';
+import { BRAND_DESCRIPTION, CURRENT_VERSION, PAGE_META, SITE_PAGES, SITE_URL } from '../src/config';
 
 const DIST_DIR = fileURLToPath(new URL('../dist', import.meta.url));
 const BUILT_HTML = path.join(DIST_DIR, 'index.html');
@@ -25,7 +25,7 @@ function escapeAttr(s: string) {
 }
 
 function buildShell(
-  meta: { title: string; description: string },
+  meta: { title: string; description: string; noindex?: boolean },
   canonicalUrl: string,
   base: string
 ) {
@@ -118,23 +118,25 @@ function buildShell(
     );
   }
 
+  const robots = meta.noindex ? 'noindex, nofollow, noarchive' : 'index, follow';
+  html = html.replace(/<meta\s+name="robots"[^>]*>\s*/g, '');
+  html = html.replace('</head>', `<meta name="robots" content="${robots}" />\n</head>`);
+  // Product markup should only describe the canonical homepage.
+  if (canonicalUrl !== `${SITE_URL}/`) {
+    html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
+  } else {
+    html = html.replace(/("description":\s*)"[^"]*"/, (_match, prefix) => prefix + JSON.stringify(BRAND_DESCRIPTION));
+  }
   return html;
 }
 
 function main() {
   const base = readFileSync(BUILT_HTML, 'utf8');
 
-  // Exclude Compare page from prerendering.
-  // All other website pages remain unchanged.
-  const pagesToRender = SITE_PAGES.filter(
-    (page) => page.id !== 'compare' && page.path !== '/compare'
-  );
-
-  console.log('[prerender] Starting website prerendering...');
-
-  console.log(
-    `[prerender] Excluded pages: ${SITE_PAGES.length - pagesToRender.length}`
-  );
+  const pagesToRender = Object.values(PAGE_META);
+  console.log('[prerender] Starting website metadata generation...');
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SITE_PAGES.map((page) => `  <url><loc>${SITE_URL}${page.path}</loc></url>`).join('\n')}\n</urlset>\n`;
+  writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemap);
 
   for (const page of pagesToRender) {
     const canonicalUrl =
@@ -156,6 +158,10 @@ function main() {
       continue;
     }
 
+    if (page.id === '404') {
+      writeFileSync(path.join(DIST_DIR, '404.html'), shell);
+      continue;
+    }
     const outDir = path.join(DIST_DIR, page.id);
 
     mkdirSync(outDir, { recursive: true });

@@ -212,27 +212,18 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/404',
     title: `Page Not Found — ${PRODUCT_NAME}`,
     description: 'The page you are looking for does not exist.',
+    noindex: true,
   },
 };
 
-export const SITE_PAGES: PageMeta[] = [
-  PAGE_META.home,
-  PAGE_META.products,
-  PAGE_META.features,
-  PAGE_META.pricing,
-  PAGE_META.download,
-  PAGE_META.screenshots,
-  PAGE_META.docs,
-  PAGE_META['markdown-editor'],
-  PAGE_META['markdown-formatting-guide'],
-  PAGE_META['urdu-writing-guide'],
-  PAGE_META.changelog,
-  PAGE_META['release-notes'],
-  PAGE_META.support,
-  PAGE_META.contact,
-  PAGE_META.privacy,
-  PAGE_META.terms,
-  PAGE_META.license,
-  PAGE_META.eula,
-  PAGE_META.copyright,
-];
+export const SITE_PAGES: PageMeta[] = Object.values(PAGE_META).filter((page) => !page.noindex);
+
+export function pageFromPath(pathname: string): PageId {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return Object.values(PAGE_META).find((page) => page.path === normalized)?.id ?? '404';
+}
+
+/** Routes with identity or payment inputs must not share public advertising scripts. */
+export function isIsolatedPage(page: PageId): boolean {
+  return Boolean(PAGE_META[page].noindex) || page === 'pricing';
+}

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState, useRef } from 'react';
 import { PageId } from '../types';
 import { CHANGELOG_ITEMS, DOWNLOAD_OPTIONS, DOWNLOAD_PATH, FAQS, PRODUCT_NAME } from '../data/websiteData';
 import { trackInstallerDownload } from '../lib/analytics';
@@ -26,6 +26,9 @@ interface DownloadPageProps {
 
 export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
   const [copiedSha, setCopiedSha] = useState<string | null>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copyError, setCopyError] = useState(false);
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [latestRelease, setLatestRelease] = useState<{
     version: string;
@@ -102,14 +105,19 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ navigate }) => {
   const currentRelease = CHANGELOG_ITEMS.find((item) => item.status === 'current') ?? CHANGELOG_ITEMS[0];
   const installFaqs = FAQS.filter((f) => f.category === 'Installation').slice(0, 5);
 
-  const handleCopySha = (sha: string) => {
-    navigator.clipboard?.writeText(sha).catch(() => {});
-    setCopiedSha(sha);
-    setTimeout(() => setCopiedSha(null), 2000);
+  const handleCopySha = async (sha: string) => {
+    setCopyError(false);
+    try {
+      await navigator.clipboard.writeText(sha);
+      setCopiedSha(sha);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopiedSha(null), 2000);
+    } catch { setCopyError(true); }
   };
 
   return (
     <div className="font-sans">
+      {copyError && <p role="alert" className="container-site py-3 text-sm text-fg-warning">Could not copy the checksum. Select and copy the displayed value manually.</p>}
       {/* ------------------------- PRODUCT HERO ------------------------- */}
       <section className="relative overflow-hidden border-b border-line dark:border-line-dark">
         <div

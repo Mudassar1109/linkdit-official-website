@@ -1,4 +1,4 @@
-import { ApiError, handleError, json, requireMethod } from '../_lib/http';
+import { ApiError, handleError, json, readBody, requireMethod } from '../_lib/http';
 import { applyNormalizedEvent } from '../_lib/billing';
 import { getPaymentProvider } from '../_lib/payments';
 import { createServiceClient } from '../_lib/supabase';
@@ -16,7 +16,7 @@ export default async function handler(request: Request): Promise<Response> {
 
     // The raw body must be used for signature verification. Never verify a
     // re-serialized object: that would allow signature confusion.
-    const rawBody = await request.text();
+    const rawBody = await readBody(request, 1024 * 1024);
     if (!rawBody) {
       throw new ApiError(400, 'EMPTY_BODY', 'Webhook body is empty.');
     }
@@ -73,12 +73,13 @@ export default async function handler(request: Request): Promise<Response> {
       }
 
       await applyNormalizedEvent(service, normalized);
-      await service.rpc('billing_finish_event', {
+      const { error: finishError } = await service.rpc('billing_finish_event', {
         p_provider: verified.provider,
         p_event_id: verified.eventId,
         p_status: 'processed',
         p_error: null,
       });
+      if (finishError) throw new ApiError(503, 'WEBHOOK_STORE_FAILED', 'Could not record processing status.');
 
       return json({ received: true, duplicate: false });
     } catch (error) {

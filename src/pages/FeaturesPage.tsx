@@ -63,6 +63,7 @@ export const FeaturesPage: React.FC<FeaturesPageProps> = ({ navigate }) => {
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               placeholder="Search features (e.g. Markdown, tabs, telemetry)..."
+              aria-label="Search features"
               className="w-full rounded-full border border-line dark:border-line-dark bg-surface dark:bg-ink-900 pl-10 pr-4 py-2.5 text-sm text-ink dark:text-paper placeholder:text-ink-mute focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>

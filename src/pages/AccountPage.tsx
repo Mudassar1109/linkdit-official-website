@@ -58,6 +58,14 @@ export const AccountPage: React.FC<AccountPageProps> = ({ navigate }) => {
     deleteAccount,
   } = useAuth();
 
+  React.useEffect(() => {
+    if (initializing || !user) return;
+    try {
+      const pending = sessionStorage.getItem('typodocs-pending-plan');
+      if (pending === 'month' || pending === 'year') navigate('pricing');
+    } catch { /* account stays usable without storage */ }
+  }, [initializing, user, navigate]);
+
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '');
   const [profileFeedback, setProfileFeedback] = useState<Feedback>(null);
   const [profileSaving, setProfileSaving] = useState(false);

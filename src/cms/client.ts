@@ -28,7 +28,7 @@ export function getCmsClient(): Promise<SupabaseClient | null> {
   if (!cached) {
     cached = import('@supabase/supabase-js').then(({ createClient }) =>
       createClient(url as string, anonKey as string, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'typodocs-public-cms' },
       }),
     );
   }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { PageId } from '../types';
 import {
   DOWNLOAD_FILE_SIZE,
@@ -7,6 +7,7 @@ import {
 } from '../data/websiteData';
 import { trackCta } from '../lib/analytics';
 import { useAuth } from '../lib/auth/AuthProvider';
+import { useDialogFocus } from '../lib/ui/useDialogFocus';
 import {
   BillingInterval,
 } from '../lib/billing/api';
@@ -89,13 +90,15 @@ const PRICING_FAQS = [
 ];
 
 export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
-  const { configured, session } = useAuth();
+  const { configured, initializing, session } = useAuth();
 
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<BillingInterval | null>(null);
   const [selectedMethod, setSelectedMethod] = useState<'jazzcash' | 'mashreq' | 'meezan'>('jazzcash');
   const [transactionReference, setTransactionReference] = useState('');
   const [showMessageConfirmation, setShowMessageConfirmation] = useState(false);
+  const paymentDialog = useRef<HTMLElement>(null);
+  useDialogFocus(showMessageConfirmation, paymentDialog, () => setShowMessageConfirmation(false));
   const [usdToPkr, setUsdToPkr] = useState<number>(276.75);
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string>('4 Dec 2026');
   const [proMonthlyUsd, setProMonthlyUsd] = useState(5.99);
@@ -103,8 +106,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
   const [freePlanName, setFreePlanName] = useState('Free');
   const [freePlanDescription, setFreePlanDescription] = useState('Core local writing workspace. No payment or account required.');
   const [freePublic, setFreePublic] = useState(true);
-  const [monthlyActive, setMonthlyActive] = useState(true);
-  const [yearlyActive, setYearlyActive] = useState(true);
+  const [catalogAvailable, setCatalogAvailable] = useState(false);
+  const [monthlyActive, setMonthlyActive] = useState(false);
+  const [yearlyActive, setYearlyActive] = useState(false);
   const [proPlanName, setProPlanName] = useState('Pro');
   const [proPlanDescription, setProPlanDescription] = useState('Advanced document tools for professional writing.');
   const [proPublic, setProPublic] = useState(true);
@@ -113,8 +117,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
     let alive = true;
     void fetch('/api/billing/status')
       .then((response) => { if (!response.ok) throw new Error('Plan settings unavailable'); return response.json(); })
-      .then((data: { plans?: { free?: { name?: string; description?: string; is_public?: boolean }; pro?: { name?: string; description?: string; is_public?: boolean }; monthly?: { amount_cents?: number; is_active?: boolean }; yearly?: { amount_cents?: number; is_active?: boolean } } }) => {
+      .then((data: { catalogAvailable?: boolean; plans?: { free?: { name?: string; description?: string; is_public?: boolean }; pro?: { name?: string; description?: string; is_public?: boolean }; monthly?: { amount_cents?: number; is_active?: boolean }; yearly?: { amount_cents?: number; is_active?: boolean } } }) => {
         if (!alive || !data.plans) return;
+        setCatalogAvailable(data.catalogAvailable === true);
+        if (data.catalogAvailable !== true) return;
         if (typeof data.plans.monthly?.amount_cents === 'number') setProMonthlyUsd(data.plans.monthly.amount_cents / 100);
         if (typeof data.plans.monthly?.is_active === 'boolean') setMonthlyActive(data.plans.monthly.is_active);
         if (typeof data.plans.yearly?.amount_cents === 'number') setProYearlyUsd(data.plans.yearly.amount_cents / 100);
@@ -152,13 +158,20 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
 
   useEffect(() => {
-    const pendingPlan = sessionStorage.getItem('typodocs-pending-plan');
-    if (pendingPlan === 'month' || pendingPlan === 'year') {
-      sessionStorage.removeItem('typodocs-pending-plan');
-      setSelectedPlan(pendingPlan);
-      window.setTimeout(() => document.getElementById('manual-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
-    }
-  }, []);
+    if (initializing || !session) return;
+    try {
+      const pendingPlan = sessionStorage.getItem('typodocs-pending-plan');
+      if (pendingPlan === 'month' || pendingPlan === 'year') {
+        sessionStorage.removeItem('typodocs-pending-plan');
+        setSelectedPlan(pendingPlan);
+      }
+    } catch { /* user can select a plan manually */ }
+  }, [initializing, session]);
+  useEffect(() => {
+    if (!selectedPlan) return;
+    const timer = window.setTimeout(() => document.getElementById('manual-payment')?.scrollIntoView({ block: 'start' }), 100);
+    return () => window.clearTimeout(timer);
+  }, [selectedPlan]);
 
   const formatPkr = (usd: number) =>
     new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 }).format(usd * usdToPkr);
@@ -171,7 +184,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
 
   const startManualPayment = (interval: BillingInterval) => {
     setCheckoutError(null);
-    if (!proPublic || (interval === 'month' ? !monthlyActive : !yearlyActive)) {
+    if (!catalogAvailable || !proPublic || (interval === 'month' ? !monthlyActive : !yearlyActive)) {
       setCheckoutError('This Pro billing option is currently unavailable.');
       return;
     }
@@ -180,14 +193,14 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
       return;
     }
     if (!session) {
-      sessionStorage.setItem('typodocs-pending-plan', interval);
+      try { sessionStorage.setItem('typodocs-pending-plan', interval); } catch { /* sign in still works */ }
       navigate('sign-in');
       return;
     }
     setSelectedPlan(interval);
     setSelectedMethod('jazzcash');
     setTransactionReference('');
-    window.setTimeout(() => document.getElementById('manual-payment')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+
   };
 
   const selectedPayment = paymentMethods[selectedMethod];
@@ -201,7 +214,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
     return faq;
   });
 
-  const paymentMessage = selectedPlan && session?.user.email && transactionReference.trim()
+  const paymentMessage = selectedPlan && session?.user.email && transactionReference.trim().length >= 3 && proPublic && (selectedPlan === 'month' ? monthlyActive : yearlyActive)
     ? `Hi, I paid for ${proPlanName} ${selectedPlan === 'month' ? 'Monthly' : 'Yearly'} ($${planUsd.toFixed(2)} USD).\nRef: ${transactionReference.trim()}\nAccount: ${session.user.email}\nReceipt attached—please verify and activate Pro.`
     : '';
 
@@ -258,6 +271,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
             </div>
           </div>
 
+          {!catalogAvailable && <p role="status" className="text-sm text-ink-soft dark:text-paper/65">Showing reference prices. Payment options are available after the live plan catalogue is verified.</p>}
           {checkoutError && (
             <div className="mx-auto flex max-w-2xl items-start gap-2 callout-danger p-3 text-left text-xs">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -552,7 +566,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
           <p className="mt-6 text-center text-xs text-ink-mute dark:text-paper/50">
             USD prices are fixed and authoritative. PKR amounts are indicative conversions; confirm the final amount in your banking app before paying.
           </p>
-          {selectedPlan && (
+          {selectedPlan && session && proPublic && (selectedPlan === 'month' ? monthlyActive : yearlyActive) && (
             <section id="manual-payment" className="mt-10 scroll-mt-24 rounded-2xl border border-accent/30 bg-surface p-6 shadow-card dark:bg-ink-850 sm:p-8">
               <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -599,7 +613,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
               <div className="mt-6 rounded-xl border border-line p-4 dark:border-line-dark">
                 <p className="text-xs font-semibold uppercase tracking-wider text-ink-mute">Step 3 · Submit payment proof</p>
                 <label className="mt-3 block text-sm font-medium text-ink dark:text-paper" htmlFor="transaction-reference">Transaction ID / reference number</label>
-                <input id="transaction-reference" value={transactionReference} onChange={(e) => setTransactionReference(e.target.value)} placeholder="Enter your bank transaction reference" className="mt-2 w-full rounded-lg border border-line bg-paper px-3 py-3 text-sm text-ink outline-none focus:border-accent dark:border-line-dark dark:bg-ink-900 dark:text-paper" />
+                <input id="transaction-reference" maxLength={120} value={transactionReference} onChange={(e) => setTransactionReference(e.target.value)} placeholder="Enter your bank transaction reference" className="mt-2 w-full rounded-lg border border-line bg-paper px-3 py-3 text-sm text-ink outline-none focus:border-accent dark:border-line-dark dark:bg-ink-900 dark:text-paper" />
                 <button type="button" disabled={!transactionReference.trim()} onClick={() => setShowMessageConfirmation(true)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
                   <WhatsAppMark className="h-5 w-5" /> Review message on WhatsApp
                 </button>
@@ -787,10 +801,12 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate }) => {
           }}
         >
           <section
+            ref={paymentDialog}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="payment-message-title"
-            className="w-full max-w-lg rounded-2xl border border-line bg-paper p-5 shadow-2xl dark:border-line-dark dark:bg-ink-900 sm:p-6"
+            className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-line bg-paper p-5 shadow-2xl dark:border-line-dark dark:bg-ink-900 sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

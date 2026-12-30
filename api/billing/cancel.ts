@@ -46,6 +46,9 @@ export default async function handler(request: Request): Promise<Response> {
     }
 
     const provider = getPaymentProvider();
+    if (subscription.provider !== provider.key) {
+        throw new ApiError(409, 'BILLING_PROVIDER_MISMATCH', 'This subscription requires support from its original payment provider.');
+      }
     if (!provider.isConfigured()) {
       throw new ApiError(503, 'PAYMENTS_NOT_CONFIGURED', 'The billing provider is not configured.');
     }

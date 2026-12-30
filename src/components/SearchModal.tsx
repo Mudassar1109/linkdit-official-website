@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { PageId } from '../types';
+import { CURRENT_VERSION_LABEL } from '../config';
+import { useDialogFocus } from '../lib/ui/useDialogFocus';
 import { SCREENSHOTS, DOC_ARTICLES } from '../data/websiteData';
 import { Search, X, ArrowRight, FileText, BadgeDollarSign, Download, Image, BookOpen, Layers, Scale } from 'lucide-react';
 interface SearchModalProps {
@@ -7,6 +9,7 @@ interface SearchModalProps {
   onClose: () => void;
   navigate: (page: PageId) => void;
   onSelectScreenshot?: (id: string) => void;
+  onSelectDoc?: (id: string) => void;
 }
 
 export const SearchModal: React.FC<SearchModalProps> = ({
@@ -14,31 +17,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onClose,
   navigate,
   onSelectScreenshot,
+  onSelectDoc,
 }) => {
   const [query, setQuery] = useState('');
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        if (isOpen) onClose();
-        else setQuery('');
-      }
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    if (isOpen) {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        window.removeEventListener('keydown', handleKeyDown);
-        document.body.style.overflow = prevOverflow;
-      };
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, dialogRef, onClose);
+  useEffect(() => { if (!isOpen) setQuery(''); }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -57,8 +42,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const pages: { id: PageId; title: string; desc: string; icon: React.ReactNode }[] = [
     { id: 'products', title: 'The Product', desc: 'What TypoDocs is', icon: <FileText className="w-4 h-4" /> },
-    { id: 'pricing', title: 'Pricing & Plans', desc: 'Free plan and planned Pro tools', icon: <BadgeDollarSign className="w-4 h-4" /> },
-    { id: 'download', title: 'Download TypoDocs', desc: 'Windows setup (.exe) — v0.1.2', icon: <Download className="w-4 h-4" /> },
+    { id: 'pricing', title: 'Pricing & Plans', desc: 'Free and Pro tools', icon: <BadgeDollarSign className="w-4 h-4" /> },
+    { id: 'download', title: 'Download TypoDocs', desc: `Windows setup (.exe) — ${CURRENT_VERSION_LABEL}`, icon: <Download className="w-4 h-4" /> },
     { id: 'screenshots', title: 'Interface Gallery', desc: 'Rendered previews of the workspace', icon: <Image className="w-4 h-4" /> },
     { id: 'docs', title: 'Documentation & Guides', desc: 'Quick start, Markdown, rich text, themes', icon: <BookOpen className="w-4 h-4" /> },
     { id: 'features', title: 'All Features', desc: 'Editing, files, themes, privacy', icon: <Layers className="w-4 h-4" /> },
@@ -70,7 +55,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink-950/70 dark:bg-black/70 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4 font-sans animate-kd-fade-in"
+      ref={dialogRef}
+      tabIndex={-1}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="fixed inset-0 z-[110] bg-ink-950/70 dark:bg-black/70 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4 font-sans animate-kd-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label="Site search"
@@ -86,7 +74,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             placeholder="Search pages, docs, interface views..."
             aria-label="Search the site"
             className="w-full bg-transparent text-ink dark:text-paper placeholder:text-ink-mute dark:placeholder:text-paper/40 text-sm focus:outline-none font-medium"
-            autoFocus
+            data-dialog-initial-focus
           />
           <button
             onClick={onClose}
@@ -136,12 +124,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 Interface views ({filteredScreenshots.length})
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {filteredScreenshots.slice(0, 4).map((s) => (
+                {filteredScreenshots.map((s) => (
                   <button
                     key={s.id}
                     onClick={() => {
-                      navigate('screenshots');
                       if (onSelectScreenshot) onSelectScreenshot(s.id);
+                      else navigate('screenshots');
                       onClose();
                     }}
                     className="p-2.5 rounded-control border border-line dark:border-line-dark hover:border-accent bg-paper-2/40 dark:bg-ink-950/40 text-left transition-colors group"
@@ -168,7 +156,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   <button
                     key={doc.id}
                     onClick={() => {
-                      navigate('docs');
+                      if (onSelectDoc) onSelectDoc(doc.id);
+                      else navigate('docs');
                       onClose();
                     }}
                     className="w-full p-2.5 rounded-control hover:bg-paper-2 dark:hover:bg-ink-800 transition-colors text-left"

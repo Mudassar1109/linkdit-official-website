@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { PageId, ScreenshotItem } from '../types';
 import { SCREENSHOTS, PRODUCT_NAME } from '../data/websiteData';
 import { ScreenshotCard } from '../components/ScreenshotCard';
@@ -11,7 +11,7 @@ interface ScreenshotsPageProps {
   selectedIdFromQuery?: string | null;
 }
 
-const VIEWS = ['All', 'Interface', 'Editor', 'Themes'];
+const VIEWS = ['All', ...Array.from(new Set(SCREENSHOTS.map((item) => item.category)))];
 
 export const ScreenshotsPage: React.FC<ScreenshotsPageProps> = ({
   navigate,
@@ -25,6 +25,14 @@ export const ScreenshotsPage: React.FC<ScreenshotsPageProps> = ({
     }
     return null;
   });
+
+  useEffect(() => {
+    if (selectedIdFromQuery) {
+      setActiveCategory('All');
+      setSearchQuery('');
+      setActiveLightbox(SCREENSHOTS.find((s) => s.id === selectedIdFromQuery) ?? null);
+    }
+  }, [selectedIdFromQuery]);
 
   const filteredScreenshots = SCREENSHOTS.filter((s) => {
     if (activeCategory !== 'All' && s.category !== activeCategory) return false;
@@ -64,6 +72,7 @@ export const ScreenshotsPage: React.FC<ScreenshotsPageProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search views..."
+            aria-label="Search interface views"
             className="w-full rounded-full border border-line dark:border-line-dark bg-surface dark:bg-ink-900 pl-10 pr-4 py-2.5 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:border-fg-accent focus:ring-2 focus:ring-accent/20"
           />
         </div>
@@ -76,6 +85,7 @@ export const ScreenshotsPage: React.FC<ScreenshotsPageProps> = ({
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
+              aria-pressed={activeCategory === cat}
               className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 activeCategory === cat
                   ? 'gradient-violet text-white shadow-glow'

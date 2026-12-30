@@ -43,6 +43,9 @@ export default async function handler(request: Request): Promise<Response> {
 
     const service = createServiceClient();
 
+    const { data: plan, error: planError } = await service.from('plans').select('is_public').eq('key', 'pro').maybeSingle();
+    if (planError || !plan?.is_public) throw new ApiError(503, 'PLAN_UNAVAILABLE', 'This plan is not available.');
+
     const { data: existing, error: existingError } = await service
       .from('subscriptions')
       .select('id,status')

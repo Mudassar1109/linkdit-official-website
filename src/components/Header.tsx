@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../lib/auth/AuthProvider';
 import { trackCta } from '../lib/analytics';
 import { DOWNLOAD_PATH } from '../data/websiteData';
-import { CURRENT_VERSION_LABEL } from '../config';
+import { CURRENT_VERSION_LABEL, DOWNLOAD_FILE_SIZE } from '../config';
 import {
   Download,
   Sun,
@@ -79,6 +79,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
   /** Real anchors for crawlability, intercepted for SPA navigation. */
   const handleNavClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, page: PageId) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       navigate(page);
     },
@@ -95,14 +96,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
       {/* Announcement strip */}
       {bannerVisible && (
         <div className="gradient-violet text-white">
-          <div className="container-site flex h-9 items-center justify-center gap-3 text-[12.5px] font-medium">
+          <div className="container-site relative flex h-9 items-center justify-center gap-3 pr-10 text-[12.5px] font-medium">
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <p className="min-w-0 flex-1 truncate">
-              TypoDocs {CURRENT_VERSION_LABEL} is out — screenshot capture, faster Auto Save, and a 5.5 MB installer.
+              TypoDocs {CURRENT_VERSION_LABEL} is out — now available — {DOWNLOAD_FILE_SIZE} Windows installer.
             </p>
             <a
-              href="/download"
-              onClick={(e) => { e.preventDefault(); go('download'); }}
+              href="/release-notes"
+              onClick={(e) => handleNavClick(e, 'release-notes')}
               className="hidden items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold transition-colors hover:bg-white/25 sm:inline-flex"
             >
               See what&apos;s new

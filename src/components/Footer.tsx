@@ -27,6 +27,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
     { id: 'changelog', label: 'Changelog' },
     { id: 'release-notes', label: 'Release Notes' },
     { id: 'support', label: 'Support' },
+    { id: 'contact', label: 'Help & Resources' },
   ];
 
   const legalLinks: { id: PageId; label: string }[] = [
@@ -135,7 +136,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
                   <a
                     href={l.external ?? `/${l.id}`}
                     onClick={(e) => {
-                      if (l.external) return;
+                      if (l.external || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                       e.preventDefault();
                       navigate(l.id);
                     }}
@@ -164,10 +165,10 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPage }) => {
         <div className="container-site flex flex-col items-center justify-between gap-2.5 py-6 text-xs text-zinc-500 sm:flex-row">
           <span>© {new Date().getFullYear()} TypoDocs. All rights reserved.</span>
           <div className="flex items-center gap-5">
-            <a href="/privacy" onClick={(e) => { e.preventDefault(); navigate('privacy'); }} className="transition-colors hover:text-zinc-300">
+            <a href="/privacy" onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('privacy'); } }} className="transition-colors hover:text-zinc-300">
               Privacy
             </a>
-            <a href="/terms" onClick={(e) => { e.preventDefault(); navigate('terms'); }} className="transition-colors hover:text-zinc-300">
+            <a href="/terms" onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate('terms'); } }} className="transition-colors hover:text-zinc-300">
               Terms
             </a>
             

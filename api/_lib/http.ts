@@ -50,8 +50,30 @@ export function requireMethod(request: Request, method: string): void {
   }
 }
 
-export async function readJsonObject(request: Request): Promise<Record<string, unknown>> {
-  const raw = await request.text();
+export async function readBody(request: Request, maxBytes = 64 * 1024): Promise<string> {
+  const declared = Number(request.headers.get('content-length'));
+  if (declared > maxBytes) throw new ApiError(413, 'BODY_TOO_LARGE', 'Request body is too large.');
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let result = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return result + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel();
+        throw new ApiError(413, 'BODY_TOO_LARGE', 'Request body is too large.');
+      }
+      result += decoder.decode(value, { stream: true });
+    }
+  } finally { reader.releaseLock(); }
+}
+
+export async function readJsonObject(request: Request, maxBytes = 64 * 1024): Promise<Record<string, unknown>> {
+  const raw = await readBody(request, maxBytes);
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw);

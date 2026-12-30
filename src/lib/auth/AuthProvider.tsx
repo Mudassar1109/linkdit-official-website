@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
@@ -21,6 +22,7 @@ export interface CustomerProfile {
   interface AuthContextValue {
     configured: boolean;
     initializing: boolean;
+    recoverySession: boolean;
     session: Session | null;
     user: User | null;
     profile: CustomerProfile | null;
@@ -62,6 +64,15 @@ function normalizeError(err: unknown, fallback: string): string {
   return fallback;
 }
 
+function safeAuth<Args extends unknown[], Result extends { error?: string }>(
+  operation: (...args: Args) => Promise<Result>,
+): (...args: Args) => Promise<Result> {
+  return async (...args) => {
+    try { return await operation(...args); }
+    catch { return { error: 'Could not connect. Please try again.' } as Result; }
+  };
+}
+
 async function readApiError(response: Response, fallback: string): Promise<string> {
   try {
     const body = (await response.json()) as { error?: { message?: string } };
@@ -74,54 +85,51 @@ async function readApiError(response: Response, fallback: string): Promise<strin
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const configured = isSupabaseConfigured;
   const [initializing, setInitializing] = useState(configured);
+  const [recoverySession, setRecoverySession] = useState(false);
+  const profileRequest = useRef(0);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadProfile = useCallback(async (user: User | null) => {
-    if (!supabase || !user) {
-      setProfile(null);
-      return;
+    const requestId = ++profileRequest.current;
+    if (!supabase || !user) { setProfile(null); return; }
+    try {
+      const { data, error: profileError } = await supabase
+        .from('profiles')
+        .select('user_id,email,display_name,locale,created_at,updated_at')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (requestId === profileRequest.current) {
+        setProfile(profileError ? null : (data as CustomerProfile | null) ?? null);
+      }
+    } catch {
+      if (requestId === profileRequest.current) setProfile(null);
     }
-    const { data, error: profileError } = await supabase
-      .from('profiles')
-      .select('user_id,email,display_name,locale,created_at,updated_at')
-      .eq('user_id', user.id)
-      .maybeSingle();
-    if (profileError) {
-      setProfile(null);
-      return;
-    }
-    setProfile((data as CustomerProfile | null) ?? null);
   }, []);
 
   useEffect(() => {
     if (!supabase) return;
-    let alive = true;
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (!alive) return;
-      setSession(data.session);
-      loadProfile(data.session?.user ?? null).finally(() => {
-        if (alive) setInitializing(false);
-      });
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      if (!alive) return;
-      setSession(newSession);
+    // INITIAL_SESSION is emitted after PKCE callback processing. Keep the
+    // callback synchronous; querying the database here can contend with auth's lock.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoverySession(Boolean(newSession));
       if (!newSession) {
+        setRecoverySession(false);
         setProfile(null);
-      } else {
-        void loadProfile(newSession.user);
+        profileRequest.current++;
       }
+      setSession(newSession);
+      setInitializing(false);
     });
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
-    return () => {
-      alive = false;
-      sub.subscription.unsubscribe();
-    };
-  }, [loadProfile]);
+  useEffect(() => {
+    setProfile(null);
+    void loadProfile(session?.user ?? null);
+    return () => { profileRequest.current++; };
+  }, [session?.user, loadProfile]);
 
   const signUp = useCallback(async (email: string, password: string, displayName: string) => {
     if (!supabase) return { error: 'Accounts are not configured yet.' };
@@ -166,10 +174,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       provider: 'google',
       options: {
         redirectTo,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'consent',
-        },
       },
     });
     if (oauthError) {
@@ -214,17 +218,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (resetError && /rate limit|too many/i.test(resetError.message)) {
       return { error: 'Too many reset emails. Please wait and try again.' };
     }
+    if (resetError && !/not found|not registered|user.*does not exist/i.test(resetError.message)) return { error: 'Could not send a reset link. Please try again.' };
     // Do not reveal whether the address exists.
     return {};
   }, []);
 
   const updatePassword = useCallback(async (password: string) => {
     if (!supabase) return { error: 'Accounts are not configured yet.' };
+    if (!recoverySession) return { error: 'Request a new password reset link.' };
     if (password.length < 12) return { error: 'Use at least 12 characters.' };
     const { error: passwordError } = await supabase.auth.updateUser({ password });
     if (passwordError) return { error: normalizeError(passwordError, 'Could not update the password.') };
+    setRecoverySession(false);
     return {};
-  }, []);
+  }, [recoverySession]);
 
   const changePassword = useCallback(
     async (currentPassword: string, newPassword: string) => {
@@ -272,6 +279,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (resendError && /rate limit|too many/i.test(resendError.message)) {
       return { error: 'Too many emails. Please wait and try again.' };
     }
+    if (resendError && !/not found|not registered|already confirmed|user.*does not exist/i.test(resendError.message)) return { error: 'Could not send a verification email. Please try again.' };
     return {};
   }, []);
 
@@ -305,27 +313,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     () => ({
       configured,
       initializing,
+      recoverySession,
       session,
       user: session?.user ?? null,
       profile,
       error,
-      signUp,
-      signIn,
-      signInWithGoogle,
-      signInWithGithub,
+      signUp: safeAuth(signUp),
+      signIn: safeAuth(signIn),
+      signInWithGoogle: safeAuth(signInWithGoogle),
+      signInWithGithub: safeAuth(signInWithGithub),
       signOut,
-      requestPasswordReset,
-      updatePassword,
-      changePassword,
-      changeEmail,
-      updateProfile,
-      resendVerification,
+      requestPasswordReset: safeAuth(requestPasswordReset),
+      updatePassword: safeAuth(updatePassword),
+      changePassword: safeAuth(changePassword),
+      changeEmail: safeAuth(changeEmail),
+      updateProfile: safeAuth(updateProfile),
+      resendVerification: safeAuth(resendVerification),
       refreshProfile,
-      deleteAccount,
+      deleteAccount: safeAuth(deleteAccount),
     }),
     [
       configured,
       initializing,
+      recoverySession,
       session,
       profile,
       error,

@@ -100,6 +100,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
   const [snapshot, setSnapshot] = useState<EntitlementSnapshot | null>(null);
   const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [billingLoadError, setBillingLoadError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [checkingOut, setCheckingOut] = useState<BillingInterval | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success' | 'info'; message: string } | null>(null);
@@ -127,6 +128,10 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
     }
     let alive = true;
     setLoading(true);
+    setBillingLoadError(false);
+    setSnapshot(null);
+    setSubscription(null);
+    setPayments([]);
     Promise.all([
       loadSubscription(user.id),
       loadEntitlementSnapshot(),
@@ -138,6 +143,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
         setSnapshot(ent);
         setPayments(history);
       })
+      .catch(() => { if (alive) setBillingLoadError(true); })
       .finally(() => {
         if (alive) setLoading(false);
       });
@@ -234,15 +240,12 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
 
   const planKey = snapshot?.plan_key ?? 'free';
   const proActive = planKey === 'pro';
-  const entitlements = snapshot?.entitlements ?? [
-    'editor.core',
-    'files.local',
-    'print.pdf.basic',
-  ];
-  const checkoutAvailable = status?.checkoutAvailable === true;
+  const entitlements = snapshot?.entitlements ?? [];
+  const checkoutAvailable = !loading && !billingLoadError && Boolean(snapshot) && status?.checkoutAvailable === true;
   const monthlyDisplay = status?.plans?.monthly.display ?? '$5.99';
   const yearlyDisplay = status?.plans?.yearly.display ?? '$47.99';
   const isCancelling = subscription?.cancel_at_period_end === true;
+  const providerMatches = subscription?.provider === status?.provider && status?.configured === true;
 
   return (
     <div className="font-sans">
@@ -282,6 +285,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
             entitlements. No payment can be taken.
           </Notice>
         )}
+        {billingLoadError && <Notice tone="error">Could not verify current plan or payment history. <button type="button" className="underline" onClick={() => setReloadToken((value) => value + 1)}>Try again</button>.</Notice>}
         {feedback && <Notice tone={feedback.tone}>{feedback.message}</Notice>}
 
         <section className="rounded-card border border-line bg-surface p-5 dark:border-line-dark dark:bg-ink-850 sm:p-6">
@@ -291,10 +295,10 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                 Current plan
               </span>
               <h2 className="text-2xl font-bold tracking-tight text-ink dark:text-paper">
-                TypoDocs {proActive ? 'Pro' : 'Free'}
+                {loading ? 'Checking plan…' : !snapshot ? 'Plan unavailable' : `TypoDocs ${proActive ? 'Pro' : 'Free'}`}
               </h2>
               <p className="text-sm text-ink-soft dark:text-paper/65">
-                {loading ? 'Checking subscription…' : subscriptionDetail(subscription)}
+                {loading ? 'Checking subscription…' : billingLoadError ? 'Subscription status could not be verified.' : subscriptionDetail(subscription)}
               </p>
               {isCancelling && subscription?.current_period_end && (
                 <p className="text-xs text-fg-warning">
@@ -309,7 +313,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                   : 'border-line text-ink-mute dark:border-line-dark dark:text-paper/50'
               }`}
             >
-              {proActive ? 'Pro active' : 'Free'}
+              {!snapshot ? 'Unverified' : proActive ? 'Pro active' : 'Free'}
             </span>
           </div>
 
@@ -332,7 +336,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
               <>
                 <button
                   type="button"
-                  disabled={checkingOut !== null}
+                  disabled={checkingOut !== null || status?.plans?.monthly.is_active !== true}
                   onClick={() => beginCheckout('month')}
                   className={primaryButton}
                 >
@@ -341,7 +345,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                 </button>
                 <button
                   type="button"
-                  disabled={checkingOut !== null}
+                  disabled={checkingOut !== null || status?.plans?.yearly.is_active !== true}
                   onClick={() => beginCheckout('year')}
                   className={secondaryButton}
                 >
@@ -350,12 +354,12 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                 </button>
               </>
             )}
-            {!proActive && !checkoutAvailable && (
+            {!loading && !billingLoadError && !proActive && !checkoutAvailable && (
               <p className="text-xs leading-relaxed text-ink-soft dark:text-paper/60">
                 Pro checkout is not open yet. No payment can be taken. Subscription status and available actions are shown here.
               </p>
             )}
-            {proActive && !isCancelling && (
+            {proActive && !isCancelling && providerMatches && (
               <>
                 {!cancelOpen ? (
                   <button type="button" onClick={() => setCancelOpen(true)} className={secondaryButton}>
@@ -391,7 +395,8 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
                 )}
               </>
             )}
-            {subscription && (
+            {proActive && !providerMatches && <p className="text-xs text-fg-muted">For manually verified subscriptions, <button type="button" className="underline" onClick={() => navigate('contact')}>view help and resources</button> about your plan.</p>}
+            {subscription && providerMatches && (
               <button type="button" onClick={refresh} disabled={refreshing} className={secondaryButton}>
                 <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
                 Refresh status
@@ -419,6 +424,8 @@ export const BillingPage: React.FC<BillingPageProps> = ({ navigate }) => {
             <div className="flex items-center gap-2 p-6 text-sm text-ink-soft dark:text-paper/65">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading payments…
             </div>
+          ) : billingLoadError ? (
+            <p role="alert" className="p-6 text-sm text-ink-soft dark:text-paper/65">Payment history is unavailable.</p>
           ) : payments.length === 0 ? (
             <p className="p-6 text-sm text-ink-soft dark:text-paper/65">
               No payments recorded. The Free plan does not require payment.

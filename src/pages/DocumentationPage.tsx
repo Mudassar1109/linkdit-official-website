@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PageId, DocArticle } from '../types';
+import { CURRENT_VERSION_LABEL } from '../config';
 import { DOC_ARTICLES, PRODUCT_NAME } from '../data/websiteData';
 import { Search, ChevronRight, BookOpen } from 'lucide-react';
 
 interface DocsProps {
   navigate: (page: PageId) => void;
+  selectedArticleId?: string | null;
 }
 
 type InlineToken = { type: 'bold' | 'code' | 'italic' | 'text'; value: string };
@@ -108,8 +110,12 @@ const ContentLine: React.FC<LineProps> = ({ line, isLast }) => {
   );
 };
 
-export const DocumentationPage: React.FC<DocsProps> = ({ navigate }) => {
+export const DocumentationPage: React.FC<DocsProps> = ({ navigate, selectedArticleId }) => {
   const [activeArticle, setActiveArticle] = useState<DocArticle>(DOC_ARTICLES[0]);
+  useEffect(() => {
+    const article = DOC_ARTICLES.find((item) => item.id === selectedArticleId);
+    if (article) setActiveArticle(article);
+  }, [selectedArticleId]);
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredArticles = DOC_ARTICLES.filter(
@@ -136,18 +142,21 @@ export const DocumentationPage: React.FC<DocsProps> = ({ navigate }) => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search docs..."
+                  aria-label="Search documentation"
                   className="w-full pl-10 pr-4 py-2.5 rounded-full bg-surface dark:bg-ink-900 border border-line dark:border-line-dark text-xs text-ink dark:text-paper placeholder:text-ink-mute focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
                 />
               </div>
             </div>
 
-            <nav className="space-y-1.5">
+            <nav aria-label="Documentation articles" className="space-y-1.5">
+              {filteredArticles.length === 0 && <p role="status" className="text-sm text-fg-muted">No guides match your search.</p>}
               {filteredArticles.map((article) => {
                 const isActive = activeArticle.id === article.id;
                 return (
                   <button
                     key={article.id}
                     onClick={() => setActiveArticle(article)}
+                    aria-current={isActive ? 'true' : undefined}
                     className={`w-full text-left p-3.5 rounded-2xl text-xs font-medium transition-colors flex items-center justify-between gap-2 border ${
                       isActive
                         ? 'bg-accent-soft dark:bg-accent/20 text-fg-accent border-accent/40 font-semibold shadow-xs'
@@ -168,7 +177,7 @@ export const DocumentationPage: React.FC<DocsProps> = ({ navigate }) => {
           </aside>
 
           {/* Article */}
-          <main className="lg:col-span-3 card-base overflow-hidden">
+          <article className="lg:col-span-3 card-base overflow-hidden">
             <div className="relative border-b border-line dark:border-line-dark p-6 sm:p-10 pb-5 space-y-2">
               <div
                 aria-hidden="true"
@@ -187,16 +196,27 @@ export const DocumentationPage: React.FC<DocsProps> = ({ navigate }) => {
             </div>
 
             <div className="p-6 sm:p-10 space-y-0.5">
-              {activeArticle.content
-                .split('\n')
-                .map((line, i) => (
-                  <ContentLine key={i} line={line} isLast={i === activeArticle.content.split('\n').length - 1} />
-                ))}
+              {(() => {
+                const lines = activeArticle.content.split('\n');
+                const output: React.ReactNode[] = [];
+                for (let i = 0; i < lines.length;) {
+                  const kind = /^- /.test(lines[i].trim()) ? 'ul' : /^\d+\.\s/.test(lines[i].trim()) ? 'ol' : null;
+                  if (!kind) { output.push(<ContentLine key={i} line={lines[i]} isLast={i === lines.length - 1} />); i++; continue; }
+                  const first = i;
+                  const items: React.ReactNode[] = [];
+                  const listPattern = kind === 'ul' ? /^- / : /^\d+\.\s/;
+                  while (i < lines.length && listPattern.test(lines[i].trim())) {
+                    items.push(<ContentLine key={i} line={lines[i]} isLast={false} />); i++;
+                  }
+                  output.push(kind === 'ul' ? <ul key={first} className="space-y-1">{items}</ul> : <ol key={first} className="space-y-1">{items}</ol>);
+                }
+                return output;
+              })()}
             </div>
 
             <div className="border-t border-line dark:border-line-dark p-6 sm:p-10 pt-5 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-ink-mute dark:text-paper/45">
-                {PRODUCT_NAME} v0.1.2 · Docs updated {activeArticle.lastUpdated}
+                {PRODUCT_NAME} {CURRENT_VERSION_LABEL} · Docs updated {activeArticle.lastUpdated}
               </p>
               <button
                 onClick={() => navigate('support')}
@@ -205,7 +225,7 @@ export const DocumentationPage: React.FC<DocsProps> = ({ navigate }) => {
                 Need help? Visit Support →
               </button>
             </div>
-          </main>
+          </article>
         </div>
       </div>
     </div>

@@ -6,6 +6,8 @@ interface Bucket {
 }
 
 const buckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 10_000;
+let nextSweepAt = 0;
 
 /**
  * Best-effort per-instance limiter. Serverless/edge instances do not share
@@ -15,7 +17,12 @@ const buckets = new Map<string, Bucket>();
  */
 export function checkRateLimit(key: string, limit: number, windowMs: number): void {
   const now = Date.now();
+  if (now >= nextSweepAt || buckets.size >= MAX_BUCKETS) {
+    for (const [bucketKey, bucket] of buckets) if (bucket.resetAt <= now) buckets.delete(bucketKey);
+    nextSweepAt = now + 60_000;
+  }
   const current = buckets.get(key);
+  if (!current && buckets.size >= MAX_BUCKETS) throw new ApiError(429, 'RATE_LIMITED', 'Too many requests. Try again later.');
   if (!current || current.resetAt <= now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return;
@@ -30,4 +37,5 @@ export function checkRateLimit(key: string, limit: number, windowMs: number): vo
 /** Test-only helper. */
 export function resetRateLimits(): void {
   buckets.clear();
+  nextSweepAt = 0;
 }

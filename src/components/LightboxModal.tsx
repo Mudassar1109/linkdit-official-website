@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialogFocus } from '../lib/ui/useDialogFocus';
 import { ScreenshotItem } from '../types';
 import { X, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 
@@ -16,33 +17,23 @@ export const LightboxModal: React.FC<LightboxProps> = ({
   onClose,
   onNavigate,
 }) => {
-  const [zoomLevel, setZoomLevel] = useState<number>(1);
   const isOpen = Boolean(screenshot);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, dialogRef, onClose);
 
   useEffect(() => {
-    setZoomLevel(1);
-  }, [screenshot?.id]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
+    if (!screenshot || screenshotsList.length === 0) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!screenshot) return;
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') handleNext();
-      if (e.key === 'ArrowLeft') handlePrev();
+      const index = screenshotsList.findIndex((item) => item.id === screenshot.id);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const offset = e.key === 'ArrowRight' ? 1 : -1;
+        onNavigate(screenshotsList[(index + offset + screenshotsList.length) % screenshotsList.length]);
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screenshot, screenshotsList]);
+  }, [screenshot, screenshotsList, onNavigate]);
 
   if (!screenshot) return null;
 
@@ -60,6 +51,8 @@ export const LightboxModal: React.FC<LightboxProps> = ({
 
   return createPortal(
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -98,7 +91,7 @@ export const LightboxModal: React.FC<LightboxProps> = ({
             <button
               onClick={onClose}
               className="p-2 rounded-md bg-ink-900 hover:bg-ink-850 text-paper/80 transition-colors"
-              aria-label="Close preview (Esc)" title="Close preview"
+              data-dialog-initial-focus aria-label="Close preview (Esc)" title="Close preview"
             >
               <X className="w-5 h-5" />
             </button>

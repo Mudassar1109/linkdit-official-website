@@ -10,8 +10,8 @@ export interface BillingStatus {
   testMode: boolean;
   currency: string;
   plans?: {
-    monthly: { amount_cents: number; display: string };
-    yearly: { amount_cents: number; display: string; savings_cents: number };
+    monthly: { amount_cents: number; display: string; is_active?: boolean };
+    yearly: { amount_cents: number; display: string; savings_cents: number; is_active?: boolean };
   };
 }
 
@@ -101,7 +101,7 @@ export async function createCheckout(
     const response = await fetch('/api/billing/checkout', {
       method: 'POST',
       headers: authHeaders(session),
-      body: JSON.stringify({ plan: 'pro', interval }),
+      body: JSON.stringify({ plan_key: 'pro', interval }),
     });
     if (!response.ok) {
       return { error: await readError(response, 'Could not start checkout.') };
@@ -155,8 +155,8 @@ export async function reconcileSubscription(
 export async function loadEntitlementSnapshot(): Promise<EntitlementSnapshot | null> {
   const client = requireSupabase();
   const { data, error } = await client.rpc('entitlement_snapshot');
-  if (error) return null;
-  return (data as EntitlementSnapshot | null) ?? null;
+  if (error || !data) throw new Error('Could not verify account entitlements.');
+  return data as EntitlementSnapshot;
 }
 
 export async function loadSubscription(userId: string): Promise<SubscriptionRow | null> {
@@ -170,7 +170,7 @@ export async function loadSubscription(userId: string): Promise<SubscriptionRow 
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (error) return null;
+  if (error) throw new Error('Could not load subscription.');
   return (data as SubscriptionRow | null) ?? null;
 }
 
@@ -182,7 +182,7 @@ export async function loadPaymentHistory(userId: string): Promise<PaymentRow[]> 
     .eq('user_id', userId)
     .order('occurred_at', { ascending: false })
     .limit(50);
-  if (error) return [];
+  if (error) throw new Error('Could not load payment history.');
   return (data as PaymentRow[] | null) ?? [];
 }
 
