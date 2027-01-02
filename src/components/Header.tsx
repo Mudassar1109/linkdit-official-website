@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, navigate, onOpenSea
           <div className="container-site flex h-9 items-center justify-center gap-3 text-[12.5px] font-medium">
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <p className="min-w-0 flex-1 truncate">
-              TypoDocs {CURRENT_VERSION_LABEL} is out — screenshot capture, faster Auto Save, and a 5.5 MB installer.
+              TypoDocs {CURRENT_VERSION_LABEL} is out — voice typing, Roman Urdu output, and more reliable saving.
             </p>
             <a
               href="/download"
