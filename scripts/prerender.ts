@@ -109,6 +109,27 @@ function buildShell(
     `<meta name="twitter:description" content="${desc}" />`
   );
 
+  const webPageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: meta.title,
+    description: meta.description,
+    url: canonicalUrl,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'TypoDocs',
+      url: `${SITE_URL}/`,
+    },
+    about: {
+      '@type': 'SoftwareApplication',
+      name: 'TypoDocs',
+      url: `${SITE_URL}/`,
+      operatingSystem: 'Windows 10, Windows 11 (64-bit)',
+    },
+  };
+  const schemaScript = `<script type="application/ld+json">${JSON.stringify(webPageSchema).replace(/</g, '\\u003c')}</script>`;
+  html = html.replace('</head>', `${schemaScript}\n</head>`);
+
   const sv = /"softwareVersion":\s*"[^"]*"/.exec(html);
 
   if (sv) {
