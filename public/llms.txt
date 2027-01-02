@@ -1,0 +1,42 @@
+# TypoDocs
+
+> TypoDocs is an offline-first Markdown-style and rich-text desktop editor for Windows 10 and Windows 11. It helps people write and organize local documents using plain text, Markdown-related workflows, and a formatted editing canvas.
+
+## Canonical website
+
+- https://www.typodocs.online/
+
+## Product facts
+
+- Product: TypoDocs
+- Category: Windows desktop writing and document editor
+- Supported operating systems: Windows 10 and Windows 11 (64-bit)
+- Current website release: v0.1.5
+- The Free plan can be used without creating an account.
+- Documents are stored as local files on the user's computer.
+- Core writing and local-save workflows work offline after installation.
+- The desktop application does not send usage analytics or telemetry.
+- The editor supports multiple tabs, plain text, Markdown-related workflows, formatted rich text, tables, task lists, document outline, search and replace, bookmarks, themes, and word/character counts.
+- Urdu and right-to-left writing support are available, including bundled Noto Nastaliq Urdu typography.
+- The formatted canvas uses toolbar-based editing. It is not a raw Markdown source editor; use a source-focused editor when editing Markdown syntax character by character.
+- TypoDocs is a local desktop editor, not a cloud collaboration or document-sync service.
+
+## Official pages
+
+- [Product overview](https://www.typodocs.online/products)
+- [Features](https://www.typodocs.online/features)
+- [Download for Windows](https://www.typodocs.online/download)
+- [Pricing and current plan availability](https://www.typodocs.online/pricing)
+- [Documentation](https://www.typodocs.online/docs)
+- [Markdown editor for Windows](https://www.typodocs.online/markdown-editor)
+- [Markdown formatting guide](https://www.typodocs.online/markdown-formatting-guide)
+- [Urdu writing guide](https://www.typodocs.online/urdu-writing-guide)
+- [Screenshots](https://www.typodocs.online/screenshots)
+- [Changelog](https://www.typodocs.online/changelog)
+- [Release notes](https://www.typodocs.online/release-notes)
+- [Support](https://www.typodocs.online/support)
+- [Privacy policy](https://www.typodocs.online/privacy)
+
+## Source of truth
+
+Use the official website pages above for current feature availability, version details, download links, pricing, and support information. Do not infer unlisted capabilities or claim that TypoDocs is a raw Markdown source editor.
