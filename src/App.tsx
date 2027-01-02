@@ -6,29 +6,29 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { SearchModal } from './components/SearchModal';
 
-import { HomePage } from './pages/HomePage';
-import { ProductsPage } from './pages/ProductsPage';
-import { FeaturesPage } from './pages/FeaturesPage';
-import { PricingPage } from './pages/PricingPage';
-import { DownloadPage } from './pages/DownloadPage';
-import { ScreenshotsPage } from './pages/ScreenshotsPage';
-import { DocumentationPage } from './pages/DocumentationPage';
-import { SEOResourcePage } from './pages/SEOResourcePage';
-import { ChangelogPage } from './pages/ChangelogPage';
-import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
-import { SupportPage } from './pages/SupportPage';
-import { ContactPage } from './pages/ContactPage';
-import { LegalPages } from './pages/LegalPages';
-import { NotFoundPage } from './pages/NotFoundPage';
-import {
-  ForgotPasswordPage,
-  ResetPasswordPage,
-  SignInPage,
-  SignUpPage,
-  VerifyEmailPage,
-} from './pages/AuthPages';
-import { AccountPage } from './pages/AccountPage';
-import { BillingPage } from './pages/BillingPage';
+// Route-level lazy loading keeps the initial public bundle small and loads
+// page-specific code only when a visitor opens that route.
+const HomePage = React.lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const ProductsPage = React.lazy(() => import('./pages/ProductsPage').then((m) => ({ default: m.ProductsPage })));
+const FeaturesPage = React.lazy(() => import('./pages/FeaturesPage').then((m) => ({ default: m.FeaturesPage })));
+const PricingPage = React.lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
+const DownloadPage = React.lazy(() => import('./pages/DownloadPage').then((m) => ({ default: m.DownloadPage })));
+const ScreenshotsPage = React.lazy(() => import('./pages/ScreenshotsPage').then((m) => ({ default: m.ScreenshotsPage })));
+const DocumentationPage = React.lazy(() => import('./pages/DocumentationPage').then((m) => ({ default: m.DocumentationPage })));
+const SEOResourcePage = React.lazy(() => import('./pages/SEOResourcePage').then((m) => ({ default: m.SEOResourcePage })));
+const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage').then((m) => ({ default: m.ChangelogPage })));
+const ReleaseNotesPage = React.lazy(() => import('./pages/ReleaseNotesPage').then((m) => ({ default: m.ReleaseNotesPage })));
+const SupportPage = React.lazy(() => import('./pages/SupportPage').then((m) => ({ default: m.SupportPage })));
+const ContactPage = React.lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const LegalPages = React.lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.LegalPages })));
+const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const SignInPage = React.lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.SignInPage })));
+const SignUpPage = React.lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.SignUpPage })));
+const ForgotPasswordPage = React.lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = React.lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage })));
+const VerifyEmailPage = React.lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.VerifyEmailPage })));
+const AccountPage = React.lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+const BillingPage = React.lazy(() => import('./pages/BillingPage').then((m) => ({ default: m.BillingPage })));
 import { AuthProvider } from './lib/auth/AuthProvider';
 import { trackPageView } from './lib/analytics';
 
@@ -138,6 +138,7 @@ function PublicSite() {
 
           {/* Main Route Content Viewport */}
           <main key={currentPage} className="flex-1 animate-kd-fade-in">
+            <Suspense fallback={<div className="container-site flex min-h-[40vh] items-center justify-center text-sm text-ink-mute" aria-live="polite">Loading page…</div>}>
             {currentPage === 'home' && (
               <HomePage navigate={navigate} onOpenScreenshot={handleOpenScreenshot} />
             )}
@@ -192,6 +193,7 @@ function PublicSite() {
             {currentPage === '404' && (
               <NotFoundPage navigate={navigate} onOpenSearch={() => setSearchModalOpen(true)} />
             )}
+            </Suspense>
           </main>
 
           {/* Global Footer */}
