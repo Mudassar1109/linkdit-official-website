@@ -107,7 +107,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/release-notes',
     title: `Release Notes — ${PRODUCT_NAME} v${CURRENT_VERSION}`,
     description:
-      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: Windows validation, isolated paragraph and list formatting fixes, and the Focus Mode writing-width fix.`,
+      `Release notes for ${PRODUCT_NAME} v${CURRENT_VERSION}: voice typing, Roman Urdu output, scoped local file access, and document-save reliability improvements.`,
   },
   support: {
     id: 'support',
@@ -212,6 +212,7 @@ export const PAGE_META: Record<PageId, PageMeta> = {
     path: '/404',
     title: `Page Not Found — ${PRODUCT_NAME}`,
     description: 'The page you are looking for does not exist.',
+    noindex: true,
   },
 };
 
